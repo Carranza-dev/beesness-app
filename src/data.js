@@ -137,13 +137,25 @@ export const MENSAJEROS = [
   { id: 'jose', nombre: 'José Andrés Pineda', inicial: 'J', color: '#F2C060', vehiculo: 'Kia Rio', estrellas: 5.0, entregas: 129, recoge: 'en 35 min', llega: '1:50 p. m.', nivel: 'Reina', limite: 100000 },
 ];
 
-// HoneySpots: casilleros inteligentes donde se dejan y se recogen paquetes (ubicaciones ilustrativas)
+// HoneySpots: casilleros inteligentes en puntos céntricos, dos por lugar (ubicaciones ilustrativas)
 export const HONEYSPOTS = [
-  { id: 'hs-b2', nombre: 'HoneySpot Edificio B2', zona: 'UNAH, vestíbulo del B2', horario: '6:00 a. m. a 9:00 p. m.', libres: 9, total: 24, lngLat: [-87.1668, 14.0868] },
-  { id: 'hs-porton', nombre: 'HoneySpot Portón principal', zona: 'UNAH, junto a la estación UBike', horario: 'Abierto 24 horas', libres: 4, total: 16, lngLat: [-87.1607, 14.0841] },
-  { id: 'hs-metropolis', nombre: 'HoneySpot Torre Metrópolis', zona: 'Blvd. Suyapa, nivel de parqueo', horario: '7:00 a. m. a 8:00 p. m.', libres: 12, total: 30, lngLat: [-87.1865, 14.0868] },
-  { id: 'hs-kennedy', nombre: 'HoneySpot Col. Kennedy', zona: 'Gasolinera aliada, Blvd. Kennedy', horario: 'Abierto 24 horas', libres: 6, total: 20, lngLat: [-87.1478, 14.0712] },
+  { id: 'hs-unah-plaza', lugar: 'unah', nombre: 'HoneySpot Plaza central', zona: 'UNAH, plaza central del campus', horario: '6:00 a. m. a 9:00 p. m.', libres: 9, total: 24, lngLat: [-87.1637, 14.0855] },
+  { id: 'hs-unah-porton', lugar: 'unah', nombre: 'HoneySpot Portón principal', zona: 'UNAH, entrada por Blvd. Suyapa', horario: 'Abierto 24 horas', libres: 4, total: 16, lngLat: [-87.1607, 14.0841] },
+  { id: 'hs-metropolis-lobby', lugar: 'metropolis', nombre: 'HoneySpot Lobby Metrópolis', zona: 'Torre Metrópolis, lobby principal', horario: '7:00 a. m. a 8:00 p. m.', libres: 12, total: 30, lngLat: [-87.1865, 14.0868] },
+  { id: 'hs-metropolis-parqueo', lugar: 'metropolis', nombre: 'HoneySpot Parqueo Metrópolis', zona: 'Torre Metrópolis, entrada del parqueo', horario: 'Abierto 24 horas', libres: 7, total: 20, lngLat: [-87.1860, 14.0862] },
+  { id: 'hs-kennedy-centro', lugar: 'kennedy', nombre: 'HoneySpot Centro Kennedy', zona: 'Col. Kennedy, Blvd. Kennedy', horario: 'Abierto 24 horas', libres: 6, total: 20, lngLat: [-87.1478, 14.0712] },
+  { id: 'hs-kennedy-mercado', lugar: 'kennedy', nombre: 'HoneySpot Mercado Kennedy', zona: 'Col. Kennedy, junto al mercado', horario: '6:00 a. m. a 7:00 p. m.', libres: 3, total: 16, lngLat: [-87.1490, 14.0725] },
 ];
+
+// Los dos HoneySpots de un lugar; si el lugar no tiene, se proponen en su entrada y en su zona central
+export function honeyspotsDe(lugar) {
+  const propios = HONEYSPOTS.filter((h) => h.lugar === lugar?.id);
+  if (propios.length || !lugar) return propios;
+  return [
+    { id: `hs-${lugar.id}-entrada`, lugar: lugar.id, nombre: `HoneySpot Entrada ${lugar.corto}`, zona: `${lugar.corto}, entrada principal`, horario: '7:00 a. m. a 9:00 p. m.', libres: 8, total: 20, lngLat: lugar.lngLat },
+    { id: `hs-${lugar.id}-centro`, lugar: lugar.id, nombre: `HoneySpot Centro ${lugar.corto}`, zona: `${lugar.corto}, zona central`, horario: 'Abierto 24 horas', libres: 5, total: 16, lngLat: lugar.lngLat },
+  ];
+}
 
 // Entregas diarias para empresas (MandaTegus Empresas)
 export const RUTINAS = [

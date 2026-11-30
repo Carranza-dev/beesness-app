@@ -35,8 +35,12 @@ export const ESTADO_INICIAL = {
   canjes: [],
   avisoVisto: false,
   envios: [
-    { codigo: 'MT-4821', descripcion: 'Zapatos deportivos', origen: 'Tienda en Col. Palmira', destino: 'HoneySpot Edificio B2', estado: 'Listo para recoger', hora: '12:30 p. m.', progreso: 1, clave: '7392', honeyspot: 'hs-b2', casillero: 14 },
+    // Paquete que viene para la persona (lo recoge en un HoneySpot con su llave de acceso)
+    { codigo: 'MT-4821', tipo: 'recibo', descripcion: 'Zapatos deportivos', origen: 'Tienda en Col. Palmira', destino: 'HoneySpot Plaza central', honeyspot: 'hs-unah-plaza', estado: 'En camino', hora: '12:30 p. m.', progreso: 0.55, clave: '7392', casillero: 14 },
+    // Paquete que la persona envió
+    { codigo: 'MT-3310', tipo: 'envio', descripcion: 'Libro de cálculo', para: 'Ana López', origen: 'Tu casa, Col. Kennedy', destino: 'HoneySpot Lobby Metrópolis', honeyspot: 'hs-metropolis-lobby', estado: 'En camino', hora: '2:15 p. m.', progreso: 0.4, clave: '5160', casillero: 8 },
   ],
+
 };
 
 // Cada vez que se abre la demo empieza como la primera vez. Solo dentro del teléfono de la
@@ -107,6 +111,8 @@ function reducir(s, a) {
     case 'canjear':
       if (s.panales < a.premio.costo) return s;
       return { ...s, panales: s.panales - a.premio.costo, canjes: [{ ...a.premio, t: Date.now() }, ...s.canjes] };
+    case 'envioEstado':
+      return { ...s, envios: s.envios.map((e) => (e.codigo === a.codigo ? { ...e, estado: a.estado, progreso: a.estado === 'Listo para recoger' ? 1 : e.progreso } : e)) };
     case 'recogido':
       return { ...s, envios: s.envios.map((e) => (e.codigo === a.codigo ? { ...e, estado: 'Entregado' } : e)) };
     case 'envio':

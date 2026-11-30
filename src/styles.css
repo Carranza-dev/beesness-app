@@ -271,3 +271,5 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .casillero.abierto { background: #0F3D2C; border-color: #159A6C !important; box-shadow: 0 0 18px rgba(95,211,166,.45); transform: perspective(200px) rotateY(-18deg); }
 .sello-sb { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px; border-radius: 999px; background: #0D2547; border: 1px solid #2E4A7A; color: #8FB0EA; font: 800 12px var(--texto); }
 .sello-sb img { width: 22px; height: 22px; object-fit: contain; }
+.honeyspot { padding: 14px; border-radius: 20px; border: 1.5px solid #F2C060; background: linear-gradient(150deg, #2B2418, #1E1C19 70%); }
+.llave { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #121212; border: 1px dashed #5A4220; }
