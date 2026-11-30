@@ -265,3 +265,7 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .tarjeta-reserva:hover { box-shadow: 0 0 24px rgba(242,192,96,.3); }
 .enlace { background: none; border: 0; padding: 0; color: #F2C060; font: 800 14px var(--texto); }
 .estado-viaje { padding: 5px 12px; border-radius: 999px; background: #2A2622; font-size: 12px; font-weight: 800; color: var(--gris); }
+.casilleros { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 10px; border-radius: 16px; background: #0F0E0D; border: 1px solid #2F2B26; }
+.casillero { height: 40px; border-radius: 6px; background: #2A2622; border: 1.5px solid #3A352F; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: 800 10px var(--texto); color: #8F877A; transition: all .3s; }
+.casillero.este { background: #3A2A22; color: #F5F1E8; box-shadow: 0 0 14px rgba(232,118,90,.35); }
+.casillero.abierto { background: #0F3D2C; border-color: #159A6C !important; box-shadow: 0 0 18px rgba(95,211,166,.45); transform: perspective(200px) rotateY(-18deg); }

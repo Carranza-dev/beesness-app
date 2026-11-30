@@ -359,3 +359,34 @@ export function useDescarga(svc) {
   };
   return { p, instalada, iniciar };
 }
+
+// Código en celdas hexagonales: abordaje en MueveTegus y apertura de casilleros HoneySpot
+export function CodigoHex({ codigo, encendidas = 0, tam = 50, color = '#F2C060' }) {
+  const h = tam * 1.15;
+  return (
+    <div className="fila" style={{ gap: 6 }} aria-label={`Código ${codigo.split('').join(' ')}`}>
+      {codigo.split('').map((d, i) => {
+        const on = i < encendidas;
+        return <div key={i} className={'hex' + (on ? ' pop' : '')} style={{ width: tam, height: h, background: on ? color : '#2A2622', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `800 ${Math.round(tam * 0.5)}px var(--titulo)`, color: on ? '#121212' : '#F5F1E8', transition: 'background .25s' }}>{d}</div>;
+      })}
+    </div>
+  );
+}
+
+// Casillero de HoneySpot: se ve cerrado o abierto
+export function Casillero({ numero, abierto, color = '#E8765A' }) {
+  return (
+    <div className="casilleros" aria-label={`Casillero ${numero} ${abierto ? 'abierto' : 'cerrado'}`}>
+      {Array.from({ length: 12 }, (_, i) => {
+        const n = i + 9;
+        const este = n === numero;
+        return (
+          <div key={n} className={'casillero' + (este ? ' este' : '') + (este && abierto ? ' abierto' : '')} style={este ? { borderColor: color } : null}>
+            <span>{n}</span>
+            {este && <Icon name={abierto ? 'unlock' : 'lock'} size={14} color={abierto ? '#5FD3A6' : color} weight="bold" />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

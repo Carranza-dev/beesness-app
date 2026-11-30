@@ -461,7 +461,9 @@ function VistaSocio({ setT, setViajando }) {
   const [asientos, setAsientos] = useState(3);
   const [aceptados, setAceptados] = useState([]);
   const [rechazados, setRechazados] = useState([]);
-  const [repetir, setRepetir] = useState('hoy');
+  const [repetir, setRepetir] = useState('hoy'); // hoy · dias
+  const [diasPub, setDiasPub] = useState(['L', 'M', 'X', 'J', 'V']);
+  const SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const [claves, setClaves] = useState({});
   const CLAVES = { ana: '4821', luis: '7305' };
   const viaje = useViaje(() => { setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' }); });
@@ -486,9 +488,21 @@ function VistaSocio({ setT, setViajando }) {
           </div>
         </div>
       </div>
-      <Chips opciones={[{ id: 'hoy', nombre: 'Solo hoy' }, { id: 'manana', nombre: 'Mañana' }, { id: 'rutina', nombre: 'L a V, rutina' }]} valor={repetir} onCambio={setRepetir} color={VERDE} />
+      <div className="segmento" style={{ maxWidth: 'none' }}>
+        {[['hoy', 'Solo hoy'], ['dias', 'Elegir días']].map(([id, n]) => (
+          <button key={id} type="button" className={repetir === id ? 'on' : ''} onClick={() => setRepetir(id)} style={{ alignItems: 'center' }}><b style={{ fontSize: 14 }}>{n}</b></button>
+        ))}
+      </div>
+      {repetir === 'dias' && (
+        <div className="fila" style={{ gap: 6 }} aria-label="Días que haces este viaje">
+          {SEMANA.map((d) => {
+            const on = diasPub.includes(d);
+            return <button key={d} type="button" className={'dia' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setDiasPub((x) => (on ? x.filter((y) => y !== d) : SEMANA.filter((y) => x.includes(y) || y === d)))}>{d}</button>;
+          })}
+        </div>
+      )}
       <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Cada pasajero aporta L {aporte}: el costo real del viaje (L 135) dividido entre todos los que van, tú incluido.</p>
-      <button type="button" className="btn btn-verde" onClick={() => setFase('solicitudes')}>Publicar viaje</button>
+      <button type="button" className="btn btn-verde" disabled={repetir === 'dias' && !diasPub.length} onClick={() => setFase('solicitudes')}>{repetir === 'dias' ? 'Publicar ruta' : 'Publicar viaje'}</button>
       <SugerenciaEnApp />
       <Link to="/app/gana" className="item"><Icon name="coins" size={22} color="#5FD3A6" weight="bold" /><div style={{ flex: 1 }}><b>Tus ganancias</b><small>Rendimiento, aliados y mantenimiento</small></div><Icon name="arrow" size={18} color="#8F877A" /></Link>
     </div>
@@ -496,7 +510,7 @@ function VistaSocio({ setT, setViajando }) {
 
   if (fase === 'solicitudes') return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <p className="etiqueta" style={{ color: '#5FD3A6' }}>{repetir === 'rutina' ? 'Rutina publicada, L a V' : repetir === 'manana' ? 'Viaje de mañana publicado' : 'Viaje publicado'} · llegas {hora12(hora)}</p>
+      <p className="etiqueta" style={{ color: '#5FD3A6' }}>{repetir === 'dias' ? `Ruta publicada, ${diasTexto(diasPub)}` : 'Viaje de hoy publicado'} · llegas {hora12(hora)}</p>
       <h1 style={{ fontSize: 22 }}>Quieren ir contigo</h1>
       {PASAJEROS.filter((p) => !rechazados.includes(p.id)).map((p) => {
         const ok = aceptados.includes(p.id);

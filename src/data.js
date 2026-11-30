@@ -137,6 +137,14 @@ export const MENSAJEROS = [
   { id: 'jose', nombre: 'José Andrés Pineda', inicial: 'J', color: '#F2C060', vehiculo: 'Kia Rio', estrellas: 5.0, entregas: 129, recoge: 'en 35 min', llega: '1:50 p. m.', nivel: 'Reina', limite: 100000 },
 ];
 
+// HoneySpots: casilleros inteligentes donde se dejan y se recogen paquetes (ubicaciones ilustrativas)
+export const HONEYSPOTS = [
+  { id: 'hs-b2', nombre: 'HoneySpot Edificio B2', zona: 'UNAH, vestíbulo del B2', horario: '6:00 a. m. a 9:00 p. m.', libres: 9, total: 24, lngLat: [-87.1668, 14.0868] },
+  { id: 'hs-porton', nombre: 'HoneySpot Portón principal', zona: 'UNAH, junto a la estación UBike', horario: 'Abierto 24 horas', libres: 4, total: 16, lngLat: [-87.1607, 14.0841] },
+  { id: 'hs-metropolis', nombre: 'HoneySpot Torre Metrópolis', zona: 'Blvd. Suyapa, nivel de parqueo', horario: '7:00 a. m. a 8:00 p. m.', libres: 12, total: 30, lngLat: [-87.1865, 14.0868] },
+  { id: 'hs-kennedy', nombre: 'HoneySpot Col. Kennedy', zona: 'Gasolinera aliada, Blvd. Kennedy', horario: 'Abierto 24 horas', libres: 6, total: 20, lngLat: [-87.1478, 14.0712] },
+];
+
 // Entregas diarias para empresas (MandaTegus Empresas)
 export const RUTINAS = [
   { id: 'r1', empresa: 'Comedor Universitario', que: 'Pan y tortillas', proveedor: 'Panadería Lucy, Col. Kennedy', hora: '6:30 a. m.', dias: 'L a V', socio: 'Kevin Osorio', estado: 'Entregado hoy 6:24' },

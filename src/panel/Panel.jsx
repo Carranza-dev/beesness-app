@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
-import { COLMENAS_GRUPALES, ESTACIONES, MIEMBROS, SERVICIOS, RUTINAS } from '../data';
+import { COLMENAS_GRUPALES, ESTACIONES, MIEMBROS, SERVICIOS, RUTINAS, HONEYSPOTS } from '../data';
 import { useStore } from '../store';
 import Mapa from '../components/Mapa';
 import { PinEstacion } from '../components/Comunes';
@@ -223,6 +223,18 @@ function Envios() {
             ))}
           </tbody>
         </table>
+      </div>
+      <Titulo eyebrow="MandaTegus" titulo="HoneySpots" />
+      <p className="muted" style={{ marginTop: -12, maxWidth: 760, lineHeight: 1.5 }}>Casilleros inteligentes donde los socios dejan los paquetes y la gente los recoge cuando quiere con su código de retiro. Usan el mismo hardware de las estaciones SecureBike: controlador ESP32, cerraduras solenoide, sensores de puerta y respaldo eléctrico.</p>
+      <div className="kpis">
+        {HONEYSPOTS.map((h) => (
+          <div key={h.id} className="kpi">
+            <span style={{ fontWeight: 800, color: '#F5F1E8' }}>{h.nombre}</span>
+            <span className="muted" style={{ fontSize: 13 }}>{h.zona} · {h.horario}</span>
+            <b>{h.total - h.libres}<span className="muted" style={{ fontSize: 16 }}> / {h.total}</span></b>
+            <span className="muted" style={{ fontSize: 13 }}>casilleros ocupados</span>
+          </div>
+        ))}
       </div>
       <Titulo eyebrow="MandaTegus" titulo="Envíos sueltos" />
       <div className="tabla-caja">

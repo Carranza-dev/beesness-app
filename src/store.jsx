@@ -35,7 +35,7 @@ export const ESTADO_INICIAL = {
   canjes: [],
   avisoVisto: false,
   envios: [
-    { codigo: 'MT-4821', descripcion: 'Zapatos deportivos', origen: 'Tienda en Col. Palmira', destino: 'UNAH, Edificio B2', estado: 'En camino', hora: '12:30 p. m.', progreso: 0.55, clave: '7392' },
+    { codigo: 'MT-4821', descripcion: 'Zapatos deportivos', origen: 'Tienda en Col. Palmira', destino: 'HoneySpot Edificio B2', estado: 'Listo para recoger', hora: '12:30 p. m.', progreso: 1, clave: '7392', honeyspot: 'hs-b2', casillero: 14 },
   ],
 };
 
@@ -107,6 +107,8 @@ function reducir(s, a) {
     case 'canjear':
       if (s.panales < a.premio.costo) return s;
       return { ...s, panales: s.panales - a.premio.costo, canjes: [{ ...a.premio, t: Date.now() }, ...s.canjes] };
+    case 'recogido':
+      return { ...s, envios: s.envios.map((e) => (e.codigo === a.codigo ? { ...e, estado: 'Entregado' } : e)) };
     case 'envio':
       return { ...s, envios: [a.envio, ...s.envios] };
     case 'avisoVisto':
