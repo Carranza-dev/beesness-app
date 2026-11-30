@@ -133,8 +133,8 @@ export const PASAJEROS = [
 // Socios que pueden recoger un paquete en la ruta
 export const MENSAJEROS = [
   { id: 'kevin', nombre: 'Kevin Osorio', inicial: 'K', color: '#3B7DD8', vehiculo: 'Moto Honda', estrellas: 4.9, entregas: 188, recoge: 'en 12 min', llega: '1:10 p. m.', nivel: 'Guardiana', limite: 3000 },
-  { id: 'sofia', nombre: 'Sofía Ramos', inicial: 'S', color: '#F2C060', vehiculo: 'Toyota Corolla', estrellas: 4.8, entregas: 74, recoge: 'en 20 min', llega: '1:25 p. m.', nivel: 'Exploradora', limite: 2000 },
-  { id: 'jose', nombre: 'José Andrés Pineda', inicial: 'J', color: '#F2C060', vehiculo: 'Kia Rio', estrellas: 5.0, entregas: 129, recoge: 'en 35 min', llega: '1:50 p. m.', nivel: 'Reina', limite: 100000 },
+  { id: 'sofia', nombre: 'Sofía Ramos', inicial: 'S', color: '#8DB8F2', vehiculo: 'Toyota Corolla', estrellas: 4.8, entregas: 74, recoge: 'en 20 min', llega: '1:25 p. m.', nivel: 'Exploradora', limite: 2000 },
+  { id: 'jose', nombre: 'José Andrés Pineda', inicial: 'J', color: '#5E9BEA', vehiculo: 'Kia Rio', estrellas: 5.0, entregas: 129, recoge: 'en 35 min', llega: '1:50 p. m.', nivel: 'Reina', limite: 100000 },
 ];
 
 // HoneySpots: casilleros inteligentes en puntos céntricos, dos por lugar (ubicaciones ilustrativas)

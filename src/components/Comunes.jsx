@@ -13,6 +13,7 @@ const hexPts = (w, h) => `${w / 2},1 ${w - 1},${h * 0.25} ${w - 1},${h * 0.75} $
 export function SemanaRacha({ dias, tam = 36, animarHoy = false }) {
   const semana = semanaActual();
   const hoyF = hoy();
+  const oro = useAcento();
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', width: '100%' }} role="img"
       aria-label={`Esta semana usaste Beesness ${semana.filter((f) => dias.includes(f)).length} días`}>
@@ -22,17 +23,17 @@ export function SemanaRacha({ dias, tam = 36, animarHoy = false }) {
         const h = t * 1.15;
         const hecho = dias.includes(f);
         const esHoy = f === hoyF;
-        const fill = hecho ? '#F2C060' : fin ? 'transparent' : '#2A2622';
+        const fill = hecho ? oro : fin ? 'transparent' : '#2A2622';
         return (
           <div key={f} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-            <div className={hecho && esHoy && animarHoy ? 'pop-tarde' : ''} style={{ position: 'relative', width: t, height: h, filter: hecho && esHoy ? 'drop-shadow(0 0 10px rgba(242,192,96,.7))' : 'none' }}>
+            <div className={hecho && esHoy && animarHoy ? 'pop-tarde' : ''} style={{ position: 'relative', width: t, height: h, filter: hecho && esHoy ? 'drop-shadow(0 0 10px rgba(var(--acento-rgb),.7))' : 'none' }}>
               <svg width={t} height={h} viewBox={`0 0 ${t} ${h}`} style={{ position: 'absolute', inset: 0 }}>
-                <polygon points={hexPts(t, h)} fill={fill} stroke={hecho ? '#F2C060' : esHoy ? '#F2C060' : fin ? '#3A352F' : 'none'}
+                <polygon points={hexPts(t, h)} fill={fill} stroke={hecho ? oro : esHoy ? oro : fin ? '#3A352F' : 'none'}
                   strokeWidth={esHoy && !hecho ? 2 : 1.5} strokeDasharray={esHoy && !hecho ? '4 3' : 'none'} />
               </svg>
               {hecho && <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="checkSolo" size={t * 0.48} color="#121212" weight="bold" /></span>}
             </div>
-            <span style={{ fontSize: 12, fontWeight: 800, color: esHoy ? '#F2C060' : fin ? '#5A5348' : '#B3AA9B' }}>{DIAS[i]}</span>
+            <span style={{ fontSize: 12, fontWeight: 800, color: esHoy ? oro : fin ? '#5A5348' : '#B3AA9B' }}>{DIAS[i]}</span>
           </div>
         );
       })}
@@ -40,13 +41,20 @@ export function SemanaRacha({ dias, tam = 36, animarHoy = false }) {
   );
 }
 
+// Color de realce según la app abierta: dorado en general, azul dentro de MandaTegus
+export function useAcento() {
+  const { pathname } = useLocation();
+  return pathname.startsWith('/app/mandategus') ? '#3B7DD8' : '#F2C060';
+}
+
 // Chip de la racha: dorado si hoy ya la extendiste, apagado si falta
 export function ChipRacha() {
   const { estado } = useStore();
+  const acento = useAcento();
   const listo = rachaHoy(estado);
   return (
     <Link to="/app/colmena" className={'chip-racha' + (listo ? '' : ' apagado')} aria-label={`Tu racha: ${estado.racha} días${listo ? '' : ', hoy falta usar un servicio'}`}>
-      <Bee size={26} color={listo ? '#F2C060' : '#6B645A'} /> <span>{estado.racha}</span>
+      <Bee size={26} color={listo ? acento : '#6B645A'} /> <span>{estado.racha}</span>
     </Link>
   );
 }
@@ -128,6 +136,7 @@ export function LogoServicio({ id, tam = 40 }) {
 export function Celebracion() {
   const { estado, dispatch } = useStore();
   const c = estado.celebracion;
+  const acento = useAcento();
   const [numero, setNumero] = useState(null);
   useEffect(() => {
     if (c?.tipo !== 'racha') return undefined;
@@ -146,10 +155,10 @@ export function Celebracion() {
     return (
       <div className="celebra" role="dialog" aria-modal="true" aria-label={`Racha de ${c.ahora} días`}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%' }}>
-          <div className="hex pop brilla" style={{ width: 124, height: 142, background: '#F2C060', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="hex pop brilla" style={{ width: 124, height: 142, background: acento, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Bee size={84} color="#121212" />
           </div>
-          <p key={numero} className={subio ? 'pop' : ''} style={{ font: '800 96px/1 var(--titulo)', color: '#F2C060', marginTop: 18, textShadow: subio ? '0 0 28px rgba(242,192,96,.45)' : 'none' }}>{numero ?? c.antes}</p>
+          <p key={numero} className={subio ? 'pop' : ''} style={{ font: '800 96px/1 var(--titulo)', color: acento, marginTop: 18, textShadow: subio ? '0 0 28px rgba(var(--acento-rgb),.45)' : 'none' }}>{numero ?? c.antes}</p>
           <p style={{ font: '700 22px var(--titulo)' }}>días de racha</p>
           <div className="tarjeta" style={{ width: '100%', marginTop: 22, padding: '16px 14px' }}>
             <SemanaRacha dias={estado.dias} tam={34} animarHoy />
@@ -176,7 +185,7 @@ function AvisoCombinado({ de, a, cerrar }) {
   }, [cerrar]);
   return (
     <div className="aviso aparecer" role="status">
-      <div className="hex" style={{ width: 40, height: 46, flex: 'none', background: '#F2C060', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="hex" style={{ width: 40, height: 46, flex: 'none', background: 'var(--acento)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="shield" size={22} color="#121212" weight="fill" />
       </div>
       <div style={{ flex: 1 }}>
@@ -215,10 +224,11 @@ export function PinPunto({ color }) {
 
 // Botones sobre el mapa: volver al panal de servicios (si hay varios) y la racha
 export function BotonesMapa() {
+  const acento = useAcento();
   return (
     <div className="fila" style={{ gap: 8 }}>
       <Link to="/app/inicio" className="btn-icono" style={{ background: 'rgba(18,18,18,.88)' }} aria-label="Tus apps de Beesness">
-        <Icon name="hex" size={20} weight="bold" color="#F2C060" />
+        <Icon name="hex" size={20} weight="bold" color={acento} />
       </Link>
       <ChipRacha />
     </div>
@@ -242,7 +252,8 @@ export function Avatar({ inicial, color = '#F2C060', tam = 48 }) {
 }
 
 export function Estrellas({ valor }) {
-  return <span className="fila" style={{ gap: 3, display: 'inline-flex', color: '#F2C060', fontWeight: 800 }}><Icon name="star" size={14} weight="fill" />{valor.toFixed(1)}</span>;
+  const acento = useAcento();
+  return <span className="fila" style={{ gap: 3, display: 'inline-flex', color: acento, fontWeight: 800 }}><Icon name="star" size={14} weight="fill" />{valor.toFixed(1)}</span>;
 }
 
 // Opciones en fila (una sola elegida)

@@ -47,8 +47,9 @@ function RolDesdeEnlace() {
 function MovilLayout() {
   const marco = useEnMarco();
   const nav = useNavigate();
+  const { pathname } = useLocation();
   const app = (
-    <div className="app">
+    <div className={'app' + (pathname.startsWith('/app/mandategus') ? ' tema-manda' : '')}>
       <RolDesdeEnlace />
       <Outlet />
       <Celebracion />

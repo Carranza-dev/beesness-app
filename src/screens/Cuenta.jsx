@@ -113,7 +113,7 @@ export function Bienvenida({ app }) {
           {otras.map((id) => <AppFamilia key={id} id={id} />)}
         </div>
         <div className="fila" style={{ gap: 10, justifyContent: 'center', marginTop: 2 }}>
-          <svg width="18" height="20" viewBox="0 0 64 74" aria-hidden="true"><polygon points="32,2 62,19 62,55 32,72 2,55 2,19" fill="#F2C060" /><polygon points="32,18 47,26.5 47,47.5 32,56 17,47.5 17,26.5" fill="#121212" /></svg>
+          <svg width="18" height="20" viewBox="0 0 64 74" aria-hidden="true"><polygon points="32,2 62,19 62,55 32,72 2,55 2,19" fill={sv.color} /><polygon points="32,18 47,26.5 47,47.5 32,56 17,47.5 17,26.5" fill="#121212" /></svg>
           <p className="muted" style={{ fontSize: 13 }}>Una sola cuenta HIVE y la misma racha en todas</p>
         </div>
       </div>
