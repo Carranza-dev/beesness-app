@@ -44,6 +44,30 @@ export function ClavePanal({ clave, encendidas = 0, tam = 54 }) {
   );
 }
 
+// Si el viaje llega a la UNAH (o sale de ahí), ofrece reservar una UBike
+function PreguntaUBike({ reserva, onListo }) {
+  const [edif, setEdif] = useState('B2');
+  return (
+    <div className="pregunta-ubike aparecer">
+      <div className="fila" style={{ gap: 10 }}>
+        <img src="/img/ubike.png" alt="" style={{ width: 34, height: 38, objectFit: 'contain' }} />
+        <div style={{ flex: 1 }}>
+          <b style={{ display: 'block', font: '800 16px var(--titulo)' }}>¿Quieres reservar una UBike?</b>
+          <small style={{ color: '#3A352F', fontWeight: 700 }}>{reserva.regreso ? 'Pedalea de tu edificio al portón y llega a tiempo a tu ride' : 'El carro te deja en el portón; sigue en bici hasta tu edificio'}</small>
+        </div>
+      </div>
+      <p style={{ fontSize: 13, fontWeight: 800, marginTop: 10 }}>{reserva.regreso ? '¿De qué edificio sales?' : '¿A qué edificio vas?'}</p>
+      <div className="fila" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+        {EDIFICIOS.map((e) => <button key={e} type="button" className={'chip-ubike' + (edif === e ? ' on' : '')} onClick={() => setEdif(e)}>{e}</button>)}
+      </div>
+      <div className="fila" style={{ gap: 8, marginTop: 12 }}>
+        <button type="button" className="btn" style={{ flex: 1, padding: 11, background: 'transparent', border: '1.5px solid #121212', color: '#121212' }} onClick={() => onListo(null)}>No, gracias</button>
+        <button type="button" className="btn btn-oscuro" style={{ flex: 1.4, padding: 11 }} onClick={() => onListo(edif)}>Reservar UBike</button>
+      </div>
+    </div>
+  );
+}
+
 const diasTexto = (d) => (d.join('') === 'LMXJV' ? 'L a V' : d.join(' '));
 
 // Ruta recomendada para suscribirse si hay asientos
@@ -241,6 +265,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
         sale: hora12(base, saleMin), llega: hora12(base, saleMin + 28), dif: b.difMin, cercania: textoDif(b.difMin),
         punto: `${desde.corto}, ${b.punto}`, distancia: b.distancia,
         de: desde.corto, a: hacia.corto, destinoId: hacia.id === lugar.id ? lugar.id : 'otro', otroLugar: hacia.id === lugar.id ? null : hacia,
+        ubike: !!(ida ? hacia : desde).aliadoUBike,
       };
     }).filter((r) => r.preferidos.length && Math.abs(r.dif) <= 60 && !estado.reservasMT.some((x) => x.id === r.id))
       .sort((x, y) => Math.abs(x.dif) - Math.abs(y.dif));
@@ -570,7 +595,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
       <div className="etiquetas">{c.notas.map((n) => <span key={n}>{n}</span>)}</div>
       <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Tu parte es el costo real del viaje dividido entre quienes van. Nadie paga más que el costo.</p>
       <button type="button" className="btn btn-verde" onClick={() => {
-        const r = { id: 'v' + Date.now(), tipo: cuando === 'rutina' ? 'rutina' : 'viaje', cuandoTexto: textoCuando, de: casa, a: nombreDestino, destinoId: destino, otroLugar, dias: cuando === 'rutina' ? diasRutina : null, sale: c.recoge, llega: c.hora, conductor: c.id, aporte: c.aporte, codigo: clave, bici: aUNAH && reservarBici ? edificio : null, nueva: true };
+        const r = { id: 'v' + Date.now(), tipo: cuando === 'rutina' ? 'rutina' : 'viaje', cuandoTexto: textoCuando, de: casa, a: nombreDestino, destinoId: destino, otroLugar, dias: cuando === 'rutina' ? diasRutina : null, sale: c.recoge, llega: c.hora, conductor: c.id, aporte: c.aporte, codigo: clave, bici: aUNAH && reservarBici ? edificio : null, ubike: aUNAH, biciPreguntada: true, nueva: true };
         dispatch({ type: 'reservaMT', reserva: r });
         setReservaId(r.id); setIngresada(0); setFase('reserva'); setRecien(true);
       }}>{cuando === 'rutina' ? 'Suscribirme a esta ruta' : 'Reservar asiento'}</button>
@@ -603,7 +628,11 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
           <p className="fila" style={{ gap: 6, marginTop: 12, fontSize: 13, fontWeight: 700, color: '#5FD3A6' }}><Icon name="calendar" size={16} weight="bold" /> {reserva.tipo === 'rutina' ? `Cada semana, ${diasTexto(reserva.dias)}` : reserva.cuandoTexto} · L {reserva.aporte} por viaje</p>
         </div>
         <div className="item"><Avatar inicial={rc.inicial} color={rc.color} tam={40} /><div style={{ flex: 1 }}><b>{rc.nombre}</b><small>{rc.carro} · {rc.placa}</small></div><Estrellas valor={rc.estrellas} /></div>
-        {reserva.bici && <div className="item"><img src="/img/ubike.png" alt="" style={{ width: 30, height: 34, objectFit: 'contain' }} /><div style={{ flex: 1 }}><b>UBike reservada en el portón</b><small>Para que pedalees hasta el {reserva.bici}</small></div></div>}
+        {reserva.bici && (
+          <div className="item"><img src="/img/ubike.png" alt="" style={{ width: 30, height: 34, objectFit: 'contain' }} />
+            <div style={{ flex: 1 }}><b>{reserva.regreso ? `UBike reservada en el ${reserva.bici}` : 'UBike reservada en el portón'}</b><small>{reserva.regreso ? 'Para que pedalees hasta el portón y subas al carro' : `Para que pedalees hasta el ${reserva.bici}`}</small></div></div>
+        )}
+        {reserva.ubike && !reserva.bici && !reserva.biciPreguntada && <PreguntaUBike reserva={reserva} onListo={(edif) => dispatch({ type: 'reservaMT', reserva: { ...reserva, bici: edif, biciPreguntada: true } })} />}
         <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
           <p className="etiqueta" style={{ color: '#F2C060' }}>Código de abordaje</p>
           <ClavePanal clave={reserva.codigo} encendidas={ingresada} />

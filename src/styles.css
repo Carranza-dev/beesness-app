@@ -301,3 +301,6 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .dia-hora.on { border-color: #159A6C; background: #0F3D2C; }
 .dia-hora:hover { box-shadow: 0 0 0 1.5px #F2C060, 0 0 14px rgba(242,192,96,.2); }
 .confirmado { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px; background: linear-gradient(150deg, #0F3D2C, #12251C 75%); border: 1.5px solid #159A6C; box-shadow: 0 0 26px rgba(95,211,166,.18); animation: aparecer .35s ease both; }
+.pregunta-ubike { padding: 14px; border-radius: 20px; background: #F2C060; color: #121212; }
+.chip-ubike { padding: 7px 12px; border-radius: 999px; border: 1.5px solid #121212; background: transparent; color: #121212; font: 800 13px var(--texto); }
+.chip-ubike.on { background: #121212; color: #F2C060; }
