@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useStore, rolEn, nombreNivel } from '../store';
 import { CONDUCTORES, EDIFICIOS, LUGARES, ESTACIONES, PASAJEROS, PORTON, RUTA_VIAJE, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
-import { Avatar, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, hora12, SugerenciaEnApp, EncabezadoApp } from '../components/Comunes';
+import { Avatar, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, hora12, SugerenciaEnApp, EncabezadoApp, useAtras } from '../components/Comunes';
 import Icon from '../components/Icon';
 import BuscarLugar from '../components/BuscarLugar';
 import RuedaHora from '../components/RuedaHora';
@@ -243,6 +243,13 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
     setFase('reserva');
   };
   const reserva = estado.reservasMT.find((x) => x.id === reservaId);
+  // Atrás dentro de MueveTegus: vuelve al paso anterior
+  useAtras(() => {
+    const previo = { rutaDe: 'buscar', rutaA: 'buscar', rutas: 'buscar', otro: 'buscar', cuando: 'buscar', opciones: 'cuando', perfil: 'opciones' }[fase];
+    if (previo) { setFase(previo); return true; }
+    if (fase === 'reserva' || fase === 'finalizado') { otraVez(); return true; }
+    return fase === 'viajando';
+  });
   const DIAS_SEM = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const fechas = [1, 2, 3].map((n) => { const d = new Date(); d.setDate(d.getDate() + n); return { id: n, nombre: n === 1 ? 'Mañana' : d.toLocaleDateString('es-HN', { weekday: 'short', day: 'numeric' }) }; });
   const textoCuando = cuando === 'hoy' ? 'Hoy' : cuando === 'programar' ? fechas.find((f) => f.id === dia).nombre : `Rutina ${diasRutina.join(' ')}`;
@@ -292,7 +299,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
             <span className="enlace" style={{ color: '#5FD3A6', fontSize: 13 }}>Cambiar</span>
           </button>
         </div>
-        <Chips opciones={[{ id: 'llegar', nombre: 'Quiero llegar a las' }, { id: 'salir', nombre: 'Quiero salir a las' }]} valor={modoRuta} onCambio={setModoRuta} color={VERDE} />
+        <Chips opciones={[{ id: 'llegar', nombre: 'Hora de llegada' }, { id: 'salir', nombre: 'Hora de salida' }]} valor={modoRuta} onCambio={setModoRuta} color={VERDE} />
         <RuedaHora valor={horaRuta} onCambio={setHoraRuta} />
         <button type="button" className="btn btn-verde" disabled={!rutaDe || !rutaA} onClick={() => setFase('rutas')}><Icon name="search" size={20} weight="bold" /> Buscar rides</button>
       </div>
@@ -388,7 +395,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
           <p className="muted" style={{ fontSize: 13 }}>Para quien va a su trabajo o a clases cada día. El mismo conductor te recoge a la misma hora.</p>
         </div>
       )}
-      <Chips opciones={[{ id: 'llegar', nombre: 'Quiero llegar a las' }, { id: 'salir', nombre: 'Quiero salir a las' }]} valor={modo} onCambio={setModo} color={VERDE} />
+      <Chips opciones={[{ id: 'llegar', nombre: 'Hora de llegada' }, { id: 'salir', nombre: 'Hora de salida' }]} valor={modo} onCambio={setModo} color={VERDE} />
       <RuedaHora valor={hora} onCambio={setHora} />
       {aUNAH && (
         <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 14 }}>
@@ -562,6 +569,11 @@ function VistaSocio({ setT, setViajando }) {
   const CLAVES = { ana: '4821', luis: '7305' };
   const viaje = useViaje(() => { setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' }); });
   const validados = aceptados.filter((id) => claves[id] === CLAVES[id]);
+  useAtras(() => {
+    const previo = { solicitudes: 'publicar', clave: 'solicitudes' }[fase];
+    if (previo) { setFase(previo); return true; }
+    return fase === 'viajando';
+  });
   const todosArriba = aceptados.length > 0 && validados.length === aceptados.length;
   useEffect(() => setT(viaje.t), [viaje.t]);
   const aporte = Math.round(135 / (asientos + 1) / 5) * 5;

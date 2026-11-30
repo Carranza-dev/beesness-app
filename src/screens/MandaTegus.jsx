@@ -4,7 +4,7 @@ import { nivelDe, useStore, rolEn, nombreNivel } from '../store';
 import { HONEYSPOTS, LUGARES, MENSAJEROS, RUTA_ENVIO, SERVICIOS, honeyspotsDe } from '../data';
 import BuscarLugar from '../components/BuscarLugar';
 import Mapa from '../components/Mapa';
-import { Avatar, BotonesMapa, Chips, Estrellas, PinMovil, PinPunto, SugerenciaEnApp, EncabezadoApp, Casillero, SelloSecureBike, PasosSeguridad } from '../components/Comunes';
+import { Avatar, BotonesMapa, Chips, Estrellas, PinMovil, PinPunto, SugerenciaEnApp, EncabezadoApp, Casillero, SelloSecureBike, PasosSeguridad, useAtras } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 const CORAL = SERVICIOS.mandategus.color;
@@ -137,6 +137,11 @@ function Enviar({ irASeguir }) {
     setCreado(nuevo);
     setPaso('listo');
   };
+  useAtras(() => {
+    const previo = { recoge: 'datos', destino: 'datos', quien: 'datos', perfil: 'quien', listo: 'datos' }[paso];
+    if (previo) { setPaso(previo); return true; }
+    return false;
+  });
   const volver = (p) => <button type="button" className="fila" onClick={() => setPaso(p)} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Atrás</button>;
 
   if (paso === 'recoge') return (

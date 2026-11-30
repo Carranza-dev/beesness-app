@@ -3,14 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import { APP_ROLES, ORDEN, PRESENTACION, SERVICIOS } from '../data';
 import BuscarLugar from '../components/BuscarLugar';
-import { AppIcono, useDescarga } from '../components/Comunes';
+import { AppIcono, useDescarga, useIrAtras } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 // Botón para salir de la app a la pantalla de inicio del teléfono
-export function BotonSalir({ a = '/app', etiqueta = 'Salir a la pantalla de inicio' }) {
-  const nav = useNavigate();
+export function BotonSalir({ etiqueta = 'Atrás' }) {
+  const atras = useIrAtras();
   return (
-    <button type="button" className="btn-icono" aria-label={etiqueta} onClick={() => nav(a)} style={{ alignSelf: 'flex-start', flex: 'none' }}>
+    <button type="button" className="btn-icono" aria-label={etiqueta} onClick={atras} style={{ alignSelf: 'flex-start', flex: 'none' }}>
       <Icon name="back" size={20} weight="bold" />
     </button>
   );

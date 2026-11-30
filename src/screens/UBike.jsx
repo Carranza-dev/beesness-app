@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useStore } from '../store';
 import { B2, ESTACIONES, RUTA_CAMPUS, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
-import { BotonesMapa, LogoServicio, PinEstacion, PinMovil, SugerenciaEnApp, EncabezadoApp } from '../components/Comunes';
+import { BotonesMapa, LogoServicio, PinEstacion, PinMovil, SugerenciaEnApp, EncabezadoApp, useAtras } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 const DURACION = 8000;
@@ -56,6 +56,10 @@ export default function UBike() {
   };
   const listo = () => { setFase('mapa'); setT(0); setSel('porton'); };
 
+  useAtras(() => {
+    if (fase === 'terminado') { listo(); return true; }
+    return ['escaneando', 'pedaleando', 'anclar', 'verificando'].includes(fase);
+  });
   const enRuta = ['pedaleando', 'anclar', 'verificando', 'terminado'].includes(fase);
 
   return (

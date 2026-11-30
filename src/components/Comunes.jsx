@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROLES, PATROCINADORES, SERVICIOS } from '../data';
 import { sugerencias } from '../sugerencias';
 import { useEffect, useState } from 'react';
@@ -318,15 +318,34 @@ export function SugerenciaApp({ sug, compacta = false }) {
 }
 
 // Encabezado de cada app: salir a la pantalla de inicio, nombre de la app y cómo la usas
+// Botón atrás: primero retrocede dentro de la pantalla (si la app lo pide); si no, a la pantalla anterior
+let manejadorAtras = null;
+export function useAtras(fn) {
+  useEffect(() => {
+    manejadorAtras = fn;
+    return () => { if (manejadorAtras === fn) manejadorAtras = null; };
+  });
+}
+export function useIrAtras() {
+  const nav = useNavigate();
+  const loc = useLocation();
+  return () => {
+    if (manejadorAtras && manejadorAtras()) return;
+    if (loc.key && loc.key !== 'default') nav(-1);
+    else nav('/app');
+  };
+}
+
 export function EncabezadoApp({ app }) {
   const { estado } = useStore();
   const nav = useNavigate();
   const sv = SERVICIOS[app];
   const rol = estado.roles?.[app];
   const etiqueta = APP_ROLES[app] && rol ? APP_ROLES[app][rol].nombre : null;
+  const atras = useIrAtras();
   return (
     <div className="fila" style={{ gap: 8, pointerEvents: 'auto', minWidth: 0 }}>
-      <button type="button" className="btn-icono" onClick={() => nav('/app')} aria-label="Salir a la pantalla de inicio" style={{ background: 'rgba(18,18,18,.88)', flex: 'none' }}>
+      <button type="button" className="btn-icono" onClick={atras} aria-label="Atrás" style={{ background: 'rgba(18,18,18,.88)', flex: 'none' }}>
         <Icon name="back" size={20} weight="bold" />
       </button>
       <div className="fila" style={{ gap: 8, padding: '5px 14px 5px 5px', borderRadius: 999, background: 'rgba(18,18,18,.88)', minWidth: 0 }}>
