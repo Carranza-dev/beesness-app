@@ -17,7 +17,7 @@ export default function EnvioPublico() {
   }, []);
   const marcadores = useMemo(() => [
     { id: 'o', lngLat: RUTA_ENVIO[0], nodo: <PinPunto color="#F5F1E8" /> },
-    { id: 'd', lngLat: RUTA_ENVIO[RUTA_ENVIO.length - 1], nodo: <PinPunto color="#E8765A" /> },
+    { id: 'd', lngLat: RUTA_ENVIO[RUTA_ENVIO.length - 1], nodo: <PinPunto color="#E0912B" /> },
   ], []);
   const movil = useMemo(() => ({ clave: 'p', nodo: <PinMovil icono="package" color={SERVICIOS.mandategus.color} tinta="#121212" /> }), []);
 
@@ -30,10 +30,10 @@ export default function EnvioPublico() {
         </div>
         <Mapa centro={[-87.170, 14.091]} zoom={15} encuadre={RUTA_ENVIO} ruta={RUTA_ENVIO} progreso={t} movil={movil} colorRuta={SERVICIOS.mandategus.color} marcadores={marcadores} altura={340} />
         <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <p className="etiqueta" style={{ color: '#F0937A' }}>{envio.codigo} · {envio.estado}</p>
+          <p className="etiqueta" style={{ color: '#F0AE4E' }}>{envio.codigo} · {envio.estado}</p>
           <h1 style={{ fontSize: 26 }}>{envio.descripcion}</h1>
           <p className="muted">Llega a {envio.destino} cerca de las {envio.hora}. Lo lleva un conductor verificado que ya iba en esa ruta.</p>
-          <div style={{ height: 8, borderRadius: 4, background: '#3A352F', overflow: 'hidden' }}><div style={{ width: `${t * 100}%`, height: '100%', background: '#E8765A' }} /></div>
+          <div style={{ height: 8, borderRadius: 4, background: '#3A352F', overflow: 'hidden' }}><div style={{ width: `${t * 100}%`, height: '100%', background: '#E0912B' }} /></div>
           <p className="muted" style={{ fontSize: 13 }}>Al recibir, dale al conductor el código de entrega que te mandó la tienda.</p>
         </div>
       </div>

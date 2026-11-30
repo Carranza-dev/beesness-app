@@ -9,7 +9,7 @@
   --gris: #B3AA9B;
   --gris2: #8F877A;
   --verde: #159A6C;
-  --coral: #E8765A;
+  --coral: #E0912B;
   --navy: #0D2547;
   --rojo: #E2725B;
   --titulo: 'Rubik', system-ui, sans-serif;
@@ -171,12 +171,12 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .anclaje.libre { background: transparent; border: 1.5px dashed #3A352F; color: #5A5348; }
 .anclaje.sugerido { border: 2px solid #F2C060; color: #F2C060; box-shadow: 0 0 16px rgba(242,192,96,.35); animation: brillo 1.6s ease-in-out infinite; }
 .pestana { flex: 1; padding: 10px 6px; border-radius: 11px; border: 0; font: 800 14px var(--texto); }
-.foto-vacia { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 14px; border-radius: 16px; border: 2px dashed #5A3A30; background: #1A1513; color: var(--crema); text-align: center; position: relative; overflow: hidden; }
+.foto-vacia { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 14px; border-radius: 16px; border: 2px dashed #5A4220; background: #1A1513; color: var(--crema); text-align: center; position: relative; overflow: hidden; }
 .foto-vacia:hover { box-shadow: 0 0 0 1.5px #F2C060, 0 0 22px rgba(242,192,96,.2); }
 .foto-vacia.flash::after { content: ''; position: absolute; inset: 0; background: #fff; animation: flash .45s ease-out forwards; }
 @keyframes flash { from { opacity: .9; } to { opacity: 0; } }
 .foto-tomada { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: var(--carbon); }
-.foto-img { width: 74px; height: 74px; border-radius: 12px; flex: none; background: linear-gradient(135deg, #F0937A, #E8765A 55%, #B8553D); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 10px var(--texto); color: #121212; text-align: center; padding: 4px; overflow: hidden; }
+.foto-img { width: 74px; height: 74px; border-radius: 12px; flex: none; background: linear-gradient(135deg, #F0AE4E, #E0912B 55%, #B06E12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 10px var(--texto); color: #121212; text-align: center; padding: 4px; overflow: hidden; }
 .campo input { min-width: 0; }
 .buscador { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 14px; background: var(--carbon); border: 1.5px solid transparent; transition: border-color .2s, box-shadow .2s; }
 .buscador:focus-within { border-color: #F2C060; box-shadow: 0 0 18px rgba(242,192,96,.18); }
@@ -267,7 +267,7 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .estado-viaje { padding: 5px 12px; border-radius: 999px; background: #2A2622; font-size: 12px; font-weight: 800; color: var(--gris); }
 .casilleros { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 10px; border-radius: 16px; background: #0F0E0D; border: 1px solid #2F2B26; }
 .casillero { height: 40px; border-radius: 6px; background: #2A2622; border: 1.5px solid #3A352F; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: 800 10px var(--texto); color: #8F877A; transition: all .3s; }
-.casillero.este { background: #3A2A22; color: #F5F1E8; box-shadow: 0 0 14px rgba(232,118,90,.35); }
+.casillero.este { background: #3A2E1A; color: #F5F1E8; box-shadow: 0 0 14px rgba(224,145,43,.35); }
 .casillero.abierto { background: #0F3D2C; border-color: #159A6C !important; box-shadow: 0 0 18px rgba(95,211,166,.45); transform: perspective(200px) rotateY(-18deg); }
 .sello-sb { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px; border-radius: 999px; background: #0D2547; border: 1px solid #2E4A7A; color: #8FB0EA; font: 800 12px var(--texto); }
 .sello-sb img { width: 22px; height: 22px; object-fit: contain; }

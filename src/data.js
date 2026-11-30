@@ -4,7 +4,7 @@
 export const SERVICIOS = {
   muevetegus: { id: 'muevetegus', nombre: 'MueveTegus', color: '#159A6C', claro: '#5FD3A6', tinta: '#F5F1E8', lema: 'Viaje compartido', icono: 'car' },
   ubike: { id: 'ubike', nombre: 'UBike', color: '#F2C060', claro: '#F2C060', tinta: '#121212', lema: 'El campus es tuyo', icono: 'bike', logo: '/img/ubike.png' },
-  mandategus: { id: 'mandategus', nombre: 'MandaTegus', color: '#E8765A', claro: '#F0937A', tinta: '#121212', lema: 'Tu ruta ya es una entrega', icono: 'package', logo: '/img/mandategus.png' },
+  mandategus: { id: 'mandategus', nombre: 'MandaTegus', color: '#E0912B', claro: '#F0AE4E', tinta: '#121212', lema: 'Tu ruta ya es una entrega', icono: 'package', logo: '/img/mandategus.png' },
 };
 export const ORDEN = ['muevetegus', 'ubike', 'mandategus'];
 
@@ -121,7 +121,7 @@ export const CONDUCTORES = [
   { id: 'carlos', nombre: 'Carlos Mejía', inicial: 'C', color: '#159A6C', carrera: 'Ingeniería Civil · UNAH', carro: 'Toyota Yaris gris', placa: 'HDA ••41', estrellas: 4.9, viajes: 212, desde: 'Col. Kennedy', difMin: -10, asientos: 3, aporte: 45, nivel: 'Guardiana', notas: ['Puntual', 'Música baja', 'Aire acondicionado'] },
   { id: 'daniela', nombre: 'Daniela Flores', inicial: 'D', color: '#8FB0EA', carrera: 'Medicina · UNAH', carro: 'Honda Fit azul', placa: 'HCB ••07', estrellas: 4.8, viajes: 96, desde: 'Col. Miraflores', difMin: 0, asientos: 2, aporte: 40, nivel: 'Exploradora', notas: ['Conversadora', 'No fumar'] },
   { id: 'jose', nombre: 'José Andrés Pineda', inicial: 'J', color: '#F2C060', carrera: 'Administración · UNAH', carro: 'Kia Rio blanco', placa: 'HBR ••92', estrellas: 5.0, viajes: 341, desde: 'Res. Plaza', difMin: 12, asientos: 1, aporte: 50, nivel: 'Reina', notas: ['Puntual', 'Silencioso'] },
-  { id: 'mariela', nombre: 'Mariela Cruz', inicial: 'M', color: '#E8765A', carrera: 'Empleada · Registro UNAH', carro: 'Hyundai Accent rojo', placa: 'HDF ••58', estrellas: 4.7, viajes: 58, desde: 'Col. Kennedy', difMin: 25, asientos: 2, aporte: 45, nivel: 'Obrera', notas: ['Música suave'] },
+  { id: 'mariela', nombre: 'Mariela Cruz', inicial: 'M', color: '#E0912B', carrera: 'Empleada · Registro UNAH', carro: 'Hyundai Accent rojo', placa: 'HDF ••58', estrellas: 4.7, viajes: 58, desde: 'Col. Kennedy', difMin: 25, asientos: 2, aporte: 45, nivel: 'Obrera', notas: ['Música suave'] },
 ];
 
 // Pasajeros que piden asiento al socio
@@ -132,7 +132,7 @@ export const PASAJEROS = [
 
 // Socios que pueden recoger un paquete en la ruta
 export const MENSAJEROS = [
-  { id: 'kevin', nombre: 'Kevin Osorio', inicial: 'K', color: '#E8765A', vehiculo: 'Moto Honda', estrellas: 4.9, entregas: 188, recoge: 'en 12 min', llega: '1:10 p. m.', nivel: 'Guardiana', limite: 3000 },
+  { id: 'kevin', nombre: 'Kevin Osorio', inicial: 'K', color: '#E0912B', vehiculo: 'Moto Honda', estrellas: 4.9, entregas: 188, recoge: 'en 12 min', llega: '1:10 p. m.', nivel: 'Guardiana', limite: 3000 },
   { id: 'sofia', nombre: 'Sofía Ramos', inicial: 'S', color: '#F2C060', vehiculo: 'Toyota Corolla', estrellas: 4.8, entregas: 74, recoge: 'en 20 min', llega: '1:25 p. m.', nivel: 'Exploradora', limite: 2000 },
   { id: 'jose', nombre: 'José Andrés Pineda', inicial: 'J', color: '#F2C060', vehiculo: 'Kia Rio', estrellas: 5.0, entregas: 129, recoge: 'en 35 min', llega: '1:50 p. m.', nivel: 'Reina', limite: 100000 },
 ];

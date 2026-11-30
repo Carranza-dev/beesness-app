@@ -374,7 +374,7 @@ export function CodigoHex({ codigo, encendidas = 0, tam = 50, color = '#F2C060' 
 }
 
 // Casillero de HoneySpot: se ve cerrado o abierto
-export function Casillero({ numero, abierto, color = '#E8765A' }) {
+export function Casillero({ numero, abierto, color = '#E0912B' }) {
   return (
     <div className="casilleros" aria-label={`Casillero ${numero} ${abierto ? 'abierto' : 'cerrado'}`}>
       {Array.from({ length: 12 }, (_, i) => {

@@ -218,7 +218,7 @@ function Envios() {
             {RUTINAS.map((r) => (
               <tr key={r.id}>
                 <td style={{ fontWeight: 800 }}>{r.empresa}</td><td>{r.que}</td><td className="muted">{r.proveedor}</td><td>{r.dias}, {r.hora}</td><td>{r.socio}</td>
-                <td><span className="estado" style={{ background: r.estado.startsWith('Entregado') ? '#0F3D2C' : '#3A2A22', color: r.estado.startsWith('Entregado') ? '#5FD3A6' : '#F0937A' }}>{r.estado}</span></td>
+                <td><span className="estado" style={{ background: r.estado.startsWith('Entregado') ? '#0F3D2C' : '#3A2E1A', color: r.estado.startsWith('Entregado') ? '#5FD3A6' : '#F0AE4E' }}>{r.estado}</span></td>
               </tr>
             ))}
           </tbody>
@@ -257,8 +257,8 @@ function Envios() {
             {[...estado.envios, { codigo: 'MT-3310', descripcion: 'Libros de cálculo', destino: 'UNAH, Edificio F1', estado: 'Entregado' }, { codigo: 'MT-2954', descripcion: 'Pastel de cumpleaños', destino: 'Col. Kennedy', estado: 'Entregado' }].map((e) => (
               <tr key={e.codigo}>
                 <td style={{ fontWeight: 800 }}>{e.codigo}</td><td>{e.descripcion}</td><td className="muted">{e.destino}</td>
-                <td><span className="estado" style={{ background: e.estado === 'Entregado' ? '#0F3D2C' : '#3A2A22', color: e.estado === 'Entregado' ? '#5FD3A6' : '#F0937A' }}>{e.estado}</span></td>
-                <td><a href={`/envio/${e.codigo}`} target="_blank" rel="noreferrer" style={{ color: '#F0937A', fontWeight: 700 }}>Abrir enlace</a></td>
+                <td><span className="estado" style={{ background: e.estado === 'Entregado' ? '#0F3D2C' : '#3A2E1A', color: e.estado === 'Entregado' ? '#5FD3A6' : '#F0AE4E' }}>{e.estado}</span></td>
+                <td><a href={`/envio/${e.codigo}`} target="_blank" rel="noreferrer" style={{ color: '#F0AE4E', fontWeight: 700 }}>Abrir enlace</a></td>
               </tr>
             ))}
           </tbody>
