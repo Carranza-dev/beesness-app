@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { nivelDe, rachaHoy, useStore, esSocio, rolEn } from '../store';
+import { nivelDe, rachaHoy, useStore, esSocio, rolEn, nombreNivel, enFrase } from '../store';
 import { COLMENAS_GRUPALES, NIVELES, PREMIOS, SERVICIOS } from '../data';
 import { Barra, SemanaRacha } from '../components/Comunes';
 import Bee from '../components/Bee';
@@ -60,7 +60,7 @@ export default function Colmena() {
               <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>faltan {n.faltan}</span>
             </div>
             <div style={{ height: 10, borderRadius: 5, background: '#3A352F', overflow: 'hidden' }}><div style={{ width: `${Math.round(n.progreso * 100)}%`, height: '100%', borderRadius: 5, background: '#F2C060' }} /></div>
-            <p className="muted" style={{ fontSize: 13 }}>Pasas de {n.actual.nombre} a <b style={{ color: '#F5F1E8' }}>{n.siguiente.nombre}</b>: {n.siguiente[rol].toLowerCase()}.</p>
+            <p className="muted" style={{ fontSize: 13 }}>Al subir de nivel {nombreNivel(n.actual.nombre)} a <b style={{ color: '#F5F1E8' }}>{nombreNivel(n.siguiente.nombre)}</b> tendrás {enFrase(n.siguiente[rol])}.</p>
           </div>
         )}
 
@@ -106,7 +106,7 @@ export default function Colmena() {
             return (
               <div key={nv.nombre} className="item" style={{ border: on ? '1.5px solid #F2C060' : 0 }}>
                 <Icon name={estado.racha >= nv.desde ? 'check' : 'lock'} size={20} color={estado.racha >= nv.desde ? '#F2C060' : '#5A5348'} weight="bold" />
-                <div style={{ flex: 1 }}><b>{nv.nombre}</b><small>{nv.desde} días · {nv[rol]}</small></div>
+                <div style={{ flex: 1 }}><b>{nombreNivel(nv.nombre)}</b><small>Desde {nv.desde} días · {nv[rol]}</small></div>
               </div>
             );
           })}

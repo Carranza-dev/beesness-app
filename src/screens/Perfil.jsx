@@ -31,10 +31,15 @@ export default function Perfil() {
         {esSocio(estado) && (
           <Link to="/app/gana" className="item">
             <Icon name="coins" size={26} color="#5FD3A6" weight="bold" />
-            <div style={{ flex: 1 }}><b>Tus ganancias</b><small>Rendimiento por llenado, aliados y mantenimiento</small></div>
+            <div style={{ flex: 1 }}><b>Tus ganancias</b><small>Lo que ganas, rendimiento por llenado y mantenimiento</small></div>
             <Icon name="arrow" size={18} color="#8F877A" />
           </Link>
         )}
+        <Link to="/app/beneficios" className="item">
+          <Icon name="gift" size={26} color="#F2C060" weight="bold" />
+          <div style={{ flex: 1 }}><b>Beneficios y promociones</b><small>Lo que has ganado y ofertas de aliados</small></div>
+          <Icon name="arrow" size={18} color="#8F877A" />
+        </Link>
 
         <p className="etiqueta" style={{ marginTop: 6 }}>Cómo usas cada app</p>
         {Object.keys(APP_ROLES).filter((id) => estado.servicios.includes(id)).map((id) => {

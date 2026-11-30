@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { nivelDe, useStore, rolEn } from '../store';
+import { nivelDe, useStore, rolEn, nombreNivel } from '../store';
 import { HONEYSPOTS, LUGARES, MENSAJEROS, RUTA_ENVIO, SERVICIOS, honeyspotsDe } from '../data';
 import BuscarLugar from '../components/BuscarLugar';
 import Mapa from '../components/Mapa';
@@ -186,7 +186,7 @@ function Enviar({ irASeguir }) {
             <Avatar inicial={x.inicial} color={x.color} tam={42} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="fila" style={{ justifyContent: 'space-between', gap: 8 }}><b>{x.nombre}</b><Estrellas valor={x.estrellas} /></div>
-              <small style={{ display: 'block' }}>{x.vehiculo} · {x.entregas} entregas · {x.nivel}</small>
+              <small style={{ display: 'block' }}>{x.vehiculo} · {x.entregas} entregas · nivel {nombreNivel(x.nivel)}</small>
               <small style={{ display: 'block', marginTop: 4, fontWeight: 700, color: puede ? CORAL_CLARO : '#8F877A' }}>{puede ? `Recoge ${x.recoge} · en el HoneySpot ${x.llega}` : `Su nivel le permite hasta L ${x.limite.toLocaleString('es-HN')}`}</small>
             </div>
           </button>
@@ -202,7 +202,7 @@ function Enviar({ irASeguir }) {
         <Avatar inicial={m.inicial} color={m.color} tam={64} />
         <div style={{ flex: 1 }}>
           <h1 style={{ fontSize: 22 }}>{m.nombre}</h1>
-          <p className="fila" style={{ gap: 6, marginTop: 6, color: '#5FD3A6', fontWeight: 700, fontSize: 13 }}><Icon name="shield" size={16} weight="bold" /> Verificado con HIVE · {m.nivel}</p>
+          <p className="fila" style={{ gap: 6, marginTop: 6, color: '#5FD3A6', fontWeight: 700, fontSize: 13 }}><Icon name="shield" size={16} weight="bold" /> Verificado con HIVE · nivel {nombreNivel(m.nivel)}</p>
         </div>
       </div>
       <div className="tarjeta" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, textAlign: 'center', padding: 12 }}>
@@ -336,7 +336,7 @@ function VistaSocio() {
   return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <h1 style={{ fontSize: 22 }}>Paquetes en tu ruta</h1>
-      <p className="muted" style={{ fontSize: 14, marginTop: -4 }}>Los recoges donde te indican y los dejas en un HoneySpot. Como {nivelDe(estado.racha).actual.nombre} puedes llevar hasta L {limite.toLocaleString('es-HN')}.</p>
+      <p className="muted" style={{ fontSize: 14, marginTop: -4 }}>Los recoges donde te indican y los dejas en un HoneySpot. Como socio en nivel {nombreNivel(nivelDe(estado.racha).actual.nombre)} puedes llevar paquetes de hasta L {limite.toLocaleString('es-HN')}.</p>
       {PEDIDOS_RUTA.map((p) => {
         const e = estados[p.id];
         const hs = HONEYSPOTS.find((h) => h.id === p.honeyspot);
@@ -348,7 +348,7 @@ function VistaSocio() {
               <div style={{ flex: 1 }}><b>{p.negocio} · {p.que}</b><p className="muted" style={{ fontSize: 13 }}>Recoge en {p.de} → {hs.nombre} · valor L {p.valor.toLocaleString('es-HN')}</p></div>
               <b style={{ color: '#5FD3A6' }}>+L {p.pago}</b>
             </div>
-            {!puede && <p className="muted" style={{ fontSize: 13 }}>Sube de nivel para llevar paquetes de este valor.</p>}
+            {!puede && <p className="muted" style={{ fontSize: 13 }}>Sube de nivel en tu racha para llevar paquetes de este valor.</p>}
             {puede && !e && <button type="button" className="btn btn-coral" style={{ padding: 11 }} onClick={() => fijar(p.id, 'aceptado')}>Aceptar</button>}
             {e === 'aceptado' && (
               <>

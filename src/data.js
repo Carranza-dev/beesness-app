@@ -58,9 +58,9 @@ export const PREMIOS = [
 ];
 
 export const NIVELES = [
-  { nombre: 'Larva', desde: 0, usuario: 'Lo básico', socio: 'Paquetes de hasta L 500' },
+  { nombre: 'Larva', desde: 0, usuario: 'Acceso a todas las apps', socio: 'Permiso para llevar paquetes de hasta L 500' },
   { nombre: 'Obrera', desde: 5, usuario: 'Premio de bienvenida', socio: 'Bono de bienvenida de L 100' },
-  { nombre: 'Exploradora', desde: 20, usuario: 'Prioridad en estaciones llenas', socio: 'Apareces primero en las búsquedas' },
+  { nombre: 'Exploradora', desde: 20, usuario: 'Prioridad en estaciones llenas', socio: 'Prioridad en las búsquedas de pasajeros' },
   { nombre: 'Guardiana', desde: 60, usuario: '10% fijo en viajes compartidos', socio: 'Comisión reducida y paquetes de hasta L 3,000' },
   { nombre: 'Reina', desde: 120, usuario: 'Envíos gratis y premios de aliados', socio: 'Combustible con descuento en todos los aliados' },
 ];

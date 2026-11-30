@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useStore, rolEn } from '../store';
+import { useStore, rolEn, nombreNivel } from '../store';
 import { CONDUCTORES, EDIFICIOS, LUGARES, ESTACIONES, PASAJEROS, PORTON, RUTA_VIAJE, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
 import { Avatar, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, hora12, SugerenciaEnApp, EncabezadoApp } from '../components/Comunes';
@@ -393,7 +393,7 @@ function VistaUsuario({ setT, setViajando }) {
         <div style={{ flex: 1 }}>
           <h1 style={{ fontSize: 22 }}>{c.nombre}</h1>
           <p className="muted" style={{ fontSize: 14, marginTop: 2 }}>{c.carrera}</p>
-          <p className="fila" style={{ gap: 6, marginTop: 6, color: '#5FD3A6', fontWeight: 700, fontSize: 13 }}><Icon name="shield" size={16} weight="bold" /> Verificado con HIVE · {c.nivel}</p>
+          <p className="fila" style={{ gap: 6, marginTop: 6, color: '#5FD3A6', fontWeight: 700, fontSize: 13 }}><Icon name="shield" size={16} weight="bold" /> Verificado con HIVE · nivel {nombreNivel(c.nivel)}</p>
         </div>
       </div>
       <div className="tarjeta" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, textAlign: 'center', padding: 12 }}>
@@ -550,7 +550,8 @@ function VistaSocio({ setT, setViajando }) {
       <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Cada pasajero aporta L {aporte}: el costo real del viaje (L 135) dividido entre todos los que van, tú incluido.</p>
       <button type="button" className="btn btn-verde" disabled={repetir === 'dias' && !diasPub.length} onClick={() => setFase('solicitudes')}>{repetir === 'dias' ? 'Publicar ruta' : 'Publicar viaje'}</button>
       <SugerenciaEnApp />
-      <Link to="/app/gana" className="item"><Icon name="coins" size={22} color="#5FD3A6" weight="bold" /><div style={{ flex: 1 }}><b>Tus ganancias</b><small>Rendimiento, aliados y mantenimiento</small></div><Icon name="arrow" size={18} color="#8F877A" /></Link>
+      <Link to="/app/gana" className="item"><Icon name="coins" size={22} color="#5FD3A6" weight="bold" /><div style={{ flex: 1 }}><b>Tus ganancias</b><small>Lo que ganas, rendimiento y mantenimiento</small></div><Icon name="arrow" size={18} color="#8F877A" /></Link>
+      <Link to="/app/beneficios" className="item"><Icon name="gift" size={22} color="#F2C060" weight="bold" /><div style={{ flex: 1 }}><b>Beneficios y promociones</b><small>Lo que has ganado y ofertas de aliados</small></div><Icon name="arrow" size={18} color="#8F877A" /></Link>
     </div>
   );
 

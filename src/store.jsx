@@ -148,6 +148,11 @@ export const esSocio = (estado) => Object.values(estado.roles || {}).includes('s
 
 export const rachaHoy = (estado) => estado.dias.includes(hoy());
 
+// "Larva", "Abeja obrera", "Abeja exploradora"…
+export const nombreNivel = (n) => (!n || n === 'Larva' ? 'Larva' : `Abeja ${n.toLowerCase()}`);
+// Beneficio como frase dentro de un texto: solo la primera letra en minúscula
+export const enFrase = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : '');
+
 export function nivelDe(racha) {
   let actual = NIVELES[0];
   for (const n of NIVELES) if (racha >= n.desde) actual = n;

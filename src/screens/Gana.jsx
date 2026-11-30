@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { nivelDe, useStore, esSocio } from '../store';
+import { nivelDe, useStore, esSocio, nombreNivel, enFrase } from '../store';
 import { ALIADOS, CENTRO_CU, LLENADOS } from '../data';
 import Mapa from '../components/Mapa';
 import { Barra, PinAliado } from '../components/Comunes';
@@ -69,32 +69,11 @@ export default function Gana() {
           <p className="muted" style={{ fontSize: 12 }}>Precio del galón de referencia: L {precio}. En Honduras el precio máximo lo fija el gobierno cada semana.</p>
         </div>
 
-        <div className="fila" style={{ justifyContent: 'space-between' }}>
-          <p className="etiqueta">Aliados cerca de ti</p>
+        <div className="item" style={{ background: '#2A2622' }}>
+          <Icon name="wrench" size={22} color="#F2C060" />
+          <div style={{ flex: 1 }}><b>Cambio de aceite en 420 km</b><small>Recordatorio según tu kilometraje</small></div>
         </div>
-        <div style={{ borderRadius: 18, overflow: 'hidden' }}>
-          <Mapa centro={CENTRO_CU} zoom={13.6} encuadre={ALIADOS.map((a) => a.lngLat)} marcadores={marcadores} altura={190} />
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {ALIADOS.map((a) => (
-            <div key={a.id} className="item">
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: '#2A2622', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', font: '800 12px var(--titulo)', color: '#F2C060' }}>
-                {a.tipo === 'Taller' ? <Icon name="wrench" size={22} color="#F2C060" /> : a.marca}
-              </div>
-              <div style={{ flex: 1 }}><b>{a.beneficio}</b><small>{a.tipo} · {a.zona} · {a.km} km</small></div>
-            </div>
-          ))}
-          <div className="item" style={{ background: '#2A2622' }}>
-            <Icon name="wrench" size={22} color="#F2C060" />
-            <div style={{ flex: 1 }}><b>Cambio de aceite en 420 km</b><small>Recordatorio según tu kilometraje</small></div>
-          </div>
-        </div>
-
-        <div className="fila" style={{ padding: '14px 16px', borderRadius: 16, background: '#2A2622' }}>
-          <Bee size={34} />
-          <p style={{ fontSize: 13, lineHeight: 1.4 }}>Como <b>{n.actual.nombre}</b> tienes {n.actual.socio.toLowerCase()}. {n.siguiente ? <>Al llegar a <b style={{ color: '#F2C060' }}>{n.siguiente.nombre}</b>: {n.siguiente.socio.toLowerCase()}.</> : null}</p>
-        </div>
-        <p style={{ fontSize: 11, color: '#8F877A' }}>Datos de ejemplo. Marcas aliadas con fines ilustrativos, sin acuerdos firmados.</p>
+        <p style={{ fontSize: 11, color: '#8F877A' }}>Datos de ejemplo.</p>
       </div>
     </div>
   );

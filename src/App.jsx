@@ -14,6 +14,7 @@ import UBike from './screens/UBike';
 import MandaTegus from './screens/MandaTegus';
 import Colmena from './screens/Colmena';
 import Gana from './screens/Gana';
+import Beneficios from './screens/Beneficios';
 import Perfil from './screens/Perfil';
 import EnvioPublico from './screens/EnvioPublico';
 import Panel from './panel/Panel';
@@ -113,6 +114,7 @@ export default function App() {
         <Route path="inicio" element={<Protegida><Inicio /></Protegida>} />
         <Route path="colmena" element={<Protegida><Colmena /></Protegida>} />
         <Route path="gana" element={<Protegida><Gana /></Protegida>} />
+        <Route path="beneficios" element={<Protegida><Beneficios /></Protegida>} />
         <Route path="perfil" element={<Protegida><Perfil /></Protegida>} />
         <Route path=":svc" element={<Puerta />} />
       </Route>
