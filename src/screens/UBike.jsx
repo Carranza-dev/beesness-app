@@ -5,6 +5,8 @@ import { B2, ESTACIONES, RUTA_CAMPUS, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
 import { BotonesMapa, LogoServicio, PinEstacion, PinMovil, SugerenciaEnApp, EncabezadoApp, useAtras } from '../components/Comunes';
 import Icon from '../components/Icon';
+import RuedaHora from '../components/RuedaHora';
+import { hora12 } from '../components/Comunes';
 
 const DURACION = 8000;
 
@@ -15,6 +17,24 @@ export default function UBike() {
   const edificio = params.get('edificio') || 'B2';
   const [pasos, setPasos] = useState(0);
   const [entrando, setEntrando] = useState(false);
+  const [cuandoRes, setCuandoRes] = useState('ahora'); // ahora · despues
+  const [horaRes, setHoraRes] = useState('07:00');
+  const [recienRes, setRecienRes] = useState(null);
+  // Reservas de UBike, más las que se hicieron desde MueveTegus
+  const desdeMueve = estado.reservasMT.filter((r) => r.bici).map((r) => ({
+    id: 'mt-' + r.id, estacion: r.regreso ? (ESTACIONES.find((e) => e.nombre.includes(r.bici)) || ESTACIONES[0]).id : 'porton',
+    bici: 'UB-0217', anclaje: 3, cuando: r.regreso ? `Antes de tu ride de las ${r.sale}` : `Al llegar en tu ride de las ${r.llega}`, origen: 'MueveTegus',
+  }));
+  const misReservas = [...estado.reservasUB, ...desdeMueve];
+  const reservar = () => {
+    const ahora = new Date(); const en15 = new Date(ahora.getTime() + 15 * 60000);
+    const hasta = cuandoRes === 'ahora' ? en15.toLocaleTimeString('es-HN', { hour: 'numeric', minute: '2-digit' }) : hora12(horaRes, 10);
+    const r = { id: 'ub' + Date.now(), estacion: sel, bici: 'UB-0' + (231 + Math.floor(Math.random() * 60)), anclaje: 2 + Math.floor(Math.random() * 5), cuando: cuandoRes === 'ahora' ? `Guardada hasta las ${hasta}` : `Para las ${hora12(horaRes)} · se guarda hasta las ${hasta}` };
+    dispatch({ type: 'reservaUB', reserva: r });
+    setRecienRes(r.id);
+    setFase('mapa');
+  };
+  const usarReserva = (r) => { setSel(r.estacion); setRecienRes(null); escanear(); };
   const [sel, setSel] = useState('porton');
   const [fase, setFase] = useState('mapa'); // mapa · escaneando · pedaleando · anclar · verificando · terminado
   const [t, setT] = useState(0);
@@ -64,6 +84,7 @@ export default function UBike() {
 
   useAtras(() => {
     if (fase === 'terminado') { listo(); return true; }
+    if (fase === 'reservar') { setFase('mapa'); return true; }
     return ['escaneando', 'pedaleando', 'anclar', 'verificando'].includes(fase);
   });
   const enRuta = ['pedaleando', 'anclar', 'verificando', 'terminado'].includes(fase);
@@ -85,6 +106,27 @@ export default function UBike() {
 
         {fase === 'mapa' && (
           <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {misReservas.map((r) => {
+              const est = ESTACIONES.find((e) => e.id === r.estacion);
+              const nueva = recienRes === r.id;
+              return (
+                <div key={r.id} className={'reserva-bici' + (nueva ? ' nueva' : '')}>
+                  {nueva && <p className="fila" style={{ gap: 6, fontWeight: 800, color: '#121212', marginBottom: 8 }}><Icon name="check" size={18} weight="fill" /> ¡Listo! Tu bici quedó reservada</p>}
+                  <div className="fila" style={{ gap: 12 }}>
+                    <div className="hex" style={{ width: 42, height: 48, flex: 'none', background: '#121212', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="lock" size={20} color="#F2C060" weight="bold" /></div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <b style={{ display: 'block', font: '800 16px var(--titulo)' }}>{r.bici} · {est?.nombre}</b>
+                      <small style={{ display: 'block', fontWeight: 700 }}>Anclaje {r.anclaje} · {r.cuando}</small>
+                      {r.origen && <small style={{ display: 'block', fontWeight: 700, opacity: .75 }}>Reservada desde {r.origen}</small>}
+                    </div>
+                  </div>
+                  <div className="fila" style={{ gap: 8, marginTop: 10 }}>
+                    {!r.origen && <button type="button" className="btn" style={{ flex: 1, padding: 10, fontSize: 14, background: 'transparent', border: '1.5px solid #121212', color: '#121212' }} onClick={() => dispatch({ type: 'quitarReservaUB', id: r.id })}>Cancelar</button>}
+                    <button type="button" className="btn btn-oscuro" style={{ flex: 1.4, padding: 10, fontSize: 14 }} onClick={() => usarReserva(r)}><Icon name="qr" size={18} weight="bold" /> Usar ahora</button>
+                  </div>
+                </div>
+              );
+            })}
             <div className="fila" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
                 <p className="etiqueta" style={{ color: '#F2C060' }}>{sel === 'porton' ? 'Estación más cercana' : 'Estación'}</p>
@@ -93,14 +135,35 @@ export default function UBike() {
               </div>
               <div style={{ textAlign: 'right' }}><b style={{ font: '800 32px var(--titulo)', color: '#F2C060' }}>{estacion.bicis}</b><p className="muted" style={{ fontSize: 12 }}>bicis</p></div>
             </div>
-            <button type="button" className="btn btn-dorado" disabled={!estacion.bicis} onClick={escanear}><Icon name="qr" size={22} weight="bold" /> Escanear QR de la bici</button>
+            <div className="fila" style={{ gap: 10 }}>
+              <button type="button" className="btn btn-linea" style={{ flex: 1, color: '#F2C060' }} disabled={!estacion.bicis} onClick={() => setFase('reservar')}><Icon name="calendar" size={20} weight="bold" /> Reservar</button>
+              <button type="button" className="btn btn-dorado" style={{ flex: 1.5 }} disabled={!estacion.bicis} onClick={escanear}><Icon name="qr" size={22} weight="bold" /> Escanear QR</button>
+            </div>
             <div className="fila" style={{ padding: '12px 14px', borderRadius: 14, background: '#2A2622' }}>
               <span className="pill">ALIADO</span>
               <p style={{ fontSize: 13, color: '#D8D0C2', lineHeight: 1.35 }}>Las bicis de esta estación llevan la marca de Puma</p>
             </div>
-            {desdeMT && sel === 'porton' && <div className="item" style={{ background: '#2B2418' }}><Icon name="lock" size={22} color="#F2C060" weight="bold" /><div style={{ flex: 1 }}><b>Tu bici reservada, UB-0217</b><small>Anclaje 3 del portón, para ir al {edificio}</small></div></div>}
             <p style={{ fontSize: 12, color: '#8F877A' }}>Las bicis solo se liberan con una cuenta HIVE verificada. Toca otra estación en el mapa para verla.</p>
             <SugerenciaEnApp />
+          </div>
+        )}
+
+        {fase === 'reservar' && (
+          <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <button type="button" className="fila" onClick={() => setFase('mapa')} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Atrás</button>
+            <h1 style={{ fontSize: 24 }}>Reservar una bici</h1>
+            <div className="item" style={{ background: '#2A2622' }}>
+              <Icon name="pin" size={22} color="#F2C060" weight="fill" />
+              <div style={{ flex: 1 }}><b>{estacion.nombre}</b><small>{estacion.bicis} bicis libres · toca otra estación en el mapa para cambiarla</small></div>
+            </div>
+            <div className="segmento" style={{ maxWidth: 'none' }}>
+              {[['ahora', 'Ahora', 'Te la guardamos 15 min'], ['despues', 'Más tarde', 'Elige la hora']].map(([id, n, d]) => (
+                <button key={id} type="button" className={cuandoRes === id ? 'on' : ''} onClick={() => setCuandoRes(id)}><b style={{ fontSize: 15 }}>{n}</b><small>{d}</small></button>
+              ))}
+            </div>
+            {cuandoRes === 'despues' && <RuedaHora valor={horaRes} onCambio={setHoraRes} />}
+            <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>SecureBike bloquea esa bici para que nadie más la tome. Si no llegas 10 minutos después de la hora, se libera para otra persona.</p>
+            <button type="button" className="btn btn-dorado" onClick={reservar}><Icon name="lock" size={20} weight="bold" /> Reservar bici</button>
           </div>
         )}
 

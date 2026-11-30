@@ -23,6 +23,7 @@ export const ESTADO_INICIAL = {
   bienvenidas: [], // apps cuya bienvenida ya se vio
   horario: { dias: ['L', 'M', 'X', 'J', 'V'], entrada: '07:00', salida: '17:00' }, // cuándo se mueve la persona
   reservasMT: [], // rutas y viajes reservados en MueveTegus
+  reservasUB: [], // bicis reservadas en UBike
   lugar: null, // { id, nombre }
   servicios: ['muevetegus', 'ubike', 'mandategus'], // apps de Beesness instaladas en el teléfono
   abiertas: [], // apps donde ya se usó la cuenta HIVE
@@ -74,6 +75,10 @@ function reducir(s, a) {
       return { ...s, horario: { ...s.horario, ...a.horario } };
     case 'reservaMT':
       return { ...s, reservasMT: [a.reserva, ...s.reservasMT.filter((r) => r.id !== a.reserva.id)] };
+    case 'reservaUB':
+      return { ...s, reservasUB: [a.reserva, ...s.reservasUB] };
+    case 'quitarReservaUB':
+      return { ...s, reservasUB: s.reservasUB.filter((r) => r.id !== a.id) };
     case 'quitarReservaMT':
       return { ...s, reservasMT: s.reservasMT.filter((r) => r.id !== a.id) };
     case 'bienvenida':
