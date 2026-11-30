@@ -15,7 +15,7 @@ export default function UBike() {
   const edificio = params.get('edificio') || 'B2';
   const [pasos, setPasos] = useState(0);
   const [sel, setSel] = useState('porton');
-  const [fase, setFase] = useState('mapa'); // mapa · escaneando · desbloqueada · pedaleando · anclar · verificando · terminado
+  const [fase, setFase] = useState('mapa'); // mapa · escaneando · pedaleando · anclar · verificando · terminado
   const [t, setT] = useState(0);
   const raf = useRef(0);
   const temp = useRef([]);
@@ -30,7 +30,7 @@ export default function UBike() {
 
   const escanear = () => {
     setFase('escaneando');
-    temp.current.push(setTimeout(() => setFase('desbloqueada'), 2600));
+    temp.current.push(setTimeout(() => pedalear(), 2600)); // al validar el QR la bici se libera y el recorrido empieza solo
   };
   const pedalear = () => {
     setFase('pedaleando');
@@ -104,16 +104,9 @@ export default function UBike() {
           </div>
         )}
 
-        {fase === 'desbloqueada' && (
-          <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div className="fila"><Icon name="unlock" size={28} color="#F2C060" weight="bold" /><h1 style={{ fontSize: 24 }}>Bici UB-0217 desbloqueada</h1></div>
-            <p className="muted">Candado abierto en {estacion.nombre}. Tu recorrido hasta el {edificio} es gratis, lo cubre tu universidad.</p>
-            <button type="button" className="btn btn-dorado" onClick={pedalear}><Icon name="bike" size={22} weight="bold" /> Empezar recorrido</button>
-          </div>
-        )}
-
         {fase === 'pedaleando' && (
           <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="fila" style={{ gap: 8, padding: '8px 12px', borderRadius: 12, background: '#2B2418' }}><Icon name="unlock" size={18} color="#F2C060" weight="bold" /><span style={{ fontSize: 13, fontWeight: 700 }}>Bici UB-0217 liberada. Tu recorrido empezó.</span></div>
             <p className="etiqueta" style={{ color: '#F2C060' }}>Pedaleando hacia el {edificio}</p>
             <div className="fila" style={{ justifyContent: 'space-between' }}>
               <h1 style={{ fontSize: 24 }}>Llegas en</h1>
