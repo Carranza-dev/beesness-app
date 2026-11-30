@@ -277,3 +277,11 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .tarjeta-otro .ruta-card { background: #121212; }
 .dia:disabled { cursor: default; }
 .pin-conductor { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 800 13px var(--titulo); color: #121212; border: 2.5px solid #121212; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.rueda { position: relative; display: flex; justify-content: center; align-items: stretch; gap: 4px; border-radius: 18px; background: #121212; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.rueda-banda { position: absolute; left: 10px; right: 10px; border-radius: 12px; background: #2A2622; pointer-events: none; }
+.rueda-col { position: relative; height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; padding: 80px 0; box-sizing: border-box; scrollbar-width: none; overscroll-behavior: contain; }
+.rueda-col::-webkit-scrollbar { display: none; }
+.rueda-item { height: 40px; display: flex; align-items: center; justify-content: center; scroll-snap-align: center; font: 600 22px var(--titulo); color: #6B645A; cursor: pointer; user-select: none; transition: color .15s, font-size .15s; }
+.rueda-item.on { color: var(--crema); font-size: 25px; font-weight: 700; }
+.rueda-dos { align-self: center; position: relative; font: 700 24px var(--titulo); color: var(--crema); }

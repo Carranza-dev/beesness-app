@@ -6,6 +6,7 @@ import Mapa from '../components/Mapa';
 import { Avatar, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, hora12, SugerenciaEnApp, EncabezadoApp } from '../components/Comunes';
 import Icon from '../components/Icon';
 import BuscarLugar from '../components/BuscarLugar';
+import RuedaHora from '../components/RuedaHora';
 
 const DURACION = 9000;
 const VERDE = SERVICIOS.muevetegus.color;
@@ -172,7 +173,6 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
   const [rutaA, setRutaA] = useState(lugar);
   const [horaRuta, setHoraRuta] = useState('07:00');
   const [modoRuta, setModoRuta] = useState('llegar');
-  const [otraHoraRuta, setOtraHoraRuta] = useState(false);
   const viaje = useViaje(() => {
     setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' });
     const r = estado.reservasMT.find((x) => x.id === reservaId);
@@ -293,14 +293,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
           </button>
         </div>
         <Chips opciones={[{ id: 'llegar', nombre: 'Quiero llegar a las' }, { id: 'salir', nombre: 'Quiero salir a las' }]} valor={modoRuta} onCambio={setModoRuta} color={VERDE} />
-        <div className="horas">
-          {['06:30', '07:00', '07:30', '08:00', '09:00'].map((h) => (
-            <button key={h} type="button" className={'hora' + (horaRuta === h && !otraHoraRuta ? ' on' : '')} onClick={() => { setHoraRuta(h); setOtraHoraRuta(false); }}>{hora12(h)}</button>
-          ))}
-          {!otraHoraRuta
-            ? <button type="button" className="hora" onClick={() => setOtraHoraRuta(true)}>Otra hora</button>
-            : <label className="hora on"><input type="time" aria-label="Otra hora" value={horaRuta} onChange={(e) => setHoraRuta(e.target.value || '07:00')} /></label>}
-        </div>
+        <RuedaHora valor={horaRuta} onCambio={setHoraRuta} />
         <button type="button" className="btn btn-verde" disabled={!rutaDe || !rutaA} onClick={() => setFase('rutas')}><Icon name="search" size={20} weight="bold" /> Buscar rides</button>
       </div>
 
@@ -396,14 +389,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
         </div>
       )}
       <Chips opciones={[{ id: 'llegar', nombre: 'Quiero llegar a las' }, { id: 'salir', nombre: 'Quiero salir a las' }]} valor={modo} onCambio={setModo} color={VERDE} />
-      <div className="horas">
-        {HORAS.map((h) => (
-          <button key={h} type="button" className={'hora' + (hora === h ? ' on' : '')} onClick={() => { setHora(h); setOtraHora(false); }}>{hora12(h)}</button>
-        ))}
-        {HORAS.includes(hora) && !otraHora
-          ? <button type="button" className="hora" onClick={() => setOtraHora(true)}>Otra hora</button>
-          : <label className="hora on"><input type="time" aria-label="Otra hora" value={hora} onChange={(e) => setHora(e.target.value || '07:00')} /></label>}
-      </div>
+      <RuedaHora valor={hora} onCambio={setHora} />
       {aUNAH && (
         <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 14 }}>
           <p style={{ fontWeight: 700, fontSize: 14 }}>¿A qué edificio vas?</p>
@@ -585,8 +571,8 @@ function VistaSocio({ setT, setViajando }) {
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <h1 style={{ fontSize: 24 }}>Publica tu viaje</h1>
       <div className="item" style={{ background: '#2A2622' }}><Icon name="route" size={22} color="#5FD3A6" /><div style={{ flex: 1 }}><b>Col. Kennedy → {lugar.corto || lugar.nombre}</b><small>Tu ruta de siempre</small></div></div>
-      <div className="fila" style={{ gap: 12 }}>
-        <div className="campo" style={{ flex: 1, minWidth: 0 }}><label htmlFor="hora">Llegas a las</label><input id="hora" type="time" value={hora} onChange={(e) => setHora(e.target.value || '07:00')} /></div>
+      <div className="fila" style={{ gap: 12, flexWrap: "wrap", alignItems: "stretch" }}>
+        <div className="campo" style={{ flex: "1 1 100%", minWidth: 0 }}><label>Llegas a las</label><RuedaHora valor={hora} onCambio={setHora} /></div>
         <div className="campo" style={{ flex: 1 }}>
           <label>Asientos libres</label>
           <div className="fila" style={{ gap: 8, justifyContent: 'space-between', padding: '6px 8px', borderRadius: 14, border: '1px solid #2F2B26', background: '#1E1C19' }}>
