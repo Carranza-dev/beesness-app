@@ -58,8 +58,8 @@ export default function Landing({ presentar = false }) {
 
         <div className="landing-bloque">
           <p className="landing-eyebrow"><span /> Movilidad compartida en Tegucigalpa</p>
-          <h1 className="landing-h1">Tu próximo viaje <em>ya va para allá.</em></h1>
-          <p className="landing-sub">Carros con asientos libres, bicis esperando en el campus y gente que ya pasa por donde va tu paquete. Beesness te conecta con todo eso, y pagas solo lo justo.</p>
+          <h1 className="landing-h1">Deja de pagar <em>por ir solo.</em></h1>
+          <p className="landing-sub">Todos los días salen carros con asientos vacíos, hay bicis esperando en el campus y gente que ya pasa por donde va tu paquete. Beesness lo conecta todo: compartes el camino y pagas solo tu parte.</p>
         </div>
 
         <div className="landing-apps">
