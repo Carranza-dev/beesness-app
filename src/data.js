@@ -173,11 +173,24 @@ export const COLMENAS_GRUPALES = [
   { nombre: 'Química y Farmacia', panales: 148 },
 ];
 
+// Precios oficiales del galón en Tegucigalpa (Secretaría de Energía, vigentes desde cada lunes).
+// En la app real se descargan solos cada lunes; aquí van las tablas publicadas.
+export const PRECIOS_GALON = [
+  { desde: '2026-11-02', super: 152.22, regular: 137.23, diesel: 153.53 },
+  { desde: '2026-11-16', super: 142.91, regular: 128.05, diesel: 153.53 },
+];
+export const COMBUSTIBLES = { regular: 'Regular', super: 'Súper', diesel: 'Diésel' };
+// Tabla vigente en una fecha (YYYY-MM-DD): la última publicada antes o ese mismo lunes
+export function tablaVigente(fecha = new Date().toISOString().slice(0, 10)) {
+  return [...PRECIOS_GALON].reverse().find((t) => t.desde <= fecha) || PRECIOS_GALON[0];
+}
+
+// Llenados del socio: el precio de cada uno sale de la tabla oficial de esa semana
 export const LLENADOS = [
-  { fecha: '3 nov', galones: 8.4, km: 281, precio: 99.5 },
-  { fecha: '11 nov', galones: 8.0, km: 270, precio: 98.9 },
-  { fecha: '19 nov', galones: 8.6, km: 296, precio: 99.1 },
-  { fecha: '27 nov', galones: 8.2, km: 279, precio: 98.7 },
+  { fecha: '2026-11-03', galones: 8.4, km: 281 },
+  { fecha: '2026-11-07', galones: 8.0, km: 270 },
+  { fecha: '2026-11-17', galones: 8.6, km: 296 },
+  { fecha: '2026-11-21', galones: 8.2, km: 279 },
 ];
 
 export const MIEMBROS = [
