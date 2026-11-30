@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useStore } from '../store';
 import { B2, ESTACIONES, RUTA_CAMPUS, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
-import { BotonesMapa, LogoServicio, PinEstacion, PinMovil } from '../components/Comunes';
+import { BotonesMapa, LogoServicio, PinEstacion, PinMovil, SugerenciaEnApp } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 const DURACION = 8000;
@@ -93,6 +93,7 @@ export default function UBike() {
             </div>
             {desdeMT && sel === 'porton' && <div className="item" style={{ background: '#2B2418' }}><Icon name="lock" size={22} color="#F2C060" weight="bold" /><div style={{ flex: 1 }}><b>Tu bici reservada, UB-0217</b><small>Anclaje 3 del portón, para ir al {edificio}</small></div></div>}
             <p style={{ fontSize: 12, color: '#8F877A' }}>Las bicis solo se liberan con una cuenta HIVE verificada. Toca otra estación en el mapa para verla.</p>
+            <SugerenciaEnApp />
           </div>
         )}
 

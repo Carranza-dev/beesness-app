@@ -28,9 +28,20 @@ export default function Landing({ presentar = false }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const abrir = (ruta) => { if (marco.current) marco.current.src = `${ruta}${ruta.includes('?') ? '&' : '?'}r=${Date.now()}`; };
+  const [rol, setRol] = useState('usuario');
+  const [ruta, setRuta] = useState('/app');
+  const abrir = (r, conRol = rol) => {
+    setRuta(r);
+    if (marco.current) marco.current.src = `${r}${r.includes('?') ? '&' : '?'}rol=${conRol}&r=${Date.now()}`;
+  };
+  const cambiarRol = (r) => {
+    setRol(r);
+    let actual = ruta;
+    try { actual = marco.current.contentWindow.location.pathname || ruta; } catch { /* sin acceso al marco */ }
+    abrir(actual, r);
+  };
   const reiniciar = () => {
-    try { localStorage.removeItem('beesness-demo-v1'); } catch { /* sin almacenamiento */ }
+    try { localStorage.removeItem('beesness-demo-v3'); } catch { /* sin almacenamiento */ }
     abrir('/app');
   };
 
@@ -40,14 +51,22 @@ export default function Landing({ presentar = false }) {
       <div className="landing-texto" style={{ flex: '1 1 380px', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 22 }}>
         <img src="/img/beesness.png" alt="Beesness" style={{ width: 130, height: 101, objectFit: 'contain' }} />
         <h1 style={{ font: '800 clamp(40px, 5vw, 64px)/1 var(--titulo)', letterSpacing: '-.02em' }}>Un panal, <span style={{ color: '#F2C060' }}>cinco negocios.</span></h1>
-        <p className="muted" style={{ fontSize: 19, lineHeight: 1.5 }}>MueveTegus, UBike y MandaTegus comparten una sola cuenta HIVE. SecureBike y HIVE se manejan desde el panel de organizaciones.</p>
+        <p className="muted" style={{ fontSize: 19, lineHeight: 1.5 }}>MueveTegus, UBike y MandaTegus se descargan como apps separadas y comparten una sola cuenta HIVE. SecureBike y HIVE se manejan desde el panel de organizaciones.</p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <p className="etiqueta">Abrir en el teléfono</p>
+          <p className="etiqueta">Ver las apps como</p>
+          <div className="segmento" role="radiogroup" aria-label="Tipo de cuenta">
+            {[['usuario', 'Usuario', 'Me muevo y envío'], ['socio', 'Socio', 'Manejo y entrego']].map(([id, n, d]) => (
+              <button key={id} type="button" role="radio" aria-checked={rol === id} className={rol === id ? 'on' : ''} onClick={() => cambiarRol(id)}>
+                <b>{n}</b><small>{d}</small>
+              </button>
+            ))}
+          </div>
+          <p className="etiqueta" style={{ marginTop: 6 }}>Abrir en el teléfono</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            <button type="button" className="btn btn-dorado" onClick={() => abrir('/app?todos=1')}><Icon name="hex" size={20} weight="bold" /> App completa</button>
+            <button type="button" className="btn btn-dorado" onClick={() => abrir('/app')}><Icon name="grid" size={20} weight="bold" /> Pantalla de inicio</button>
             {ORDEN.map((id) => (
-              <button key={id} type="button" className="btn btn-linea" style={{ color: SERVICIOS[id].claro }} onClick={() => abrir(`/${id}?solo=1`)}>Solo {SERVICIOS[id].nombre}</button>
+              <button key={id} type="button" className="btn btn-linea" style={{ color: SERVICIOS[id].claro }} onClick={() => abrir(`/app/${id}`)}>{SERVICIOS[id].nombre}</button>
             ))}
           </div>
         </div>
@@ -61,8 +80,8 @@ export default function Landing({ presentar = false }) {
         </div>
       </div>
 
-      <Telefono margen={presentando ? 16 : 48}>
-        <iframe ref={marco} src="/app" title="App de Beesness en un teléfono" />
+      <Telefono margen={presentando ? 16 : 48} onInicio={() => abrir('/app')}>
+        <iframe ref={marco} src="/app?rol=usuario" title="Apps de Beesness en un teléfono" />
       </Telefono>
     </div>
   );

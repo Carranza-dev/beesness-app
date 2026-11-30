@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useReducer } from 'react';
 import { NIVELES } from './data';
 
 // Todo el estado de la demo vive en el navegador (sin base de datos).
-const CLAVE = 'beesness-demo-v2';
+const CLAVE = 'beesness-demo-v3';
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const hoy = () => ymd(new Date());
 
@@ -21,7 +21,8 @@ export const ESTADO_INICIAL = {
   sesion: null,
   rol: null, // usuario · socio
   lugar: null, // { id, nombre }
-  servicios: [],
+  servicios: ['muevetegus'], // apps de Beesness instaladas en el teléfono
+  abiertas: [], // apps donde ya se usó la cuenta HIVE
   racha: 12,
   dias: diasPrevios(),
   protectores: 1,
@@ -49,9 +50,13 @@ function reducir(s, a) {
     case 'login':
       return { ...s, sesion: { nombre: a.nombre || 'Isaac', verificado: true } };
     case 'logout':
-      return { ...s, sesion: null, rol: null, lugar: null };
+      return { ...s, sesion: null, rol: null, lugar: null, abiertas: [] };
     case 'cuenta':
       return { ...s, rol: a.rol ?? s.rol, lugar: a.lugar ?? s.lugar };
+    case 'instalar':
+      return s.servicios.includes(a.svc) ? s : { ...s, servicios: [...s.servicios, a.svc] };
+    case 'abrir':
+      return s.abiertas.includes(a.svc) ? s : { ...s, abiertas: [...s.abiertas, a.svc] };
     case 'servicios':
       return { ...s, servicios: a.lista };
     case 'toggleServicio': {

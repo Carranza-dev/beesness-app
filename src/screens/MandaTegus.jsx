@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { nivelDe, useStore } from '../store';
 import { MENSAJEROS, RUTA_ENVIO, RUTINAS, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
-import { Avatar, Banner, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto } from '../components/Comunes';
+import { Avatar, Banner, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, SugerenciaEnApp } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 const CORAL = SERVICIOS.mandategus.color;
@@ -136,6 +136,7 @@ function VistaUsuario() {
           <Protecciones />
           <Link to={`/envio/${envio.codigo}`} className="btn btn-linea" style={{ color: CORAL_CLARO }} target="_blank"><Icon name="pin" size={20} /> Enlace de seguimiento para quien recibe</Link>
           <Banner />
+          <SugerenciaEnApp />
         </div>
       )}
 
@@ -292,6 +293,7 @@ function VistaSocio() {
             );
           })}
           <Banner />
+          <SugerenciaEnApp />
         </div>
       )}
       {vista === 'diarias' && (

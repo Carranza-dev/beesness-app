@@ -70,12 +70,20 @@ export const ROLES = {
   socio: { nombre: 'Socio', frase: 'Manejo y entrego', detalle: 'Ofrece los asientos libres de tu carro y lleva paquetes en tu ruta. Ganas dinero.', icono: 'car' },
 };
 
+// Lugares que se pueden buscar (coordenadas aproximadas, ilustrativas). aliadoUBike: tiene estaciones de UBike.
 export const LUGARES = [
-  { id: 'unah', nombre: 'UNAH', detalle: 'Ciudad Universitaria', tipo: 'Universidad' },
-  { id: 'unitec', nombre: 'UNITEC', detalle: 'Campus Tegucigalpa', tipo: 'Universidad' },
-  { id: 'unicah', nombre: 'UNICAH', detalle: 'Campus San José', tipo: 'Universidad' },
-  { id: 'upnfm', nombre: 'UPNFM', detalle: 'Universidad Pedagógica', tipo: 'Universidad' },
-  { id: 'ceutec', nombre: 'CEUTEC', detalle: 'Campus Tegucigalpa', tipo: 'Universidad' },
+  { id: 'unah', nombre: 'UNAH, Ciudad Universitaria', corto: 'UNAH', direccion: 'Blvd. Suyapa, Tegucigalpa', tipo: 'Universidad', lngLat: [-87.1637, 14.0855], aliadoUBike: true },
+  { id: 'unitec', nombre: 'UNITEC Tegucigalpa', corto: 'UNITEC', direccion: 'Col. Jardines de Toncontín', tipo: 'Universidad', lngLat: [-87.1755, 14.0600] },
+  { id: 'unicah', nombre: 'UNICAH, Campus San José', corto: 'UNICAH', direccion: 'Col. Kennedy', tipo: 'Universidad', lngLat: [-87.1520, 14.0705] },
+  { id: 'upnfm', nombre: 'Universidad Pedagógica (UPNFM)', corto: 'UPNFM', direccion: 'Col. El Dorado', tipo: 'Universidad', lngLat: [-87.1990, 14.0905] },
+  { id: 'ceutec', nombre: 'CEUTEC Tegucigalpa', corto: 'CEUTEC', direccion: 'Col. Jardines de Toncontín', tipo: 'Universidad', lngLat: [-87.1770, 14.0615] },
+  { id: 'metropolis', nombre: 'Torre Metrópolis', corto: 'Torre Metrópolis', direccion: 'Blvd. Suyapa', tipo: 'Oficinas', lngLat: [-87.1865, 14.0868] },
+  { id: 'multiplaza', nombre: 'Mall Multiplaza', corto: 'Multiplaza', direccion: 'Blvd. Juan Pablo II', tipo: 'Centro comercial', lngLat: [-87.1985, 14.0815] },
+  { id: 'citymall', nombre: 'City Mall', corto: 'City Mall', direccion: 'Blvd. del Norte', tipo: 'Centro comercial', lngLat: [-87.2050, 14.0720] },
+  { id: 'atlantida', nombre: 'Banco Atlántida, oficinas centrales', corto: 'Banco Atlántida', direccion: 'Plaza Bancatlán, Blvd. Centroamérica', tipo: 'Oficinas', lngLat: [-87.1925, 14.0950] },
+  { id: 'hospital', nombre: 'Hospital Escuela', corto: 'Hospital Escuela', direccion: 'Blvd. Suyapa', tipo: 'Hospital', lngLat: [-87.1985, 14.0975] },
+  { id: 'estadio', nombre: 'Estadio Nacional Chelato Uclés', corto: 'Estadio Nacional', direccion: 'Barrio Morazán', tipo: 'Estadio', lngLat: [-87.2065, 14.0995] },
+  { id: 'kennedy', nombre: 'Col. Kennedy', corto: 'Col. Kennedy', direccion: 'Tegucigalpa', tipo: 'Colonia', lngLat: [-87.1478, 14.0712] },
 ];
 
 export const EDIFICIOS = ['B2', 'CISE', 'C3', '1847', 'Alma Máter'];

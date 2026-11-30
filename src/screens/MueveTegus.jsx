@@ -3,8 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import { CONDUCTORES, EDIFICIOS, ESTACIONES, PASAJEROS, PORTON, RUTA_VIAJE, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
-import { Avatar, Banner, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, hora12 } from '../components/Comunes';
+import { Avatar, Banner, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, hora12, SugerenciaEnApp } from '../components/Comunes';
 import Icon from '../components/Icon';
+import BuscarLugar from '../components/BuscarLugar';
 
 const DURACION = 9000;
 const VERDE = SERVICIOS.muevetegus.color;
@@ -66,7 +67,7 @@ function VistaUsuario({ setT, setViajando }) {
   const lugar = estado.lugar || { id: 'unah', nombre: 'UNAH' };
   const [fase, setFase] = useState('buscar'); // buscar · opciones · perfil · reservado · viajando · finalizado
   const [destino, setDestino] = useState(lugar.id);
-  const [otro, setOtro] = useState('');
+  const [otroLugar, setOtroLugar] = useState(null);
   const [modo, setModo] = useState('llegar');
   const [hora, setHora] = useState('07:00');
   const [edificio, setEdificio] = useState('B2');
@@ -76,8 +77,8 @@ function VistaUsuario({ setT, setViajando }) {
   const viaje = useViaje(() => { setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' }); });
   useEffect(() => setT(viaje.t), [viaje.t]);
 
-  const nombreDestino = destino === 'otro' ? (otro.trim() || 'Otro destino') : lugar.nombre;
-  const aUNAH = destino === 'unah';
+  const nombreDestino = destino === 'otro' ? (otroLugar?.corto || 'Otro destino') : (lugar.corto || lugar.nombre);
+  const aUNAH = destino === 'otro' ? !!otroLugar?.aliadoUBike : !!lugar.aliadoUBike;
   const opciones = CONDUCTORES.map((c) => ({ ...c, hora: hora12(hora, c.difMin), recoge: hora12(hora, c.difMin - 28) }))
     .sort((a, b) => Math.abs(a.difMin) - Math.abs(b.difMin));
   const c = opciones.find((x) => x.id === elegido);
@@ -92,9 +93,9 @@ function VistaUsuario({ setT, setViajando }) {
   if (fase === 'buscar') return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <h1 style={{ fontSize: 24 }}>¿A dónde vas?</h1>
-      <Chips opciones={[{ id: lugar.id, nombre: lugar.nombre }, { id: 'otro', nombre: 'Otro destino' }]} valor={destino} onCambio={setDestino} color={VERDE} />
-      {destino === 'otro' && (
-        <div className="campo"><label htmlFor="otro">Destino</label><input id="otro" value={otro} onChange={(e) => setOtro(e.target.value)} placeholder="Ej. Mall Multiplaza" /></div>
+      <Chips opciones={[{ id: lugar.id, nombre: lugar.corto || lugar.nombre }, { id: 'otro', nombre: otroLugar ? otroLugar.corto : 'Otro destino' }]} valor={destino} onCambio={(v) => { setDestino(v); if (v === 'otro') setOtroLugar(null); }} color={VERDE} />
+      {destino === 'otro' && !otroLugar && (
+        <BuscarLugar placeholder="¿A dónde vas?" color={VERDE} textoConfirmar="Ir aquí" sugeridos={['multiplaza', 'metropolis', 'citymall', 'estadio']} onElegir={setOtroLugar} />
       )}
       {aUNAH && (
         <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 14 }}>
@@ -112,8 +113,9 @@ function VistaUsuario({ setT, setViajando }) {
         <div className="campo" style={{ width: 138, flex: 'none' }}><input type="time" aria-label="Hora" value={hora} onChange={(e) => setHora(e.target.value || '07:00')} style={{ padding: 10 }} /></div>
       </div>
       <p className="muted" style={{ fontSize: 13 }}>Sales desde Col. Kennedy, tu dirección guardada.</p>
-      <button type="button" className="btn btn-verde" onClick={() => setFase('opciones')}><Icon name="users" size={20} weight="bold" /> Ver conductores</button>
+      <button type="button" className="btn btn-verde" disabled={destino === 'otro' && !otroLugar} onClick={() => setFase('opciones')}><Icon name="users" size={20} weight="bold" /> Ver conductores</button>
       <Banner />
+      <SugerenciaEnApp />
     </div>
   );
 
@@ -249,7 +251,7 @@ function VistaSocio({ setT, setViajando }) {
   if (fase === 'publicar') return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <h1 style={{ fontSize: 24 }}>Publica tu viaje</h1>
-      <div className="item" style={{ background: '#2A2622' }}><Icon name="route" size={22} color="#5FD3A6" /><div style={{ flex: 1 }}><b>Col. Kennedy → {lugar.nombre}</b><small>Tu ruta de siempre</small></div></div>
+      <div className="item" style={{ background: '#2A2622' }}><Icon name="route" size={22} color="#5FD3A6" /><div style={{ flex: 1 }}><b>Col. Kennedy → {lugar.corto || lugar.nombre}</b><small>Tu ruta de siempre</small></div></div>
       <div className="fila" style={{ gap: 12 }}>
         <div className="campo" style={{ flex: 1 }}><label htmlFor="hora">Llegas a las</label><input id="hora" type="time" value={hora} onChange={(e) => setHora(e.target.value || '07:00')} /></div>
         <div className="campo" style={{ flex: 1 }}>
@@ -264,6 +266,7 @@ function VistaSocio({ setT, setViajando }) {
       <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Cada pasajero aporta L {aporte}: el costo real del viaje (L 135) dividido entre todos los que van, tú incluido.</p>
       <button type="button" className="btn btn-verde" onClick={() => setFase('solicitudes')}>Publicar viaje</button>
       <Banner />
+      <SugerenciaEnApp />
       <Link to="/app/gana" className="item"><Icon name="coins" size={22} color="#5FD3A6" weight="bold" /><div style={{ flex: 1 }}><b>Tus ganancias</b><small>Rendimiento, aliados y mantenimiento</small></div><Icon name="arrow" size={18} color="#8F877A" /></Link>
     </div>
   );
@@ -314,7 +317,7 @@ function VistaSocio({ setT, setViajando }) {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center' }}>
         <div className="hex pop" style={{ width: 58, height: 66, background: VERDE, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="checkSolo" size={30} color="#F5F1E8" weight="bold" /></div>
         <h1 style={{ fontSize: 24 }}>Viaje finalizado con éxito</h1>
-        <p className="muted">Llegaste a {lugar.nombre} con {aceptados.length} {aceptados.length === 1 ? 'pasajero' : 'pasajeros'}</p>
+        <p className="muted">Llegaste a {lugar.corto || lugar.nombre} con {aceptados.length} {aceptados.length === 1 ? 'pasajero' : 'pasajeros'}</p>
       </div>
       <div className="tarjeta" style={{ textAlign: 'center' }}>
         <p className="muted" style={{ fontSize: 13 }}>Ganaste en este viaje</p>

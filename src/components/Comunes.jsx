@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { SERVICIOS } from '../data';
+import { sugerencias } from '../sugerencias';
 import { useEffect, useState } from 'react';
 import { hoy, rachaHoy, semanaActual, useStore } from '../store';
 import Bee from './Bee';
@@ -194,23 +195,21 @@ export function PinPunto({ color }) {
 
 // Botones sobre el mapa: volver al panal de servicios (si hay varios) y la racha
 export function BotonesMapa() {
-  const { estado } = useStore();
-  const varios = estado.servicios.length > 1;
   return (
     <div className="fila" style={{ gap: 8 }}>
-      {varios && (
-        <Link to="/app/inicio" className="btn-icono" style={{ background: 'rgba(18,18,18,.88)' }} aria-label="Ver todos tus servicios">
-          <Icon name="hex" size={20} weight="bold" color="#F2C060" />
-        </Link>
-      )}
-      {!varios && (
-        <Link to="/app/perfil" className="btn-icono" style={{ background: 'rgba(18,18,18,.88)' }} aria-label="Tu perfil">
-          <Icon name="user" size={20} />
-        </Link>
-      )}
+      <Link to="/app/inicio" className="btn-icono" style={{ background: 'rgba(18,18,18,.88)' }} aria-label="Tus apps de Beesness">
+        <Icon name="hex" size={20} weight="bold" color="#F2C060" />
+      </Link>
       <ChipRacha />
     </div>
   );
+}
+
+// La sugerencia más útil dentro de una app
+export function SugerenciaEnApp() {
+  const { estado } = useStore();
+  const sug = sugerencias(estado)[0];
+  return sug ? <SugerenciaApp key={sug.app} sug={sug} compacta /> : null;
 }
 
 // Foto de perfil de ejemplo: inicial dentro de un hexágono
@@ -248,4 +247,52 @@ export function hora12(hhmm, mas = 0) {
   const total = (h * 60 + m + mas + 1440) % 1440;
   const hh = Math.floor(total / 60), mm = total % 60;
   return `${hh % 12 || 12}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'a. m.' : 'p. m.'}`;
+}
+
+// Ícono de app como en la pantalla de inicio del teléfono
+export function AppIcono({ id, tam = 62, progreso = null }) {
+  const sv = SERVICIOS[id];
+  return (
+    <span className="app-icono" style={{ width: tam, height: tam, borderRadius: tam * 0.24, background: `linear-gradient(150deg, ${sv.claro}, ${sv.color} 60%)` }}>
+      <Icon name={sv.icono} size={tam * 0.52} color={sv.tinta} weight="bold" />
+      {progreso !== null && (
+        <span className="app-instalando">
+          <svg width={tam * 0.5} height={tam * 0.5} viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="4" /><circle cx="18" cy="18" r="15" fill="none" stroke="#fff" strokeWidth="4" strokeDasharray={`${progreso * 94.2} 94.2`} transform="rotate(-90 18 18)" strokeLinecap="round" /></svg>
+        </span>
+      )}
+    </span>
+  );
+}
+
+// Tarjeta para descargar otra app de Beesness según el uso
+export function SugerenciaApp({ sug, compacta = false }) {
+  const { dispatch } = useStore();
+  const nav = useNavigate();
+  const [p, setP] = useState(null);
+  const [lista, setLista] = useState(false);
+  if (!sug) return null;
+  const descargar = () => {
+    setP(0);
+    const t0 = performance.now();
+    const paso = (ahora) => {
+      const v = Math.min(1, (ahora - t0) / 1500);
+      setP(v);
+      if (v < 1) requestAnimationFrame(paso);
+      else { dispatch({ type: 'instalar', svc: sug.app }); setLista(true); setP(null); }
+    };
+    requestAnimationFrame(paso);
+  };
+  return (
+    <div className={'sugerencia aparecer' + (compacta ? ' compacta' : '')}>
+      <AppIcono id={sug.app} tam={compacta ? 44 : 52} progreso={p} />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p className="etiqueta" style={{ color: sug.servicio.claro, fontSize: 10.5 }}>{sug.motivo}</p>
+        <b style={{ display: 'block', fontSize: 15, marginTop: 2 }}>{sug.servicio.nombre}</b>
+        {!compacta && <small className="muted" style={{ display: 'block', lineHeight: 1.35, fontSize: 13 }}>{sug.texto}</small>}
+      </div>
+      {lista
+        ? <button type="button" className="btn-obtener" onClick={() => nav(`/app/${sug.app}`, { state: { splash: true } })}>Abrir</button>
+        : <button type="button" className="btn-obtener" disabled={p !== null} onClick={descargar}>{p !== null ? '…' : 'Obtener'}</button>}
+    </div>
+  );
 }

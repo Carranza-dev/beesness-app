@@ -48,7 +48,7 @@ function BarraEstado() {
 }
 
 /** Marco de iPhone 14 Pro. `margen` es el espacio vertical que se deja libre al escalar. */
-export default function Telefono({ children, margen = 48, className = '' }) {
+export default function Telefono({ children, margen = 48, className = '', onInicio }) {
   const s = useEscala(margen);
   return (
     <div className={`ip-caja ${className}`} style={{ width: IPHONE.ancho * s, height: IPHONE.alto * s }}>
@@ -61,7 +61,9 @@ export default function Telefono({ children, margen = 48, className = '' }) {
           <BarraEstado />
           <div className="ip-contenido">{children}</div>
           <span className="ip-isla" aria-hidden="true" />
-          <span className="ip-inicio" aria-hidden="true" />
+          {onInicio
+            ? <button type="button" className="ip-inicio ip-inicio-btn" onClick={onInicio} aria-label="Ir a la pantalla de inicio del teléfono" />
+            : <span className="ip-inicio" aria-hidden="true" />}
         </div>
       </div>
     </div>
