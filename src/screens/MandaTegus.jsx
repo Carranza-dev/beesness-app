@@ -23,7 +23,7 @@ function Foto({ tomada, onTomar, texto, etiqueta = 'Toma una foto del producto' 
   const tomar = () => { setFlash(true); setTimeout(() => { setFlash(false); onTomar(ahora()); }, 450); };
   if (tomada) return (
     <div className="foto-tomada aparecer">
-      <div className="foto-img"><Icon name="package" size={40} color="#121212" weight="duotone" /><span>{texto || 'Paquete'}</span></div>
+      <div className="foto-img"><Icon name="package" size={40} color="#F5F1E8" weight="duotone" /><span>{texto || 'Paquete'}</span></div>
       <div style={{ flex: 1 }}><b style={{ display: 'block' }}>Foto guardada</b><small className="muted">{tomada} · queda en el historial del envío</small></div>
       <Icon name="check" size={22} color="#5FD3A6" weight="fill" />
     </div>
@@ -49,7 +49,7 @@ export default function MandaTegus() {
     { id: 'tienda', lngLat: RUTA_ENVIO[0], nodo: <PinPunto color="#F5F1E8" />, etiqueta: 'Origen' },
     { id: 'destino', lngLat: RUTA_ENVIO[RUTA_ENVIO.length - 1], nodo: <PinPunto color={CORAL} />, etiqueta: 'Destino' },
   ], []);
-  const movil = useMemo(() => ({ clave: 'paquete', nodo: <PinMovil icono="package" color={CORAL} tinta="#121212" /> }), []);
+  const movil = useMemo(() => ({ clave: 'paquete', nodo: <PinMovil icono="package" color={CORAL} tinta="#F5F1E8" /> }), []);
 
   return (
     <div className="pantalla" style={{ padding: 0, gap: 0 }}>
@@ -73,7 +73,7 @@ function Pestanas({ tabs, vista, setVista }) {
     <div role="tablist" className="fila" style={{ gap: 6, background: '#121212', padding: 4, borderRadius: 14 }}>
       {tabs.map(([id, txt]) => (
         <button key={id} role="tab" aria-selected={vista === id} type="button" onClick={() => setVista(id)} className="pestana"
-          style={{ background: vista === id ? CORAL : 'transparent', color: vista === id ? '#121212' : '#B3AA9B' }}>{txt}</button>
+          style={{ background: vista === id ? CORAL : 'transparent', color: vista === id ? '#F5F1E8' : '#B3AA9B' }}>{txt}</button>
       ))}
     </div>
   );

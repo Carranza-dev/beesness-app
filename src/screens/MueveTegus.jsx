@@ -171,7 +171,7 @@ function trazo(de, a, curva) {
     return [(1 - t) ** 2 * x1 + 2 * (1 - t) * t * mx + t * t * x2, (1 - t) ** 2 * y1 + 2 * (1 - t) * t * my + t * t * y2];
   });
 }
-const COLORES_RUTA = ['#5FD3A6', '#8FB0EA', '#F2C060', '#E0912B'];
+const COLORES_RUTA = ['#5FD3A6', '#8FB0EA', '#F2C060', '#E98BC5'];
 
 function VistaUsuario({ setT, setViajando, setCapa }) {
   const { estado, dispatch } = useStore();
