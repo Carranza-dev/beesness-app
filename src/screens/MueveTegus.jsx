@@ -97,7 +97,7 @@ function TarjetaReserva({ r, c, onAbrir }) {
   return (
     <button type="button" className="tarjeta-reserva" onClick={onAbrir}>
       <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-        <span className="pill" style={{ color: '#F2C060' }}>{r.tipo === 'rutina' ? `RUTINA · ${diasTexto(r.dias)}` : (r.cuandoTexto || 'Hoy').toUpperCase()}</span>
+        <span className="pill" style={{ color: '#F2C060' }}>{r.tipo === 'rutina' ? `${r.regreso ? 'REGRESO' : r.sentido === 'ida' ? 'IDA' : 'RUTINA'} · ${diasTexto(r.dias)}` : (r.cuandoTexto || 'Hoy').toUpperCase()}</span>
         <p style={{ font: '800 17px var(--titulo)', marginTop: 8 }}>{r.de} → {r.a}</p>
         <p className="muted" style={{ fontSize: 13, marginTop: 3 }}>Sale {r.sale} · {c.nombre.split(' ')[0]} · código {r.codigo}</p>
       </div>
@@ -171,8 +171,10 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
   const [reservaId, setReservaId] = useState(null);
   const [rutaDe, setRutaDe] = useState(LUGARES.find((l) => l.id === 'kennedy'));
   const [rutaA, setRutaA] = useState(lugar);
-  const [horaRuta, setHoraRuta] = useState('07:00');
-  const [modoRuta, setModoRuta] = useState('llegar');
+  const [idaOn, setIdaOn] = useState(true);
+  const [regresoOn, setRegresoOn] = useState(true);
+  const [horaIda, setHoraIda] = useState('07:00'); // hora de llegada al destino
+  const [horaRegreso, setHoraRegreso] = useState('17:00'); // hora de salida del destino
   const viaje = useViaje(() => {
     setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' });
     const r = estado.reservasMT.find((x) => x.id === reservaId);
@@ -207,30 +209,42 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
     { c: 'carlos', difMin: 55, dias: ['L', 'M', 'X', 'J', 'V'], asientos: 2, aporte: 45, punto: 'frente a la iglesia', distancia: 'a 200 m de tu punto', tarde: true },
   ];
   const textoDif = (d) => (d === 0 ? 'A tu hora' : `${Math.abs(d)} min ${d < 0 ? 'antes' : 'después'}`);
-  const rutasEncontradas = rutaDe && rutaA ? BASE_RUTAS.map((b) => {
-    const llegaMin = modoRuta === 'llegar' ? b.difMin : b.difMin + 28;
-    return {
-      id: `${b.c}-${b.difMin}-${clave2}-${horaRuta}-${modoRuta}`, conductor: b.c, dias: b.dias, asientos: b.asientos, aporte: b.aporte,
-      sale: hora12(horaRuta, llegaMin - 28), llega: hora12(horaRuta, llegaMin), dif: b.difMin, cercania: textoDif(b.difMin),
-      punto: `${rutaDe.corto}, ${b.punto}`, distancia: b.distancia,
-      de: rutaDe.corto, a: rutaA.corto, destinoId: rutaA.id === lugar.id ? lugar.id : 'otro', otroLugar: rutaA.id === lugar.id ? null : rutaA,
-    };
-  }).filter((r) => Math.abs(r.dif) <= 60 && !estado.reservasMT.some((x) => x.id === r.id))
-    .sort((x, y) => Math.abs(x.dif) - Math.abs(y.dif)) : [];
+  // Ida: llega al destino cerca de la hora de llegada. Regreso: sale del destino cerca de la hora de salida.
+  const generar = (sentido) => {
+    if (!rutaDe || !rutaA) return [];
+    const ida = sentido === 'ida';
+    const desde = ida ? rutaDe : rutaA, hacia = ida ? rutaA : rutaDe;
+    const base = ida ? horaIda : horaRegreso;
+    return BASE_RUTAS.map((b) => {
+      const saleMin = ida ? b.difMin - 28 : b.difMin;
+      return {
+        id: `${sentido}-${b.c}-${b.difMin}-${clave2}-${base}`, sentido, regreso: !ida, conductor: b.c, dias: b.dias, asientos: b.asientos, aporte: b.aporte,
+        sale: hora12(base, saleMin), llega: hora12(base, saleMin + 28), dif: b.difMin, cercania: textoDif(b.difMin),
+        punto: `${desde.corto}, ${b.punto}`, distancia: b.distancia,
+        de: desde.corto, a: hacia.corto, destinoId: hacia.id === lugar.id ? lugar.id : 'otro', otroLugar: hacia.id === lugar.id ? null : hacia,
+      };
+    }).filter((r) => Math.abs(r.dif) <= 60 && !estado.reservasMT.some((x) => x.id === r.id))
+      .sort((x, y) => Math.abs(x.dif) - Math.abs(y.dif));
+  };
+  const ridesIda = idaOn ? generar('ida') : [];
+  const ridesRegreso = regresoOn ? generar('regreso') : [];
+  const rutasEncontradas = ridesIda.length ? ridesIda : ridesRegreso; // las que se dibujan en el mapa
   const [rutaVista, setRutaVista] = useState(null);
   useEffect(() => {
     if (fase !== 'rutas' || !rutaDe?.lngLat || !rutaA?.lngLat) { setCapa(null); return; }
     const curvas = [0.18, -0.12, 0.32, -0.28];
-    const puntos = rutasEncontradas.map((r, i) => [rutaDe.lngLat[0] + (i - 1.5) * 0.0025, rutaDe.lngLat[1] + ((i % 2) ? 0.002 : -0.002)]);
+    const vaIda = !!ridesIda.length;
+    const origen = vaIda ? rutaDe : rutaA, meta = vaIda ? rutaA : rutaDe;
+    const puntos = rutasEncontradas.map((r, i) => [origen.lngLat[0] + (i - 1.5) * 0.0025, origen.lngLat[1] + ((i % 2) ? 0.002 : -0.002)]);
     setCapa({
-      rutas: rutasEncontradas.map((r, i) => ({ coords: trazo(puntos[i], rutaA.lngLat, curvas[i % 4]), color: COLORES_RUTA[i % 4], activa: !rutaVista || rutaVista === r.id })),
+      rutas: rutasEncontradas.map((r, i) => ({ coords: trazo(puntos[i], meta.lngLat, curvas[i % 4]), color: COLORES_RUTA[i % 4], activa: !rutaVista || rutaVista === r.id })),
       marcadores: [
         ...rutasEncontradas.map((r, i) => ({ id: r.id, lngLat: puntos[i], etiqueta: `Recoge ${conductor(r.conductor).nombre}`, nodo: <span className="pin-conductor" style={{ background: COLORES_RUTA[i % 4] }}>{conductor(r.conductor).inicial}</span> })),
-        { id: 'destino', lngLat: rutaA.lngLat, nodo: <PinPunto color="#F5F1E8" />, etiqueta: rutaA.nombre },
+        { id: 'destino', lngLat: meta.lngLat, nodo: <PinPunto color="#F5F1E8" />, etiqueta: meta.nombre },
       ],
       encuadre: [rutaDe.lngLat, rutaA.lngLat, ...puntos],
     });
-  }, [fase, rutaDe?.id, rutaA?.id, rutasEncontradas.length, rutaVista]);
+  }, [fase, rutaDe?.id, rutaA?.id, rutasEncontradas.length, ridesIda.length, rutaVista]);
   useEffect(() => () => setCapa(null), []);
 
   const suscribir = (r, dias) => {
@@ -239,7 +253,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
   };
   const abrirReserva = (r) => {
     setReservaId(r.id); setElegido(r.conductor); setIngresada(0);
-    if (r.regreso) { setDestino('otro'); setOtroLugar(LUGARES.find((l) => l.id === 'kennedy')); } else if (r.destinoId === 'otro') { setDestino('otro'); setOtroLugar(r.otroLugar); } else { setDestino(lugar.id); setOtroLugar(null); }
+    if (r.destinoId === 'otro') { setDestino('otro'); setOtroLugar(r.otroLugar); } else { setDestino(lugar.id); setOtroLugar(null); }
     setFase('reserva');
   };
   const reserva = estado.reservasMT.find((x) => x.id === reservaId);
@@ -299,9 +313,21 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
             <span className="enlace" style={{ color: '#5FD3A6', fontSize: 13 }}>Cambiar</span>
           </button>
         </div>
-        <Chips opciones={[{ id: 'llegar', nombre: 'Hora de llegada' }, { id: 'salir', nombre: 'Hora de salida' }]} valor={modoRuta} onCambio={setModoRuta} color={VERDE} />
-        <RuedaHora valor={horaRuta} onCambio={setHoraRuta} />
-        <button type="button" className="btn btn-verde" disabled={!rutaDe || !rutaA} onClick={() => setFase('rutas')}><Icon name="search" size={20} weight="bold" /> Buscar rides</button>
+        <div className="tramo">
+          <button type="button" className="fila" onClick={() => setIdaOn((v) => !v)} aria-pressed={idaOn}>
+            <span style={{ flex: 1, textAlign: 'left' }}><b>Ida · Hora de llegada</b><small>Llegar a {rutaA?.corto || 'tu destino'}</small></span>
+            <span className={'interruptor' + (idaOn ? ' on' : '')} style={idaOn ? { background: VERDE } : null} />
+          </button>
+          {idaOn && <RuedaHora valor={horaIda} onCambio={setHoraIda} />}
+        </div>
+        <div className="tramo">
+          <button type="button" className="fila" onClick={() => setRegresoOn((v) => !v)} aria-pressed={regresoOn}>
+            <span style={{ flex: 1, textAlign: 'left' }}><b>Regreso · Hora de salida</b><small>Salir de {rutaA?.corto || 'tu destino'}</small></span>
+            <span className={'interruptor' + (regresoOn ? ' on' : '')} style={regresoOn ? { background: VERDE } : null} />
+          </button>
+          {regresoOn && <RuedaHora valor={horaRegreso} onCambio={setHoraRegreso} />}
+        </div>
+        <button type="button" className="btn btn-verde" disabled={!rutaDe || !rutaA || (!idaOn && !regresoOn)} onClick={() => setFase('rutas')}><Icon name="search" size={20} weight="bold" /> Buscar rides</button>
       </div>
 
       <div className="tarjeta-otro">
@@ -348,17 +374,23 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
   if (fase === 'rutas') return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <button type="button" className="fila" onClick={() => setFase('buscar')} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Cambiar búsqueda</button>
-      <div>
-        <h1 style={{ fontSize: 22 }}>{rutaDe.corto} → {rutaA.corto}</h1>
-        <p className="muted" style={{ marginTop: 4 }}>{rutasEncontradas.length} {rutasEncontradas.length === 1 ? 'ride' : 'rides'} con hora de {modoRuta === 'llegar' ? 'llegada' : 'salida'} cerca de las {hora12(horaRuta)}</p>
-      </div>
-      <p className="muted" style={{ fontSize: 13, marginTop: -4 }}>Ordenados por cercanía a tu hora. Cada color en el mapa es la ruta de un conductor; toca una tarjeta para resaltarla.</p>
-      {rutasEncontradas.map((r, i) => (
-        <div key={r.id} onMouseEnter={() => setRutaVista(r.id)} onMouseLeave={() => setRutaVista(null)} onClick={() => setRutaVista(r.id)} style={{ borderLeft: `4px solid ${COLORES_RUTA[i % 4]}`, borderRadius: 22, paddingLeft: 2 }}>
-          <TarjetaRuta r={r} c={conductor(r.conductor)} onSuscribir={(dias) => suscribir(r, dias)} />
-        </div>
-      ))}
-      {!rutasEncontradas.length && <p className="muted" style={{ fontSize: 14 }}>Ya estás suscrito a todas las rutas de este trayecto.</p>}
+      <p className="muted" style={{ fontSize: 13 }}>Ordenados por cercanía a tu hora. Cada color en el mapa es la ruta de un conductor; toca una tarjeta para resaltarla.</p>
+      {[['ida', idaOn, ridesIda, rutaDe.corto, rutaA.corto, `llegada cerca de las ${hora12(horaIda)}`], ['regreso', regresoOn, ridesRegreso, rutaA.corto, rutaDe.corto, `salida cerca de las ${hora12(horaRegreso)}`]]
+        .filter(([, on]) => on).map(([id, , lista, de, a, texto]) => (
+          <div key={id} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ marginTop: 6 }}>
+              <p className="etiqueta" style={{ color: '#5FD3A6' }}>{id === 'ida' ? 'Ida' : 'Regreso'}</p>
+              <h1 style={{ fontSize: 21, marginTop: 4 }}>{de} → {a}</h1>
+              <p className="muted" style={{ marginTop: 2, fontSize: 14 }}>{lista.length} {lista.length === 1 ? 'ride' : 'rides'} con hora de {texto}</p>
+            </div>
+            {lista.map((r, i) => (
+              <div key={r.id} onMouseEnter={() => setRutaVista(r.id)} onMouseLeave={() => setRutaVista(null)} onClick={() => setRutaVista(r.id)} style={{ borderLeft: `4px solid ${COLORES_RUTA[i % 4]}`, borderRadius: 22, paddingLeft: 2 }}>
+                <TarjetaRuta r={r} c={conductor(r.conductor)} onSuscribir={(dias) => suscribir(r, dias)} />
+              </div>
+            ))}
+            {!lista.length && <p className="muted" style={{ fontSize: 14 }}>Ya estás suscrito a todos los rides de este tramo.</p>}
+          </div>
+        ))}
     </div>
   );
 
