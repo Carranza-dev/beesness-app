@@ -48,6 +48,8 @@ const diasTexto = (d) => (d.join('') === 'LMXJV' ? 'L a V' : d.join(' '));
 // Ruta recomendada para suscribirse si hay asientos
 function TarjetaRuta({ r, c, onSuscribir }) {
   const lleno = r.asientos === 0;
+  const [mis, setMis] = useState(r.dias);
+  const alternar = (d) => setMis((x) => (x.includes(d) ? x.filter((y) => y !== d) : r.dias.filter((y) => x.includes(y) || y === d)));
   return (
     <div className="tarjeta-ruta">
       <div className="fila" style={{ justifyContent: 'space-between', gap: 8 }}>
@@ -65,8 +67,21 @@ function TarjetaRuta({ r, c, onSuscribir }) {
         <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14, display: 'block' }}>{c.nombre}</b><small className="muted" style={{ fontSize: 12 }}>{c.carro} · ★ {c.estrellas.toFixed(1)}</small></div>
         <span style={{ fontSize: 12, fontWeight: 800, color: lleno ? '#E2725B' : '#5FD3A6', textAlign: 'right' }}>{lleno ? 'Sin asientos' : `${r.asientos} ${r.asientos === 1 ? 'asiento' : 'asientos'}`}</span>
       </div>
-      <button type="button" className={'btn ' + (lleno ? 'btn-linea' : 'btn-verde')} style={{ marginTop: 12, width: '100%', padding: 12, color: lleno ? '#B3AA9B' : undefined }} onClick={onSuscribir} disabled={lleno}>
-        {lleno ? 'Avísame si se libera un asiento' : 'Suscribirme'}
+      {!lleno && (
+        <div style={{ marginTop: 12 }}>
+          <p style={{ fontSize: 13, fontWeight: 700, color: '#B3AA9B' }}>¿Qué días viajas con {c.nombre.split(' ')[0]}?</p>
+          <div className="fila" style={{ gap: 6, marginTop: 8 }}>
+            {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => {
+              const maneja = r.dias.includes(d);
+              const on = mis.includes(d);
+              return <button key={d} type="button" className={'dia' + (on ? ' on' : '')} disabled={!maneja} aria-pressed={on} onClick={() => alternar(d)} style={{ width: 34, height: 34, fontSize: 13, opacity: maneja ? 1 : 0.25 }}>{d}</button>;
+            })}
+          </div>
+          <p className="muted" style={{ fontSize: 12, marginTop: 6 }}>{mis.length ? `${mis.length} ${mis.length === 1 ? 'viaje' : 'viajes'} por semana · L ${mis.length * r.aporte} a la semana` : 'Elige al menos un día'}</p>
+        </div>
+      )}
+      <button type="button" className={'btn ' + (lleno ? 'btn-linea' : 'btn-verde')} style={{ marginTop: 12, width: '100%', padding: 12, color: lleno ? '#B3AA9B' : undefined }} onClick={() => onSuscribir(mis)} disabled={lleno || !mis.length}>
+        {lleno ? 'Avísame si se libera un asiento' : `Suscribirme ${mis.length === r.dias.length ? 'a toda la ruta' : `a ${diasTexto(mis)}`}`}
       </button>
     </div>
   );
@@ -166,8 +181,8 @@ function VistaUsuario({ setT, setViajando }) {
     { id: 'vuelta-daniela', de: destinoCorto, a: casa, regreso: true, dias: horario.dias, sale: hora12(horario.salida, 10), llega: hora12(horario.salida, 38), conductor: 'daniela', asientos: 1, aporte: 40 },
     { id: 'ida-jose', de: casa, a: destinoCorto, dias: horario.dias.slice(0, 3), sale: hora12(horario.entrada, -50), llega: hora12(horario.entrada, -22), conductor: 'jose', asientos: 0, aporte: 50 },
   ].filter((r) => !estado.reservasMT.some((x) => x.id === r.id));
-  const suscribir = (r) => {
-    dispatch({ type: 'reservaMT', reserva: { ...r, tipo: 'rutina', codigo: nuevoCodigo(), nueva: true } });
+  const suscribir = (r, dias) => {
+    dispatch({ type: 'reservaMT', reserva: { ...r, dias: dias || r.dias, tipo: 'rutina', codigo: nuevoCodigo(), nueva: true } });
   };
   const abrirReserva = (r) => {
     setReservaId(r.id); setElegido(r.conductor); setIngresada(0);
@@ -226,11 +241,15 @@ function VistaUsuario({ setT, setViajando }) {
       ) : (
         <p className="muted" style={{ fontSize: 13, marginTop: -6 }}>Según tu horario, {diasTexto(horario.dias)} de {hora12(horario.entrada)} a {hora12(horario.salida)}.</p>
       )}
-      {recomendadas.map((r) => <TarjetaRuta key={r.id} r={r} c={conductor(r.conductor)} onSuscribir={() => suscribir(r)} />)}
+      {recomendadas.map((r) => <TarjetaRuta key={r.id} r={r} c={conductor(r.conductor)} onSuscribir={(dias) => suscribir(r, dias)} />)}
       {!recomendadas.length && <p className="muted" style={{ fontSize: 14 }}>Ya tienes todas las rutas recomendadas.</p>}
 
-      <p className="etiqueta" style={{ marginTop: 6 }}>Otro viaje</p>
-      <div className="ruta-card" style={{ marginTop: -4 }}>
+      <div className="tarjeta-otro">
+      <div>
+        <p className="etiqueta" style={{ color: '#5FD3A6' }}>Otro viaje</p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>Ve a otro lado una sola vez, con alguien que aparte su asiento.</p>
+      </div>
+      <div className="ruta-card">
         <div className="ruta-fila"><span className="punto desde" /><div><small>Desde</small><b>Tu casa · {casa}</b></div></div>
         <span className="ruta-linea" />
         <button type="button" className="ruta-fila ruta-hacia" onClick={() => setFase('otro')}>
@@ -249,6 +268,7 @@ function VistaUsuario({ setT, setViajando }) {
           <span style={{ flex: 1, minWidth: 0 }}><b>Mall Multiplaza</b><small>Reciente · Blvd. Juan Pablo II</small></span>
           <Icon name="arrow" size={18} color="#8F877A" />
         </button>
+      </div>
       </div>
       <SugerenciaEnApp />
     </div>

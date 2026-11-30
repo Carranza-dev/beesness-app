@@ -273,3 +273,6 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .sello-sb img { width: 22px; height: 22px; object-fit: contain; }
 .honeyspot { padding: 14px; border-radius: 20px; border: 1.5px solid #F2C060; background: linear-gradient(150deg, #2B2418, #1E1C19 70%); }
 .llave { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #121212; border: 1px dashed #5A4220; }
+.tarjeta-otro { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; padding: 14px; border-radius: 20px; background: #1E1C19; border: 1px solid #2F2B26; }
+.tarjeta-otro .ruta-card { background: #121212; }
+.dia:disabled { cursor: default; }
