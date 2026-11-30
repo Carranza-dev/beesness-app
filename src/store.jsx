@@ -22,7 +22,7 @@ export const ESTADO_INICIAL = {
   roles: {}, // por app: { muevetegus: 'usuario' | 'socio', mandategus: ... }
   bienvenidas: [], // apps cuya bienvenida ya se vio
   lugar: null, // { id, nombre }
-  servicios: ['muevetegus', 'ubike', 'mandategus'], // apps de Beesness instaladas en el teléfono
+  servicios: ['muevetegus'], // apps de Beesness instaladas en el teléfono; las demás salen para descargar
   abiertas: [], // apps donde ya se usó la cuenta HIVE
   racha: 12,
   dias: diasPrevios(),

@@ -339,3 +339,23 @@ export function EncabezadoApp({ app }) {
     </div>
   );
 }
+
+// Descarga simulada de una app de Beesness (barra circular de 1.5 s)
+export function useDescarga(svc) {
+  const { estado, dispatch } = useStore();
+  const [p, setP] = useState(null);
+  const instalada = estado.servicios.includes(svc);
+  const iniciar = () => {
+    if (instalada || p !== null) return;
+    setP(0);
+    const t0 = performance.now();
+    const paso = (ahora) => {
+      const v = Math.min(1, (ahora - t0) / 1500);
+      setP(v);
+      if (v < 1) requestAnimationFrame(paso);
+      else { dispatch({ type: 'instalar', svc }); setP(null); }
+    };
+    requestAnimationFrame(paso);
+  };
+  return { p, instalada, iniciar };
+}

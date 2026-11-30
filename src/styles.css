@@ -247,3 +247,15 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .clave-entrada { position: relative; display: flex; justify-content: center; cursor: text; }
 .clave-entrada input { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; }
 .clave-entrada:focus-within { filter: drop-shadow(0 0 8px rgba(242,192,96,.55)); }
+.bien-puntos { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; align-items: flex-start; }
+.bien-puntos p { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: #D8D0C2; text-align: left; }
+.bien-puntos .hex { width: 20px; height: 23px; flex: none; display: flex; align-items: center; justify-content: center; }
+.familia { display: flex; flex-direction: column; gap: 12px; margin: 22px 0 18px; padding-top: 18px; border-top: 1px solid #2A2622; }
+.familia-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.familia-app { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; border-radius: 20px; border: 1px solid; text-align: left; transition: box-shadow .25s; }
+.familia-app:hover { box-shadow: 0 0 0 1.5px #F2C060, 0 0 22px rgba(242,192,96,.22); }
+.familia-app b { font: 800 17px var(--titulo); margin-top: 4px; }
+.familia-app small { font-size: 12.5px; line-height: 1.35; color: var(--gris); margin-bottom: 6px; }
+.hogar-app.no-instalada .app-icono { filter: grayscale(.7) brightness(.55); }
+.hogar-app.no-instalada > span:last-child { color: var(--gris); }
+.nube { position: absolute; right: -5px; bottom: -5px; width: 24px; height: 24px; border-radius: 50%; background: #F5F1E8; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.5); }

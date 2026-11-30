@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import { ORDEN, SERVICIOS } from '../data';
-import { AppIcono } from '../components/Comunes';
+import { AppIcono, useDescarga } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 const DOCK = [['telefono', 'Teléfono'], ['mensajes', 'Mensajes'], ['camara', 'Cámara'], ['ajustes', 'Ajustes']];
@@ -13,12 +13,27 @@ function useReloj() {
   return d;
 }
 
+// Ícono en la pantalla de inicio: las apps que aún no tienes salen tenues, con opción de descargarlas
+function IconoHogar({ id }) {
+  const nav = useNavigate();
+  const { p, instalada, iniciar } = useDescarga(id);
+  return (
+    <button type="button" className={'hogar-app' + (instalada ? '' : ' no-instalada')} onClick={() => (instalada ? nav(`/app/${id}`, { state: { splash: true } }) : iniciar())}
+      aria-label={instalada ? `Abrir ${SERVICIOS[id].nombre}` : `Descargar ${SERVICIOS[id].nombre}`}>
+      <span style={{ position: 'relative' }}>
+        <AppIcono id={id} progreso={p} />
+        {!instalada && p === null && <span className="nube"><Icon name="download" size={14} color="#121212" weight="bold" /></span>}
+      </span>
+      <span>{instalada ? SERVICIOS[id].nombre : p !== null ? 'Descargando' : 'Descargar'}</span>
+    </button>
+  );
+}
+
 // Pantalla de inicio del teléfono: cada servicio es su propia app, "by Beesness"
 export default function Hogar() {
   const { estado } = useStore();
   const nav = useNavigate();
   const d = useReloj();
-  const apps = ORDEN.filter((id) => estado.servicios.includes(id));
   const f = d.toLocaleDateString('es-HN', { weekday: 'long', day: 'numeric', month: 'long' });
   const fecha = f.charAt(0).toUpperCase() + f.slice(1);
   const hora = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -31,12 +46,7 @@ export default function Hogar() {
       </div>
 
       <div className="hogar-apps">
-        {apps.map((id) => (
-          <button key={id} type="button" className="hogar-app" onClick={() => nav(`/app/${id}`, { state: { splash: true } })}>
-            <AppIcono id={id} />
-            <span>{SERVICIOS[id].nombre}</span>
-          </button>
-        ))}
+        {ORDEN.map((id) => <IconoHogar key={id} id={id} />)}
       </div>
 
       <div className="hogar-dock">
