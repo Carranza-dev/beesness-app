@@ -7,7 +7,8 @@ Proyecto de IS-902 Industria del Software, UNAH. Todo es visual: no usa base de 
 
 | Dirección | Qué es |
 | --- | --- |
-| `/` | Página para proyectar la demo: la app dentro de un teléfono y accesos rápidos |
+| `/` | Página para proyectar la demo: la app dentro de un iPhone 14 Pro a tamaño real y accesos rápidos. El botón Presentar deja solo el teléfono a pantalla completa (Esc para salir) |
+| `/demo` | Solo el teléfono, directo para proyectar |
 | `/app` | App móvil. Entrar con HIVE, elegir servicios y, si son varios, el panal de hexágonos |
 | `/muevetegus`, `/ubike`, `/mandategus` | Entrada directa: la app solo con ese servicio |
 | `/app/colmena` | Racha, panal semanal, niveles, enjambre y canje de premios |

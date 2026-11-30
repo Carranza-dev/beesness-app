@@ -5,6 +5,7 @@ import { ORDEN, SERVICIOS } from './data';
 import HexCluster from './components/HexCluster';
 import { Celebracion } from './components/Comunes';
 import Landing from './screens/Landing';
+import Telefono from './components/Telefono';
 import Entrada from './screens/Entrada';
 import Elegir from './screens/Elegir';
 import Inicio from './screens/Inicio';
@@ -39,7 +40,7 @@ function MovilLayout() {
       <Celebracion />
     </div>
   );
-  return marco ? <div className="escenario"><div className="telefono">{app}</div></div> : app;
+  return marco ? <div className="escenario"><Telefono>{app}</Telefono></div> : app;
 }
 
 // Exige sesión de HIVE y servicios elegidos
@@ -88,6 +89,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
+      <Route path="/demo" element={<Landing presentar />} />
       <Route path="/panel/*" element={<Panel />} />
       <Route path="/envio/:codigo" element={<EnvioPublico />} />
       {Object.keys(SERVICIOS).map((id) => <Route key={id} path={`/${id}`} element={<Directa svc={id} />} />)}
