@@ -289,3 +289,9 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .tramo > button { border: 0; background: none; color: var(--crema); padding: 0; gap: 12px; }
 .tramo b { display: block; font: 800 15px var(--titulo); }
 .tramo small { display: block; font-size: 12px; color: var(--gris); font-weight: 700; }
+.hora-tramo { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #2F2B26; background: #1E1C19; color: var(--crema); text-align: left; transition: box-shadow .25s, border-color .2s; }
+.hora-tramo small { font-size: 11px; font-weight: 800; color: var(--gris); letter-spacing: .02em; }
+.hora-tramo b { font: 800 18px var(--titulo); }
+.hora-tramo.on { border-color: #159A6C; box-shadow: 0 0 0 1px #159A6C inset; }
+.hora-tramo.on b { color: #5FD3A6; }
+.hora-tramo:hover { box-shadow: 0 0 0 1.5px #F2C060, 0 0 16px rgba(242,192,96,.2); }

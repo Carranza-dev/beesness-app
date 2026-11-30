@@ -175,6 +175,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
   const [regresoOn, setRegresoOn] = useState(true);
   const [horaIda, setHoraIda] = useState('07:00'); // hora de llegada al destino
   const [horaRegreso, setHoraRegreso] = useState('17:00'); // hora de salida del destino
+  const [editando, setEditando] = useState('ida'); // qué hora mueve la rueda
   const viaje = useViaje(() => {
     setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' });
     const r = estado.reservasMT.find((x) => x.id === reservaId);
@@ -314,18 +315,32 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
           </button>
         </div>
         <div className="tramo">
-          <button type="button" className="fila" onClick={() => setIdaOn((v) => !v)} aria-pressed={idaOn}>
-            <span style={{ flex: 1, textAlign: 'left' }}><b>Ida · Hora de llegada</b><small>Llegar a {rutaA?.corto || 'tu destino'}</small></span>
-            <span className={'interruptor' + (idaOn ? ' on' : '')} style={idaOn ? { background: VERDE } : null} />
-          </button>
-          {idaOn && <RuedaHora valor={horaIda} onCambio={setHoraIda} />}
-        </div>
-        <div className="tramo">
-          <button type="button" className="fila" onClick={() => setRegresoOn((v) => !v)} aria-pressed={regresoOn}>
-            <span style={{ flex: 1, textAlign: 'left' }}><b>Regreso · Hora de salida</b><small>Salir de {rutaA?.corto || 'tu destino'}</small></span>
-            <span className={'interruptor' + (regresoOn ? ' on' : '')} style={regresoOn ? { background: VERDE } : null} />
-          </button>
-          {regresoOn && <RuedaHora valor={horaRegreso} onCambio={setHoraRegreso} />}
+          <div className="segmento" style={{ maxWidth: 'none', background: '#1E1C19' }}>
+            {[['ambos', 'Ida y regreso'], ['ida', 'Solo ida'], ['regreso', 'Solo regreso']].map(([id, n]) => {
+              const on = id === 'ambos' ? idaOn && regresoOn : id === 'ida' ? idaOn && !regresoOn : !idaOn && regresoOn;
+              return (
+                <button key={id} type="button" className={on ? 'on' : ''} style={{ alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '9px 4px' }}
+                  onClick={() => { setIdaOn(id !== 'regreso'); setRegresoOn(id !== 'ida'); setEditando(id === 'regreso' ? 'regreso' : 'ida'); }}>
+                  <b style={{ fontSize: 13 }}>{n}</b>
+                </button>
+              );
+            })}
+          </div>
+          <div className="fila" style={{ gap: 8 }}>
+            {idaOn && (
+              <button type="button" className={'hora-tramo' + (editando === 'ida' ? ' on' : '')} onClick={() => setEditando('ida')}>
+                <small>Hora de llegada</small><b>{hora12(horaIda)}</b>
+              </button>
+            )}
+            {regresoOn && (
+              <button type="button" className={'hora-tramo' + (editando === 'regreso' || !idaOn ? ' on' : '')} onClick={() => setEditando('regreso')}>
+                <small>Hora de salida</small><b>{hora12(horaRegreso)}</b>
+              </button>
+            )}
+          </div>
+          {editando === 'regreso' || !idaOn
+            ? <RuedaHora key="regreso" valor={horaRegreso} onCambio={setHoraRegreso} />
+            : <RuedaHora key="ida" valor={horaIda} onCambio={setHoraIda} />}
         </div>
         <button type="button" className="btn btn-verde" disabled={!rutaDe || !rutaA || (!idaOn && !regresoOn)} onClick={() => setFase('rutas')}><Icon name="search" size={20} weight="bold" /> Buscar rides</button>
       </div>
