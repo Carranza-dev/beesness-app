@@ -45,7 +45,7 @@ function recorrido(coords, t) {
  * ruta: [[lng, lat], ...] · progreso: 0..1 · movil: { clave, nodo } (marcador que avanza)
  * colorRuta: color del tramo recorrido
  */
-export default function Mapa({ centro, zoom = 16, marcadores = [], ruta, progreso = 0, movil, colorRuta = '#F2C060', encuadre, altura = 360, interactivo = true }) {
+export default function Mapa({ centro, zoom = 16, marcadores = [], ruta, progreso = 0, movil, colorRuta = '#F2C060', encuadre, altura = 360, interactivo = true, rutas = null }) {
   const caja = useRef(null);
   const mapa = useRef(null);
   const listo = useRef(false);
@@ -70,6 +70,9 @@ export default function Mapa({ centro, zoom = 16, marcadores = [], ruta, progres
     m.on('load', () => {
       m.addSource('ruta', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       m.addLayer({ id: 'ruta', type: 'line', source: 'ruta', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#F5F1E8', 'line-opacity': 0.35, 'line-width': 3, 'line-dasharray': [1.5, 2] } });
+      m.addSource('varias', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      m.addLayer({ id: 'varias-borde', type: 'line', source: 'varias', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#121212', 'line-width': 8, 'line-opacity': 0.6 } });
+      m.addLayer({ id: 'varias', type: 'line', source: 'varias', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'ancho'], 'line-opacity': ['get', 'opacidad'] } });
       m.addSource('hecho', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       m.addLayer({ id: 'hecho', type: 'line', source: 'hecho', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': colorRuta, 'line-width': 5 } });
       listo.current = true;
@@ -126,6 +129,18 @@ export default function Mapa({ centro, zoom = 16, marcadores = [], ruta, progres
     if (listo.current) pintar();
     else m.once('beesness:listo', pintar);
   }, [ruta, progreso, movil?.clave, colorRuta]);
+
+  // Varias rutas a la vez (por ejemplo, las de cada conductor)
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m) return;
+    const pintar = () => m.getSource('varias')?.setData({
+      type: 'FeatureCollection',
+      features: (rutas || []).map((r) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: r.coords }, properties: { color: r.color, ancho: r.activa ? 6 : 4, opacidad: r.activa ? 1 : 0.55 } })),
+    });
+    if (listo.current) pintar();
+    else m.once('beesness:listo', pintar);
+  }, [JSON.stringify(rutas)]);
 
   return <div ref={caja} className="mapa" style={{ height: altura }} role="region" aria-label="Mapa" />;
 }

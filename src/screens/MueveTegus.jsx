@@ -112,11 +112,14 @@ export default function MueveTegus() {
   ], []);
   const movil = useMemo(() => ({ clave: 'carro', nodo: <PinMovil icono="car" color={VERDE} /> }), []);
   const socio = rolEn(estado, 'muevetegus') === 'socio';
+  const [capa, setCapa] = useState(null); // rutas encontradas para dibujar en el mapa
 
   return (
     <div className="pantalla" style={{ padding: 0, gap: 0 }}>
       <div style={{ position: 'relative' }}>
-        <Mapa centro={[-87.1545, 14.0778]} zoom={14.6} encuadre={RUTA_VIAJE} ruta={RUTA_VIAJE} progreso={t} movil={viajando ? movil : null} colorRuta={VERDE} marcadores={marcadores} altura={viajando ? 360 : 250} />
+        {capa
+          ? <Mapa key="rutas" centro={capa.encuadre[0]} zoom={13.5} encuadre={capa.encuadre} rutas={capa.rutas} marcadores={capa.marcadores} altura={300} />
+          : <Mapa key="viaje" centro={[-87.1545, 14.0778]} zoom={14.6} encuadre={RUTA_VIAJE} ruta={RUTA_VIAJE} progreso={t} movil={viajando ? movil : null} colorRuta={VERDE} marcadores={marcadores} altura={viajando ? 360 : 250} />}
         <div style={{ position: 'absolute', left: 14, right: 14, top: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
           <EncabezadoApp app="muevetegus" />
           <div style={{ pointerEvents: 'auto' }}><BotonesMapa /></div>
@@ -124,14 +127,25 @@ export default function MueveTegus() {
       </div>
       <div className="hoja">
         <div className="agarre" />
-        {socio ? <VistaSocio setT={setT} setViajando={setViajando} /> : <VistaUsuario setT={setT} setViajando={setViajando} />}
+        {socio ? <VistaSocio setT={setT} setViajando={setViajando} /> : <VistaUsuario setT={setT} setViajando={setViajando} setCapa={setCapa} />}
       </div>
     </div>
   );
 }
 
 /* ---------------- Usuario: busca un conductor ---------------- */
-function VistaUsuario({ setT, setViajando }) {
+// Trazo de una ruta entre dos puntos con una curva propia para cada conductor
+function trazo(de, a, curva) {
+  const [x1, y1] = de, [x2, y2] = a;
+  const mx = (x1 + x2) / 2 - (y2 - y1) * curva, my = (y1 + y2) / 2 + (x2 - x1) * curva;
+  return Array.from({ length: 13 }, (_, i) => {
+    const t = i / 12;
+    return [(1 - t) ** 2 * x1 + 2 * (1 - t) * t * mx + t * t * x2, (1 - t) ** 2 * y1 + 2 * (1 - t) * t * my + t * t * y2];
+  });
+}
+const COLORES_RUTA = ['#5FD3A6', '#8FB0EA', '#F2C060', '#E0912B'];
+
+function VistaUsuario({ setT, setViajando, setCapa }) {
   const { estado, dispatch } = useStore();
   const nav = useNavigate();
   const lugar = estado.lugar || { id: 'unah', nombre: 'UNAH' };
@@ -185,6 +199,22 @@ function VistaUsuario({ setT, setViajando }) {
     { id: `jose-${clave2}`, conductor: 'jose', dias: ['L', 'X', 'V'], sale: '6:05 a. m.', llega: '6:35 a. m.', asientos: 0, aporte: 50, punto: `${rutaDe.corto}, entrada principal`, distancia: 'a 300 m de tu punto' },
   ].map((r) => ({ ...r, de: rutaDe.corto, a: rutaA.corto, destinoId: rutaA.id === lugar.id ? lugar.id : 'otro', otroLugar: rutaA.id === lugar.id ? null : rutaA }))
     .filter((r) => !estado.reservasMT.some((x) => x.id === r.id)) : [];
+  const [rutaVista, setRutaVista] = useState(null);
+  useEffect(() => {
+    if (fase !== 'rutas' || !rutaDe?.lngLat || !rutaA?.lngLat) { setCapa(null); return; }
+    const curvas = [0.18, -0.12, 0.32, -0.28];
+    const puntos = rutasEncontradas.map((r, i) => [rutaDe.lngLat[0] + (i - 1.5) * 0.0025, rutaDe.lngLat[1] + ((i % 2) ? 0.002 : -0.002)]);
+    setCapa({
+      rutas: rutasEncontradas.map((r, i) => ({ coords: trazo(puntos[i], rutaA.lngLat, curvas[i % 4]), color: COLORES_RUTA[i % 4], activa: !rutaVista || rutaVista === r.id })),
+      marcadores: [
+        ...rutasEncontradas.map((r, i) => ({ id: r.id, lngLat: puntos[i], etiqueta: `Recoge ${conductor(r.conductor).nombre}`, nodo: <span className="pin-conductor" style={{ background: COLORES_RUTA[i % 4] }}>{conductor(r.conductor).inicial}</span> })),
+        { id: 'destino', lngLat: rutaA.lngLat, nodo: <PinPunto color="#F5F1E8" />, etiqueta: rutaA.nombre },
+      ],
+      encuadre: [rutaDe.lngLat, rutaA.lngLat, ...puntos],
+    });
+  }, [fase, rutaDe?.id, rutaA?.id, rutasEncontradas.length, rutaVista]);
+  useEffect(() => () => setCapa(null), []);
+
   const suscribir = (r, dias) => {
     dispatch({ type: 'reservaMT', reserva: { ...r, dias: dias || r.dias, tipo: 'rutina', codigo: nuevoCodigo(), nueva: true } });
     setFase('buscar');
@@ -295,7 +325,12 @@ function VistaUsuario({ setT, setViajando }) {
         <h1 style={{ fontSize: 22 }}>{rutaDe.corto} → {rutaA.corto}</h1>
         <p className="muted" style={{ marginTop: 4 }}>{rutasEncontradas.length} {rutasEncontradas.length === 1 ? 'conductor tiene' : 'conductores tienen'} esta ruta</p>
       </div>
-      {rutasEncontradas.map((r) => <TarjetaRuta key={r.id} r={r} c={conductor(r.conductor)} onSuscribir={(dias) => suscribir(r, dias)} />)}
+      <p className="muted" style={{ fontSize: 13, marginTop: -4 }}>Cada color en el mapa es la ruta de un conductor. Toca una tarjeta para resaltarla.</p>
+      {rutasEncontradas.map((r, i) => (
+        <div key={r.id} onMouseEnter={() => setRutaVista(r.id)} onMouseLeave={() => setRutaVista(null)} onClick={() => setRutaVista(r.id)} style={{ borderLeft: `4px solid ${COLORES_RUTA[i % 4]}`, borderRadius: 22, paddingLeft: 2 }}>
+          <TarjetaRuta r={r} c={conductor(r.conductor)} onSuscribir={(dias) => suscribir(r, dias)} />
+        </div>
+      ))}
       {!rutasEncontradas.length && <p className="muted" style={{ fontSize: 14 }}>Ya estás suscrito a todas las rutas de este trayecto.</p>}
     </div>
   );

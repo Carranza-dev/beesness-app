@@ -276,3 +276,4 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .tarjeta-otro { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; padding: 14px; border-radius: 20px; background: #1E1C19; border: 1px solid #2F2B26; }
 .tarjeta-otro .ruta-card { background: #121212; }
 .dia:disabled { cursor: default; }
+.pin-conductor { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 800 13px var(--titulo); color: #121212; border: 2.5px solid #121212; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
