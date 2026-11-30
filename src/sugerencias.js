@@ -1,11 +1,12 @@
 import { SERVICIOS } from './data';
+import { esSocio } from './store';
 
 // Qué otra app de Beesness le conviene a la persona, según su cuenta y su lugar.
 // Devuelve sugerencias ordenadas por prioridad, solo de apps que aún no tiene.
 export function sugerencias(estado) {
   const tiene = (id) => estado.servicios.includes(id);
   const lugar = estado.lugar;
-  const socio = estado.rol === 'socio';
+  const socio = esSocio(estado);
   const nombre = lugar?.corto || 'tu destino';
   const lista = [];
   if (!tiene('ubike') && lugar?.aliadoUBike) {

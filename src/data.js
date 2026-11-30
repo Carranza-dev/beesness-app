@@ -65,10 +65,36 @@ export const NIVELES = [
   { nombre: 'Reina', desde: 120, usuario: 'Envíos gratis y premios de aliados', socio: 'Combustible con descuento en todos los aliados' },
 ];
 
-export const ROLES = {
-  usuario: { nombre: 'Usuario', frase: 'Me muevo y envío', detalle: 'Busca viajes compartidos, usa UBike y manda paquetes.', icono: 'user' },
-  socio: { nombre: 'Socio', frase: 'Manejo y entrego', detalle: 'Ofrece los asientos libres de tu carro y lleva paquetes en tu ruta. Ganas dinero.', icono: 'car' },
+// Cada app pregunta lo suyo: no hay un tipo de cuenta general
+export const APP_ROLES = {
+  muevetegus: {
+    pregunta: '¿Cómo vas a usar MueveTegus?',
+    usuario: { nombre: 'Pasajero', frase: 'Busco quién me lleve', detalle: 'Encuentra conductores verificados que van a tu mismo destino y paga solo tu parte.', icono: 'user' },
+    socio: { nombre: 'Conductor', frase: 'Tengo carro y ofrezco asientos', detalle: 'Publica tu viaje, elige a tus pasajeros y recupera lo de la gasolina.', icono: 'car' },
+  },
+  mandategus: {
+    pregunta: '¿Cómo vas a usar MandaTegus?',
+    usuario: { nombre: 'Envío y recibo', frase: 'Mando o recibo paquetes', detalle: 'Para personas y negocios, incluidas las entregas diarias de tu empresa.', icono: 'package' },
+    socio: { nombre: 'Repartidor', frase: 'Llevo paquetes en mi ruta', detalle: 'Acepta paquetes que van hacia donde ya vas y gana por cada entrega.', icono: 'nav' },
+  },
 };
+
+// Bienvenida de cada app y cómo se presenta a las demás de la familia
+export const PRESENTACION = {
+  muevetegus: { titulo: 'Viaja compartido a tu U o tu trabajo', puntos: ['Conductores verificados con HIVE', 'Pagas solo tu parte del costo real', 'Te deja en el portón y sigues en UBike'] },
+  ubike: { titulo: 'Bicis para moverte dentro del campus', puntos: ['Escanea el QR y la bici se libera', 'Déjala anclada en cualquier estación', 'Sin costo en universidades aliadas'] },
+  mandategus: { titulo: 'Envíos con gente que ya va hacia allá', puntos: ['Foto y código de entrega en cada paquete', 'Tú eliges quién lo lleva', 'Entregas diarias para empresas'] },
+};
+
+// Patrocinadores (marcas reales con fines ilustrativos, sin acuerdos firmados)
+export const PATROCINADORES = [
+  { id: 'espresso', marca: 'Espresso Americano', oferta: 'Americano a L 25 mostrando tu app', imagen: 'cafe', fondo: ['#5A3A22', '#2B1C12'], apps: ['muevetegus', 'ubike', 'mandategus'], para: 'usuario' },
+  { id: 'tigo', marca: 'Tigo', oferta: '10 GB para estudiantes a L 150 al mes', imagen: 'datos', fondo: ['#1D4E9E', '#0D2547'], apps: ['muevetegus', 'ubike', 'mandategus'], para: 'todos' },
+  { id: 'campero', marca: 'Pollo Campero', oferta: 'Combo universitario a L 99 cerca del campus', imagen: 'comida', fondo: ['#B8553D', '#5A2418'], apps: ['ubike', 'muevetegus'], para: 'usuario' },
+  { id: 'atlantida', marca: 'Banco Atlántida', oferta: 'Cuenta joven sin comisiones, ábrela en línea', imagen: 'tarjeta', fondo: ['#2E4A7A', '#121C33'], apps: ['mandategus', 'ubike'], para: 'usuario' },
+  { id: 'texaco', marca: 'Texaco', oferta: 'L 3 menos por galón para conductores Beesness', imagen: 'gasolina', fondo: ['#8E2A22', '#3A1210'], apps: ['muevetegus', 'mandategus'], para: 'socio' },
+  { id: 'puma', marca: 'Puma', oferta: 'Lavado gratis en tu quinto llenado', imagen: 'lavado', fondo: ['#0F5F45', '#08261C'], apps: ['muevetegus', 'mandategus'], para: 'socio' },
+];
 
 // Lugares que se pueden buscar (coordenadas aproximadas, ilustrativas). aliadoUBike: tiene estaciones de UBike.
 export const LUGARES = [

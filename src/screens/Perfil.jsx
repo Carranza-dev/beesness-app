@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useStore } from '../store';
-import { ORDEN, ROLES, SERVICIOS } from '../data';
-import { Barra } from '../components/Comunes';
+import { esSocio, rolEn, useStore } from '../store';
+import { APP_ROLES, ORDEN, SERVICIOS } from '../data';
+import { AppIcono, Barra } from '../components/Comunes';
 import Icon from '../components/Icon';
 import Bee from '../components/Bee';
 
@@ -19,7 +19,7 @@ export default function Perfil() {
           <div style={{ flex: 1 }}>
             <h2 style={{ fontSize: 22 }}>{estado.sesion.nombre}</h2>
             <p className="fila" style={{ gap: 6, marginTop: 4, color: '#5FD3A6', fontWeight: 700, fontSize: 14 }}><Icon name="shield" size={18} weight="bold" /> Verificado con HIVE</p>
-            <p className="muted" style={{ fontSize: 14, marginTop: 2 }}>{ROLES[estado.rol]?.nombre || 'Usuario'} · {estado.lugar?.corto || 'UNAH'}</p>
+            <p className="muted" style={{ fontSize: 14, marginTop: 2 }}>{estado.lugar?.nombre || 'UNAH'}</p>
           </div>
         </div>
 
@@ -28,17 +28,26 @@ export default function Perfil() {
           <div style={{ flex: 1 }}><b>Tu racha y premios</b><small>{estado.racha} días · {estado.panales} panales para canjear</small></div>
           <Icon name="arrow" size={18} color="#8F877A" />
         </Link>
-        {estado.rol === 'socio' && (
+        {esSocio(estado) && (
           <Link to="/app/gana" className="item">
             <Icon name="coins" size={26} color="#5FD3A6" weight="bold" />
             <div style={{ flex: 1 }}><b>Tus ganancias</b><small>Rendimiento por llenado, aliados y mantenimiento</small></div>
             <Icon name="arrow" size={18} color="#8F877A" />
           </Link>
         )}
-        <button type="button" className="item" onClick={() => dispatch({ type: 'cuenta', rol: estado.rol === 'socio' ? 'usuario' : 'socio' })}>
-          <Icon name={estado.rol === 'socio' ? 'user' : 'car'} size={24} color="#F2C060" weight="bold" />
-          <div style={{ flex: 1 }}><b>Cambiar a cuenta de {estado.rol === 'socio' ? 'usuario' : 'socio'}</b><small>{estado.rol === 'socio' ? 'Buscar viajes y enviar paquetes' : 'Manejar, llevar paquetes y ganar dinero'}</small></div>
-        </button>
+
+        <p className="etiqueta" style={{ marginTop: 6 }}>Cómo usas cada app</p>
+        {Object.keys(APP_ROLES).filter((id) => estado.servicios.includes(id)).map((id) => {
+          const actual = rolEn(estado, id);
+          const otro = actual === 'socio' ? 'usuario' : 'socio';
+          return (
+            <button key={id} type="button" className="item" onClick={() => dispatch({ type: 'rolApp', svc: id, rol: otro })}>
+              <AppIcono id={id} tam={40} />
+              <div style={{ flex: 1 }}><b>{SERVICIOS[id].nombre} · {APP_ROLES[id][actual].nombre}</b><small>Cambiar a {APP_ROLES[id][otro].nombre.toLowerCase()}</small></div>
+              <Icon name="arrow" size={18} color="#8F877A" />
+            </button>
+          );
+        })}
 
         <p className="etiqueta" style={{ marginTop: 6 }}>Apps de Beesness en tu teléfono</p>
         <p className="muted" style={{ fontSize: 14, marginTop: -6 }}>Todas usan tu misma cuenta HIVE y tu misma racha.</p>

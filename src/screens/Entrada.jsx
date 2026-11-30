@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../store';
-import { ROLES, SERVICIOS } from '../data';
+import { SERVICIOS } from '../data';
+import { BotonSalir } from './Cuenta';
 import { Avatar, LogoServicio } from '../components/Comunes';
 import Icon from '../components/Icon';
 
@@ -36,7 +37,9 @@ export default function Entrada({ app }) {
   };
 
   return (
-    <div className="pantalla" style={{ justifyContent: 'center', gap: 26, padding: 28 }}>
+    <div className="pantalla" style={{ gap: 26, padding: '18px 28px 28px' }}>
+      <BotonSalir />
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 26 }}>
       <Marca app={app} />
       {paso === 'verificando' ? (
         <div className="tarjeta aparecer" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -58,6 +61,7 @@ export default function Entrada({ app }) {
           <p className="muted" style={{ fontSize: 13, textAlign: 'center', lineHeight: 1.4 }}>Una sola cuenta para MueveTegus, UBike y MandaTegus. Demo sin datos reales.</p>
         </form>
       )}
+      </div>
     </div>
   );
 }
@@ -67,14 +71,16 @@ export function Continuar({ app }) {
   const { estado, dispatch } = useStore();
   const otras = estado.abiertas.filter((x) => x !== app).map((x) => SERVICIOS[x].nombre);
   return (
-    <div className="pantalla" style={{ justifyContent: 'center', gap: 26, padding: 28 }}>
+    <div className="pantalla" style={{ gap: 26, padding: '18px 28px 28px' }}>
+      <BotonSalir />
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 26 }}>
       <Marca app={app} />
       <div className="tarjeta aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div className="fila" style={{ gap: 14 }}>
           <Avatar inicial={estado.sesion.nombre.slice(0, 1).toUpperCase()} color="#F2C060" tam={48} />
           <div style={{ flex: 1 }}>
             <b style={{ fontSize: 17 }}>{estado.sesion.nombre}</b>
-            <p className="muted" style={{ fontSize: 13, marginTop: 2 }}>{ROLES[estado.rol]?.nombre} · {estado.lugar?.corto}</p>
+            <p className="muted" style={{ fontSize: 13, marginTop: 2 }}>{estado.lugar?.nombre}</p>
             <p className="fila" style={{ gap: 6, marginTop: 4, color: '#5FD3A6', fontWeight: 700, fontSize: 13 }}><Icon name="shield" size={15} weight="bold" /> Cuenta HIVE verificada</p>
           </div>
         </div>
@@ -83,6 +89,7 @@ export function Continuar({ app }) {
       <p className="muted" style={{ fontSize: 13, textAlign: 'center', lineHeight: 1.45 }}>
         {otras.length ? `Ya usas ${otras.join(' y ')}. No tienes que registrarte ni verificarte otra vez.` : 'No tienes que registrarte otra vez.'}
       </p>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { nivelDe, rachaHoy, useStore } from '../store';
+import { nivelDe, rachaHoy, useStore, esSocio, rolEn } from '../store';
 import { COLMENAS_GRUPALES, NIVELES, PREMIOS, SERVICIOS } from '../data';
 import { Barra, SemanaRacha } from '../components/Comunes';
 import Bee from '../components/Bee';
@@ -11,8 +11,8 @@ export default function Colmena() {
   const [canjeado, setCanjeado] = useState(null);
   const n = nivelDe(estado.racha);
   const listo = rachaHoy(estado);
-  const rol = estado.rol || 'usuario';
-  const premios = PREMIOS.filter((p) => estado.servicios.includes(p.servicio) && (p.rol === rol || p.rol === 'todos'));
+  const rol = esSocio(estado) ? 'socio' : 'usuario';
+  const premios = PREMIOS.filter((p) => estado.servicios.includes(p.servicio) && (p.rol === 'todos' || p.rol === rolEn(estado, p.servicio)));
 
   const canjear = (p) => {
     dispatch({ type: 'canjear', premio: p });

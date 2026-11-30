@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useStore } from '../store';
 import { B2, ESTACIONES, RUTA_CAMPUS, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
-import { BotonesMapa, LogoServicio, PinEstacion, PinMovil, SugerenciaEnApp } from '../components/Comunes';
+import { BotonesMapa, LogoServicio, PinEstacion, PinMovil, SugerenciaEnApp, EncabezadoApp } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 const DURACION = 8000;
@@ -65,10 +65,7 @@ export default function UBike() {
           ruta={enRuta ? RUTA_CAMPUS : (sel === 'porton' ? RUTA_CAMPUS : null)} progreso={enRuta ? t : 0}
           movil={enRuta ? movil : null} marcadores={marcadores} altura={350} />
         <div style={{ position: 'absolute', left: 14, right: 14, top: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div className="fila" style={{ gap: 8, padding: '6px 14px 6px 6px', borderRadius: 999, background: 'rgba(18,18,18,.88)' }}>
-            <LogoServicio id="ubike" tam={30} />
-            <b style={{ font: '700 17px var(--titulo)' }}>UBike</b>
-          </div>
+          <EncabezadoApp app="ubike" />
           <BotonesMapa />
         </div>
       </div>

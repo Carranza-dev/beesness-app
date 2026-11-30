@@ -28,11 +28,11 @@ export default function Landing({ presentar = false }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [rol, setRol] = useState('usuario');
+  const [rol, setRol] = useState(null); // null: cada app pregunta; si se elige aquí, se aplica a todas
   const [ruta, setRuta] = useState('/app');
   const abrir = (r, conRol = rol) => {
     setRuta(r);
-    if (marco.current) marco.current.src = `${r}${r.includes('?') ? '&' : '?'}rol=${conRol}&r=${Date.now()}`;
+    if (marco.current) marco.current.src = `${r}${r.includes('?') ? '&' : '?'}${conRol ? `rol=${conRol}&` : ''}r=${Date.now()}`;
   };
   const cambiarRol = (r) => {
     setRol(r);
@@ -41,8 +41,9 @@ export default function Landing({ presentar = false }) {
     abrir(actual, r);
   };
   const reiniciar = () => {
-    try { localStorage.removeItem('beesness-demo-v3'); } catch { /* sin almacenamiento */ }
-    abrir('/app');
+    try { localStorage.removeItem('beesness-demo-v4'); } catch { /* sin almacenamiento */ }
+    setRol(null);
+    abrir('/app', null);
   };
 
   return (
@@ -56,7 +57,7 @@ export default function Landing({ presentar = false }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <p className="etiqueta">Ver las apps como</p>
           <div className="segmento" role="radiogroup" aria-label="Tipo de cuenta">
-            {[['usuario', 'Usuario', 'Me muevo y envío'], ['socio', 'Socio', 'Manejo y entrego']].map(([id, n, d]) => (
+            {[['usuario', 'Usuario', 'Pasajero y cliente'], ['socio', 'Socio', 'Conductor y repartidor']].map(([id, n, d]) => (
               <button key={id} type="button" role="radio" aria-checked={rol === id} className={rol === id ? 'on' : ''} onClick={() => cambiarRol(id)}>
                 <b>{n}</b><small>{d}</small>
               </button>
@@ -81,7 +82,7 @@ export default function Landing({ presentar = false }) {
       </div>
 
       <Telefono margen={presentando ? 16 : 48} onInicio={() => abrir('/app')}>
-        <iframe ref={marco} src="/app?rol=usuario" title="Apps de Beesness en un teléfono" />
+        <iframe ref={marco} src="/app" title="Apps de Beesness en un teléfono" />
       </Telefono>
     </div>
   );

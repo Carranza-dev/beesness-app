@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { rachaHoy, useStore } from '../store';
+import { useStore } from '../store';
 import { ORDEN, SERVICIOS } from '../data';
-import { sugerencias } from '../sugerencias';
-import { AppIcono, SugerenciaApp } from '../components/Comunes';
-import Bee from '../components/Bee';
+import { AppIcono } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 const DOCK = [['telefono', 'Teléfono'], ['mensajes', 'Mensajes'], ['camara', 'Cámara'], ['ajustes', 'Ajustes']];
@@ -21,7 +19,6 @@ export default function Hogar() {
   const nav = useNavigate();
   const d = useReloj();
   const apps = ORDEN.filter((id) => estado.servicios.includes(id));
-  const sug = estado.sesion && estado.lugar ? sugerencias(estado)[0] : null;
   const f = d.toLocaleDateString('es-HN', { weekday: 'long', day: 'numeric', month: 'long' });
   const fecha = f.charAt(0).toUpperCase() + f.slice(1);
   const hora = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -31,20 +28,6 @@ export default function Hogar() {
       <div style={{ textAlign: 'center', padding: '18px 0 6px' }}>
         <p style={{ fontSize: 17, fontWeight: 700, color: 'rgba(245,241,232,.8)' }}>{fecha}</p>
         <p style={{ font: '700 84px/1 var(--titulo)', letterSpacing: '-.02em', marginTop: 4 }}>{hora}</p>
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '16px 22px 0' }}>
-        {estado.sesion && (
-          <button type="button" className="widget" onClick={() => nav('/app/colmena')}>
-            <Bee size={34} color={rachaHoy(estado) ? '#F2C060' : '#6B645A'} />
-            <div style={{ flex: 1, textAlign: 'left' }}>
-              <b style={{ font: '800 22px var(--titulo)', color: '#F2C060' }}>{estado.racha} días</b>
-              <p style={{ fontSize: 13, color: 'rgba(245,241,232,.75)' }}>{rachaHoy(estado) ? 'Racha extendida hoy' : 'Usa una app hoy para seguir tu racha'}</p>
-            </div>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.1em', color: 'rgba(245,241,232,.55)' }}>BEESNESS</span>
-          </button>
-        )}
-        {sug && <SugerenciaApp key={sug.app} sug={sug} />}
       </div>
 
       <div className="hogar-apps">

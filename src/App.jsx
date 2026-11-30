@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from './store';
-import { SERVICIOS } from './data';
-import { Celebracion } from './components/Comunes';
+import { APP_ROLES, SERVICIOS } from './data';
+import { AnuncioFijo, Celebracion } from './components/Comunes';
 import Landing from './screens/Landing';
 import Telefono from './components/Telefono';
 import Entrada, { Continuar } from './screens/Entrada';
 import Hogar, { Splash } from './screens/Hogar';
-import Cuenta from './screens/Cuenta';
+import Cuenta, { Bienvenida, RolApp } from './screens/Cuenta';
 import Inicio from './screens/Inicio';
 import MueveTegus from './screens/MueveTegus';
 import UBike from './screens/UBike';
@@ -38,7 +38,7 @@ function RolDesdeEnlace() {
   const { search } = useLocation();
   useEffect(() => {
     const rol = new URLSearchParams(search).get('rol');
-    if (rol === 'socio' || rol === 'usuario') dispatch({ type: 'cuenta', rol });
+    if (rol === 'socio' || rol === 'usuario') dispatch({ type: 'rolTodas', rol });
   }, [search]);
   return null;
 }
@@ -59,7 +59,7 @@ function MovilLayout() {
 // Pantallas que necesitan la cuenta HIVE completa
 function Protegida({ children }) {
   const { estado } = useStore();
-  if (!estado.sesion || !estado.rol || !estado.lugar) return <Navigate to="/app" replace />;
+  if (!estado.sesion || !estado.lugar) return <Navigate to="/app" replace />;
   return children;
 }
 
@@ -79,11 +79,18 @@ function Puerta() {
   useEffect(() => { if (valido && !instalada) dispatch({ type: 'instalar', svc }); }, [svc, valido, instalada]);
   if (!valido) return <Navigate to="/app" replace />;
   if (splash) return <Splash app={svc} />;
+  if (!estado.bienvenidas.includes(svc)) return <Bienvenida app={svc} />;
   if (!estado.sesion) return <Entrada app={svc} />;
-  if (!estado.rol || !estado.lugar) return <Cuenta />;
+  if (!estado.lugar) return <Cuenta />;
   if (!estado.abiertas.includes(svc)) return <Continuar app={svc} />;
+  if (APP_ROLES[svc] && !estado.roles[svc]) return <RolApp app={svc} />;
   const Pantalla = PANTALLAS[svc];
-  return <Pantalla key={svc} />;
+  return (
+    <>
+      <Pantalla key={svc} />
+      <AnuncioFijo app={svc} />
+    </>
+  );
 }
 
 // Enlace directo a una app (ubike.tu-dominio/ubike)

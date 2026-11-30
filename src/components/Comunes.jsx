@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { SERVICIOS } from '../data';
+import { APP_ROLES, PATROCINADORES, SERVICIOS } from '../data';
 import { sugerencias } from '../sugerencias';
 import { useEffect, useState } from 'react';
 import { hoy, rachaHoy, semanaActual, useStore } from '../store';
@@ -71,27 +71,47 @@ export function Barra({ titulo, sub, atras, derecha }) {
   );
 }
 
-const BANNERS = {
-  usuario: { marca: 'Espresso Americano', texto: 'Café americano a L 25 mostrando tu app Beesness' },
-  socio: { marca: 'Texaco', texto: 'L 3 menos por galón para socios Beesness' },
-};
-
-// Publicidad fija: cada tipo de cuenta ve anuncios pensados para ella
-export function Banner({ marca, texto, a }) {
-  const { estado } = useStore();
-  const b = BANNERS[estado.rol] || BANNERS.usuario;
-  marca = marca || b.marca;
-  texto = texto || b.texto;
-  a = a || (estado.rol === 'socio' ? '/app/gana' : null);
-  const Caja = a ? Link : 'div';
+// Imagen ilustrada de cada anuncio (dibujo propio, sin logos de marca)
+function Ilustracion({ tipo, fondo }) {
+  const ic = { cafe: 'coffee', datos: 'wifi', comida: 'food', tarjeta: 'card', gasolina: 'gas', lavado: 'drop' }[tipo] || 'store';
   return (
-    <Caja to={a || undefined} className="banner">
-      <div style={{ flex: 1 }}>
-        <p className="marca">PATROCINADO · {marca.toUpperCase()}</p>
-        <p className="texto">{texto}</p>
+    <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true" style={{ flex: 'none', borderRadius: 16 }}>
+      <defs><linearGradient id={`g-${tipo}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={fondo[0]} /><stop offset="1" stopColor={fondo[1]} /></linearGradient></defs>
+      <rect width="76" height="76" rx="16" fill={`url(#g-${tipo})`} />
+      <circle cx="60" cy="14" r="22" fill="#fff" opacity=".08" />
+      <circle cx="10" cy="70" r="18" fill="#000" opacity=".18" />
+      <path d="M0 58 Q 20 48 38 56 T 76 52 V76 H0Z" fill="#000" opacity=".22" />
+      <foreignObject x="16" y="14" width="44" height="44"><Icon name={ic} size={44} color="#F5F1E8" weight="duotone" /></foreignObject>
+    </svg>
+  );
+}
+
+// Publicidad fija abajo de cada app: patrocinadores con imagen, según la app y lo que haces en ella
+export function AnuncioFijo({ app }) {
+  const { estado } = useStore();
+  const rol = estado.roles?.[app] || 'usuario';
+  const lista = PATROCINADORES.filter((p) => p.apps.includes(app) && (p.para === 'todos' || p.para === rol));
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    setI(0);
+    if (lista.length < 2) return undefined;
+    const t = setInterval(() => setI((v) => (v + 1) % lista.length), 6000);
+    return () => clearInterval(t);
+  }, [app, rol, lista.length]);
+  const p = lista[i % lista.length];
+  if (!p) return null;
+  return (
+    <aside className="anuncio-fijo" aria-label={`Patrocinado por ${p.marca}`}>
+      <div key={p.id} className="anuncio aparecer">
+        <Ilustracion tipo={p.imagen} fondo={p.fondo} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p className="anuncio-tag">Patrocinado</p>
+          <b className="anuncio-marca">{p.marca}</b>
+          <p className="anuncio-oferta">{p.oferta}</p>
+        </div>
       </div>
-      {a && <span className="ver">Ver</span>}
-    </Caja>
+      {lista.length > 1 && <div className="anuncio-puntos">{lista.map((x, k) => <span key={x.id} className={k === i % lista.length ? 'on' : ''} />)}</div>}
+    </aside>
   );
 }
 
@@ -293,6 +313,29 @@ export function SugerenciaApp({ sug, compacta = false }) {
       {lista
         ? <button type="button" className="btn-obtener" onClick={() => nav(`/app/${sug.app}`, { state: { splash: true } })}>Abrir</button>
         : <button type="button" className="btn-obtener" disabled={p !== null} onClick={descargar}>{p !== null ? '…' : 'Obtener'}</button>}
+    </div>
+  );
+}
+
+// Encabezado de cada app: salir a la pantalla de inicio, nombre de la app y cómo la usas
+export function EncabezadoApp({ app }) {
+  const { estado } = useStore();
+  const nav = useNavigate();
+  const sv = SERVICIOS[app];
+  const rol = estado.roles?.[app];
+  const etiqueta = APP_ROLES[app] && rol ? APP_ROLES[app][rol].nombre : null;
+  return (
+    <div className="fila" style={{ gap: 8, pointerEvents: 'auto', minWidth: 0 }}>
+      <button type="button" className="btn-icono" onClick={() => nav('/app')} aria-label="Salir a la pantalla de inicio" style={{ background: 'rgba(18,18,18,.88)', flex: 'none' }}>
+        <Icon name="back" size={20} weight="bold" />
+      </button>
+      <div className="fila" style={{ gap: 8, padding: '5px 14px 5px 5px', borderRadius: 999, background: 'rgba(18,18,18,.88)', minWidth: 0 }}>
+        <LogoServicio id={app} tam={28} />
+        <div style={{ minWidth: 0 }}>
+          <b style={{ display: 'block', font: '700 16px/1.1 var(--titulo)' }}>{sv.nombre}</b>
+          {etiqueta && <span style={{ display: 'block', fontSize: 11, fontWeight: 800, color: sv.claro, letterSpacing: '.04em' }}>{etiqueta}</span>}
+        </div>
+      </div>
     </div>
   );
 }

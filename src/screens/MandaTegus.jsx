@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { nivelDe, useStore } from '../store';
+import { nivelDe, useStore, rolEn } from '../store';
 import { MENSAJEROS, RUTA_ENVIO, RUTINAS, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
-import { Avatar, Banner, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, SugerenciaEnApp } from '../components/Comunes';
+import { Avatar, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, SugerenciaEnApp, EncabezadoApp } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 const CORAL = SERVICIOS.mandategus.color;
@@ -38,7 +38,7 @@ function Foto({ tomada, onTomar, texto, etiqueta = 'Toma una foto del producto' 
 
 export default function MandaTegus() {
   const { estado } = useStore();
-  const socio = estado.rol === 'socio';
+  const socio = rolEn(estado, 'mandategus') === 'socio';
   const [t, setT] = useState(0.5);
   useEffect(() => {
     const id = setInterval(() => setT((v) => (v >= 0.98 ? 0.3 : v + 0.01)), 400);
@@ -55,11 +55,7 @@ export default function MandaTegus() {
       <div style={{ position: 'relative' }}>
         <Mapa centro={[-87.170, 14.091]} zoom={15} encuadre={RUTA_ENVIO} ruta={RUTA_ENVIO} progreso={t} movil={movil} colorRuta={CORAL} marcadores={marcadores} altura={250} />
         <div style={{ position: 'absolute', left: 14, right: 14, top: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div className="fila" style={{ gap: 8, padding: '6px 14px 6px 6px', borderRadius: 999, background: 'rgba(18,18,18,.88)' }}>
-            <LogoServicio id="mandategus" tam={30} />
-            <b style={{ font: '700 17px var(--titulo)' }}>MandaTegus</b>
-            {socio && <span className="pill" style={{ color: CORAL_CLARO }}>SOCIO</span>}
-          </div>
+          <EncabezadoApp app="mandategus" />
           <BotonesMapa />
         </div>
       </div>
@@ -135,7 +131,6 @@ function VistaUsuario() {
           </div>
           <Protecciones />
           <Link to={`/envio/${envio.codigo}`} className="btn btn-linea" style={{ color: CORAL_CLARO }} target="_blank"><Icon name="pin" size={20} /> Enlace de seguimiento para quien recibe</Link>
-          <Banner />
           <SugerenciaEnApp />
         </div>
       )}
@@ -292,7 +287,6 @@ function VistaSocio() {
               </div>
             );
           })}
-          <Banner />
           <SugerenciaEnApp />
         </div>
       )}

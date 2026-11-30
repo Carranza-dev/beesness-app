@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useReducer } from 'react';
 import { NIVELES } from './data';
 
 // Todo el estado de la demo vive en el navegador (sin base de datos).
-const CLAVE = 'beesness-demo-v3';
+const CLAVE = 'beesness-demo-v4';
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const hoy = () => ymd(new Date());
 
@@ -19,9 +19,10 @@ const diasPrevios = () => semanaActual().slice(0, 5).filter((f) => f < hoy());
 
 export const ESTADO_INICIAL = {
   sesion: null,
-  rol: null, // usuario · socio
+  roles: {}, // por app: { muevetegus: 'usuario' | 'socio', mandategus: ... }
+  bienvenidas: [], // apps cuya bienvenida ya se vio
   lugar: null, // { id, nombre }
-  servicios: ['muevetegus'], // apps de Beesness instaladas en el teléfono
+  servicios: ['muevetegus', 'ubike', 'mandategus'], // apps de Beesness instaladas en el teléfono
   abiertas: [], // apps donde ya se usó la cuenta HIVE
   racha: 12,
   dias: diasPrevios(),
@@ -50,9 +51,15 @@ function reducir(s, a) {
     case 'login':
       return { ...s, sesion: { nombre: a.nombre || 'Isaac', verificado: true } };
     case 'logout':
-      return { ...s, sesion: null, rol: null, lugar: null, abiertas: [] };
+      return { ...s, sesion: null, roles: {}, lugar: null, abiertas: [] };
     case 'cuenta':
-      return { ...s, rol: a.rol ?? s.rol, lugar: a.lugar ?? s.lugar };
+      return { ...s, lugar: a.lugar ?? s.lugar };
+    case 'rolApp':
+      return { ...s, roles: { ...s.roles, [a.svc]: a.rol } };
+    case 'rolTodas':
+      return { ...s, roles: { muevetegus: a.rol, mandategus: a.rol } };
+    case 'bienvenida':
+      return s.bienvenidas.includes(a.svc) ? s : { ...s, bienvenidas: [...s.bienvenidas, a.svc] };
     case 'instalar':
       return s.servicios.includes(a.svc) ? s : { ...s, servicios: [...s.servicios, a.svc] };
     case 'abrir':
@@ -113,6 +120,9 @@ export function StoreProvider({ children }) {
 }
 
 export const useStore = () => useContext(Ctx);
+
+export const rolEn = (estado, svc) => estado.roles?.[svc] || 'usuario';
+export const esSocio = (estado) => Object.values(estado.roles || {}).includes('socio');
 
 export const rachaHoy = (estado) => estado.dias.includes(hoy());
 

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useStore } from '../store';
-import { CONDUCTORES, EDIFICIOS, ESTACIONES, PASAJEROS, PORTON, RUTA_VIAJE, SERVICIOS } from '../data';
+import { useStore, rolEn } from '../store';
+import { CONDUCTORES, EDIFICIOS, LUGARES, ESTACIONES, PASAJEROS, PORTON, RUTA_VIAJE, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
-import { Avatar, Banner, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, hora12, SugerenciaEnApp } from '../components/Comunes';
+import { Avatar, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, hora12, SugerenciaEnApp, EncabezadoApp } from '../components/Comunes';
 import Icon from '../components/Icon';
 import BuscarLugar from '../components/BuscarLugar';
 
@@ -37,18 +37,14 @@ export default function MueveTegus() {
     { id: 'destino', lngLat: PORTON.lngLat, nodo: <PinPunto color="#F2C060" />, etiqueta: 'Destino' },
   ], []);
   const movil = useMemo(() => ({ clave: 'carro', nodo: <PinMovil icono="car" color={VERDE} /> }), []);
-  const socio = estado.rol === 'socio';
+  const socio = rolEn(estado, 'muevetegus') === 'socio';
 
   return (
     <div className="pantalla" style={{ padding: 0, gap: 0 }}>
       <div style={{ position: 'relative' }}>
         <Mapa centro={[-87.1545, 14.0778]} zoom={14.6} encuadre={RUTA_VIAJE} ruta={RUTA_VIAJE} progreso={t} movil={viajando ? movil : null} colorRuta={VERDE} marcadores={marcadores} altura={viajando ? 360 : 250} />
         <div style={{ position: 'absolute', left: 14, right: 14, top: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
-          <div className="fila" style={{ gap: 8, padding: '6px 14px 6px 6px', borderRadius: 999, background: 'rgba(18,18,18,.88)', pointerEvents: 'auto' }}>
-            <LogoServicio id="muevetegus" tam={30} />
-            <b style={{ font: '700 17px var(--titulo)' }}>MueveTegus</b>
-            {socio && <span className="pill" style={{ color: '#5FD3A6' }}>SOCIO</span>}
-          </div>
+          <EncabezadoApp app="muevetegus" />
           <div style={{ pointerEvents: 'auto' }}><BotonesMapa /></div>
         </div>
       </div>
@@ -74,6 +70,7 @@ function VistaUsuario({ setT, setViajando }) {
   const [reservarBici, setReservarBici] = useState(true);
   const [elegido, setElegido] = useState(null);
   const [nota, setNota] = useState(0);
+  const [otraHora, setOtraHora] = useState(false);
   const viaje = useViaje(() => { setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' }); });
   useEffect(() => setT(viaje.t), [viaje.t]);
 
@@ -90,13 +87,63 @@ function VistaUsuario({ setT, setViajando }) {
     nav(`/app/ubike?desde=muevetegus&edificio=${encodeURIComponent(edificio)}`);
   };
 
+  const HORAS = ['06:30', '07:00', '07:30', '08:00', '09:00'];
+  const elegirDestino = (id, l = null) => { setDestino(id); setOtroLugar(l); setFase('cuando'); };
+  const iconoLugar = (l) => (l?.tipo === 'Universidad' ? 'student' : l?.tipo === 'Oficinas' ? 'briefcase' : 'pin');
+
   if (fase === 'buscar') return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <h1 style={{ fontSize: 24 }}>¿A dónde vas?</h1>
-      <Chips opciones={[{ id: lugar.id, nombre: lugar.corto || lugar.nombre }, { id: 'otro', nombre: otroLugar ? otroLugar.corto : 'Otro destino' }]} valor={destino} onCambio={(v) => { setDestino(v); if (v === 'otro') setOtroLugar(null); }} color={VERDE} />
-      {destino === 'otro' && !otroLugar && (
-        <BuscarLugar placeholder="¿A dónde vas?" color={VERDE} textoConfirmar="Ir aquí" sugeridos={['multiplaza', 'metropolis', 'citymall', 'estadio']} onElegir={setOtroLugar} />
-      )}
+      <h1 style={{ fontSize: 26 }}>¿A dónde vas?</h1>
+      <div className="ruta-card">
+        <div className="ruta-fila"><span className="punto desde" /><div><small>Desde</small><b>Tu casa · Col. Kennedy</b></div></div>
+        <span className="ruta-linea" />
+        <button type="button" className="ruta-fila ruta-hacia" onClick={() => setFase('otro')}>
+          <span className="punto hacia" />
+          <span className="buscar-falso"><Icon name="search" size={18} weight="bold" /> Buscar destino</span>
+        </button>
+      </div>
+      <p className="etiqueta">Tus lugares</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: -6 }}>
+        <button type="button" className="resultado" onClick={() => elegirDestino(lugar.id)}>
+          <span className="resultado-icono" style={{ background: VERDE }}><Icon name={iconoLugar(lugar)} size={18} color="#F5F1E8" weight="bold" /></span>
+          <span style={{ flex: 1, minWidth: 0 }}><b>{lugar.corto || lugar.nombre}</b><small>Donde estudias o trabajas · {lugar.direccion || 'Tegucigalpa'}</small></span>
+          <Icon name="arrow" size={18} color="#8F877A" />
+        </button>
+        <button type="button" className="resultado" onClick={() => elegirDestino('otro', LUGARES.find((l) => l.id === 'multiplaza'))}>
+          <span className="resultado-icono"><Icon name="clock" size={18} color="#F5F1E8" /></span>
+          <span style={{ flex: 1, minWidth: 0 }}><b>Mall Multiplaza</b><small>Reciente · Blvd. Juan Pablo II</small></span>
+          <Icon name="arrow" size={18} color="#8F877A" />
+        </button>
+      </div>
+      <SugerenciaEnApp />
+    </div>
+  );
+
+  if (fase === 'otro') return (
+    <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <button type="button" className="fila" onClick={() => setFase('buscar')} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Atrás</button>
+      <BuscarLugar placeholder="¿A dónde vas?" color={VERDE} textoConfirmar="Ir aquí" sugeridos={['multiplaza', 'metropolis', 'citymall', 'estadio']} onElegir={(l) => elegirDestino(l.id === lugar.id ? lugar.id : 'otro', l.id === lugar.id ? null : l)} autoFocus />
+    </div>
+  );
+
+  if (fase === 'cuando') return (
+    <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <button type="button" className="fila" onClick={() => setFase('buscar')} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Cambiar destino</button>
+      <div className="ruta-card" style={{ padding: '12px 14px' }}>
+        <div className="ruta-fila"><span className="punto desde" /><b style={{ fontSize: 15 }}>Col. Kennedy</b></div>
+        <span className="ruta-linea" style={{ height: 10 }} />
+        <div className="ruta-fila"><span className="punto hacia" /><b style={{ fontSize: 15 }}>{nombreDestino}</b></div>
+      </div>
+      <h1 style={{ fontSize: 24 }}>¿A qué hora?</h1>
+      <Chips opciones={[{ id: 'llegar', nombre: 'Quiero llegar a las' }, { id: 'salir', nombre: 'Quiero salir a las' }]} valor={modo} onCambio={setModo} color={VERDE} />
+      <div className="horas">
+        {HORAS.map((h) => (
+          <button key={h} type="button" className={'hora' + (hora === h ? ' on' : '')} onClick={() => { setHora(h); setOtraHora(false); }}>{hora12(h)}</button>
+        ))}
+        {HORAS.includes(hora) && !otraHora
+          ? <button type="button" className="hora" onClick={() => setOtraHora(true)}>Otra hora</button>
+          : <label className="hora on"><input type="time" aria-label="Otra hora" value={hora} onChange={(e) => setHora(e.target.value || '07:00')} /></label>}
+      </div>
       {aUNAH && (
         <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 14 }}>
           <p style={{ fontWeight: 700, fontSize: 14 }}>¿A qué edificio vas?</p>
@@ -108,20 +155,13 @@ function VistaUsuario({ setT, setViajando }) {
           </button>
         </div>
       )}
-      <div className="fila" style={{ gap: 10, alignItems: 'flex-end' }}>
-        <div style={{ flex: 1 }}><Chips opciones={[{ id: 'llegar', nombre: 'Llegar a las' }, { id: 'salir', nombre: 'Salir a las' }]} valor={modo} onCambio={setModo} color={VERDE} /></div>
-        <div className="campo" style={{ width: 138, flex: 'none' }}><input type="time" aria-label="Hora" value={hora} onChange={(e) => setHora(e.target.value || '07:00')} style={{ padding: 10 }} /></div>
-      </div>
-      <p className="muted" style={{ fontSize: 13 }}>Sales desde Col. Kennedy, tu dirección guardada.</p>
-      <button type="button" className="btn btn-verde" disabled={destino === 'otro' && !otroLugar} onClick={() => setFase('opciones')}><Icon name="users" size={20} weight="bold" /> Ver conductores</button>
-      <Banner />
-      <SugerenciaEnApp />
+      <button type="button" className="btn btn-verde" onClick={() => setFase('opciones')}><Icon name="users" size={20} weight="bold" /> Ver {CONDUCTORES.length} conductores</button>
     </div>
   );
 
   if (fase === 'opciones') return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <button type="button" className="fila" onClick={() => setFase('buscar')} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Cambiar búsqueda</button>
+      <button type="button" className="fila" onClick={() => setFase('cuando')} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Cambiar hora</button>
       <div>
         <h1 style={{ fontSize: 22 }}>Conductores a {nombreDestino}</h1>
         <p className="muted" style={{ marginTop: 4 }}>{modo === 'llegar' ? 'Llegan' : 'Salen'} cerca de las {hora12(hora)}</p>
@@ -265,7 +305,6 @@ function VistaSocio({ setT, setViajando }) {
       </div>
       <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Cada pasajero aporta L {aporte}: el costo real del viaje (L 135) dividido entre todos los que van, tú incluido.</p>
       <button type="button" className="btn btn-verde" onClick={() => setFase('solicitudes')}>Publicar viaje</button>
-      <Banner />
       <SugerenciaEnApp />
       <Link to="/app/gana" className="item"><Icon name="coins" size={22} color="#5FD3A6" weight="bold" /><div style={{ flex: 1 }}><b>Tus ganancias</b><small>Rendimiento, aliados y mantenimiento</small></div><Icon name="arrow" size={18} color="#8F877A" /></Link>
     </div>

@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { nivelDe, useStore } from '../store';
+import { nivelDe, useStore, esSocio } from '../store';
 import { ALIADOS, CENTRO_CU, LLENADOS } from '../data';
 import Mapa from '../components/Mapa';
-import { Banner, Barra, PinAliado } from '../components/Comunes';
+import { Barra, PinAliado } from '../components/Comunes';
 import Bee from '../components/Bee';
 import Icon from '../components/Icon';
 
@@ -34,7 +34,7 @@ export default function Gana() {
 
   const marcadores = useMemo(() => ALIADOS.map((a) => ({ id: a.id, lngLat: a.lngLat, nodo: <PinAliado icono={a.icono} />, etiqueta: `${a.marca}: ${a.beneficio}` })), []);
 
-  if (estado.rol !== 'socio') return <Navigate to="/app/perfil" replace />;
+  if (!esSocio(estado)) return <Navigate to="/app/perfil" replace />;
 
   return (
     <div className="pantalla" style={{ padding: 0, gap: 0 }}>
@@ -68,8 +68,6 @@ export default function Gana() {
           </form>
           <p className="muted" style={{ fontSize: 12 }}>Precio del galón de referencia: L {precio}. En Honduras el precio máximo lo fija el gobierno cada semana.</p>
         </div>
-
-        <Banner marca="Puma" texto="10% en tu próximo llenado si compartes 3 viajes esta semana" />
 
         <div className="fila" style={{ justifyContent: 'space-between' }}>
           <p className="etiqueta">Aliados cerca de ti</p>

@@ -18,9 +18,12 @@ export default function Inicio() {
   return (
     <div className="pantalla" style={{ padding: 0, gap: 0 }}>
       <div className="barra">
+        <div className="fila" style={{ gap: 10 }}>
+          <button type="button" className="btn-icono" onClick={() => nav(-1)} aria-label="Volver"><Icon name="back" size={20} weight="bold" /></button>
         <div>
           <p className="muted" style={{ fontSize: 14 }}>{saludo}</p>
           <h1 style={{ fontSize: 26 }}>Hola, {estado.sesion.nombre}</h1>
+        </div>
         </div>
         <div className="fila" style={{ gap: 8 }}>
           <ChipRacha />
