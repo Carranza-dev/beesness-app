@@ -350,7 +350,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
       <button type="button" className="fila" onClick={() => setFase('buscar')} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Cambiar búsqueda</button>
       <div>
         <h1 style={{ fontSize: 22 }}>{rutaDe.corto} → {rutaA.corto}</h1>
-        <p className="muted" style={{ marginTop: 4 }}>{rutasEncontradas.length} {rutasEncontradas.length === 1 ? 'ride' : 'rides'} {modoRuta === 'llegar' ? 'que llegan' : 'que salen'} cerca de las {hora12(horaRuta)}</p>
+        <p className="muted" style={{ marginTop: 4 }}>{rutasEncontradas.length} {rutasEncontradas.length === 1 ? 'ride' : 'rides'} con hora de {modoRuta === 'llegar' ? 'llegada' : 'salida'} cerca de las {hora12(horaRuta)}</p>
       </div>
       <p className="muted" style={{ fontSize: 13, marginTop: -4 }}>Ordenados por cercanía a tu hora. Cada color en el mapa es la ruta de un conductor; toca una tarjeta para resaltarla.</p>
       {rutasEncontradas.map((r, i) => (
@@ -417,7 +417,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
       <button type="button" className="fila" onClick={() => setFase('cuando')} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Cambiar hora</button>
       <div>
         <h1 style={{ fontSize: 22 }}>Conductores a {nombreDestino}</h1>
-        <p className="muted" style={{ marginTop: 4 }}>{textoCuando} · {modo === 'llegar' ? 'llegan' : 'salen'} cerca de las {hora12(hora)}</p>
+        <p className="muted" style={{ marginTop: 4 }}>{textoCuando} · hora de {modo === 'llegar' ? 'llegada' : 'salida'} cerca de las {hora12(hora)}</p>
       </div>
       {opciones.map((o) => (
         <button key={o.id} type="button" className="item" onClick={() => { setElegido(o.id); setFase('perfil'); }} style={{ alignItems: 'flex-start' }}>
