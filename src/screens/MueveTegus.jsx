@@ -28,6 +28,21 @@ function useViaje(alTerminar) {
   return { t, setT, iniciar };
 }
 
+// Clave de panal: 4 números en celdas de panal, como el PIN de Uber
+export function ClavePanal({ clave, encendidas = 0, tam = 54 }) {
+  const h = tam * 1.15;
+  return (
+    <div className="fila" style={{ gap: 6 }} aria-label={`Clave ${clave.split('').join(' ')}`}>
+      {clave.split('').map((d, i) => {
+        const on = i < encendidas;
+        return (
+          <div key={i} className={'hex' + (on ? ' pop' : '')} style={{ width: tam, height: h, background: on ? '#F2C060' : '#2A2622', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `800 ${Math.round(tam * 0.5)}px var(--titulo)`, color: on ? '#121212' : '#F5F1E8', transition: 'background .25s' }}>{d}</div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function MueveTegus() {
   const { estado } = useStore();
   const [t, setT] = useState(0);
@@ -71,17 +86,34 @@ function VistaUsuario({ setT, setViajando }) {
   const [elegido, setElegido] = useState(null);
   const [nota, setNota] = useState(0);
   const [otraHora, setOtraHora] = useState(false);
+  const [cuando, setCuando] = useState('hoy'); // hoy · programar · rutina
+  const [dia, setDia] = useState(1);
+  const [diasRutina, setDiasRutina] = useState(['L', 'M', 'X', 'J', 'V']);
+  const [clave] = useState(() => String(Math.floor(1000 + Math.random() * 9000)));
+  const [ingresada, setIngresada] = useState(0);
   const viaje = useViaje(() => { setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' }); });
   useEffect(() => setT(viaje.t), [viaje.t]);
 
   const nombreDestino = destino === 'otro' ? (otroLugar?.corto || 'Otro destino') : (lugar.corto || lugar.nombre);
   const aUNAH = destino === 'otro' ? !!otroLugar?.aliadoUBike : !!lugar.aliadoUBike;
-  const opciones = CONDUCTORES.map((c) => ({ ...c, hora: hora12(hora, c.difMin), recoge: hora12(hora, c.difMin - 28) }))
+  // Hora de salida y llegada estimada de cada conductor, según la hora que pidió la persona
+  const opciones = CONDUCTORES.map((c) => {
+    const llegaMin = modo === 'llegar' ? c.difMin : c.difMin + 28;
+    return { ...c, hora: hora12(hora, llegaMin), recoge: hora12(hora, llegaMin - 28) };
+  })
     .sort((a, b) => Math.abs(a.difMin) - Math.abs(b.difMin));
   const c = opciones.find((x) => x.id === elegido);
 
   const empezar = () => { setFase('viajando'); setViajando(true); viaje.iniciar(); };
-  const otraVez = () => { setFase('buscar'); setElegido(null); setNota(0); viaje.setT(0); };
+  const otraVez = () => { setFase('buscar'); setElegido(null); setNota(0); setIngresada(0); viaje.setT(0); };
+  const DIAS_SEM = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  const fechas = [1, 2, 3].map((n) => { const d = new Date(); d.setDate(d.getDate() + n); return { id: n, nombre: n === 1 ? 'Mañana' : d.toLocaleDateString('es-HN', { weekday: 'short', day: 'numeric' }) }; });
+  const textoCuando = cuando === 'hoy' ? 'Hoy' : cuando === 'programar' ? fechas.find((f) => f.id === dia).nombre : `Rutina ${diasRutina.join(' ')}`;
+  // Simula que el conductor escribe la clave de panal; al completarla empieza el viaje
+  const simularClave = () => {
+    [1, 2, 3, 4].forEach((n) => setTimeout(() => setIngresada(n), n * 380));
+    setTimeout(empezar, 4 * 380 + 700);
+  };
   const irAUBike = () => {
     if (!estado.servicios.includes('ubike')) dispatch({ type: 'servicios', lista: [...estado.servicios, 'ubike'] });
     nav(`/app/ubike?desde=muevetegus&edificio=${encodeURIComponent(edificio)}`);
@@ -134,7 +166,24 @@ function VistaUsuario({ setT, setViajando }) {
         <span className="ruta-linea" style={{ height: 10 }} />
         <div className="ruta-fila"><span className="punto hacia" /><b style={{ fontSize: 15 }}>{nombreDestino}</b></div>
       </div>
-      <h1 style={{ fontSize: 24 }}>¿A qué hora?</h1>
+      <h1 style={{ fontSize: 24 }}>¿Cuándo?</h1>
+      <div className="segmento" style={{ maxWidth: 'none' }}>
+        {[['hoy', 'Hoy'], ['programar', 'Programar'], ['rutina', 'Todos los días']].map(([id, n]) => (
+          <button key={id} type="button" className={cuando === id ? 'on' : ''} onClick={() => setCuando(id)} style={{ alignItems: 'center' }}><b style={{ fontSize: 14 }}>{n}</b></button>
+        ))}
+      </div>
+      {cuando === 'programar' && <Chips opciones={fechas} valor={dia} onCambio={setDia} color={VERDE} />}
+      {cuando === 'rutina' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="fila" style={{ gap: 6 }}>
+            {DIAS_SEM.map((d) => {
+              const on = diasRutina.includes(d);
+              return <button key={d} type="button" className={'dia' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setDiasRutina((x) => (on ? x.filter((y) => y !== d) : DIAS_SEM.filter((y) => x.includes(y) || y === d)))}>{d}</button>;
+            })}
+          </div>
+          <p className="muted" style={{ fontSize: 13 }}>Para quien va a su trabajo o a clases cada día. El mismo conductor te recoge a la misma hora.</p>
+        </div>
+      )}
       <Chips opciones={[{ id: 'llegar', nombre: 'Quiero llegar a las' }, { id: 'salir', nombre: 'Quiero salir a las' }]} valor={modo} onCambio={setModo} color={VERDE} />
       <div className="horas">
         {HORAS.map((h) => (
@@ -150,7 +199,7 @@ function VistaUsuario({ setT, setViajando }) {
           <Chips opciones={EDIFICIOS} valor={edificio} onCambio={setEdificio} color={VERDE} />
           <button type="button" className="fila" onClick={() => setReservarBici((v) => !v)} aria-pressed={reservarBici} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', textAlign: 'left', gap: 12 }}>
             <img src="/img/ubike.png" alt="" style={{ width: 30, height: 34, objectFit: 'contain' }} />
-            <span style={{ flex: 1, fontSize: 14, lineHeight: 1.35 }}><b>Reservar una UBike en el portón</b><br /><span className="muted">Te deja en el {edificio} sin caminar 18 minutos</span></span>
+            <span style={{ flex: 1, fontSize: 14, lineHeight: 1.35 }}><b>Reservar una UBike en el portón</b><br /><span className="muted">Pedaleas del portón al {edificio} en 6 minutos en vez de caminar 18</span></span>
             <span className={'interruptor' + (reservarBici ? ' on' : '')} />
           </button>
         </div>
@@ -164,7 +213,7 @@ function VistaUsuario({ setT, setViajando }) {
       <button type="button" className="fila" onClick={() => setFase('cuando')} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Cambiar hora</button>
       <div>
         <h1 style={{ fontSize: 22 }}>Conductores a {nombreDestino}</h1>
-        <p className="muted" style={{ marginTop: 4 }}>{modo === 'llegar' ? 'Llegan' : 'Salen'} cerca de las {hora12(hora)}</p>
+        <p className="muted" style={{ marginTop: 4 }}>{textoCuando} · {modo === 'llegar' ? 'llegan' : 'salen'} cerca de las {hora12(hora)}</p>
       </div>
       {opciones.map((o) => (
         <button key={o.id} type="button" className="item" onClick={() => { setElegido(o.id); setFase('perfil'); }} style={{ alignItems: 'flex-start' }}>
@@ -172,9 +221,13 @@ function VistaUsuario({ setT, setViajando }) {
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="fila" style={{ justifyContent: 'space-between', gap: 8 }}><b>{o.nombre}</b><Estrellas valor={o.estrellas} /></div>
             <small style={{ display: 'block' }}>{o.carro} · desde {o.desde}</small>
+            <div className="horario">
+              <span><small>Sale</small>{o.recoge}</span>
+              <Icon name="arrow" size={14} color="#5A5348" />
+              <span><small>Llega aprox.</small>{o.hora}</span>
+            </div>
             <div className="fila" style={{ gap: 10, marginTop: 6, fontSize: 13, fontWeight: 700 }}>
-              <span style={{ color: '#5FD3A6' }}>{modo === 'llegar' ? 'Llega' : 'Sale'} {o.hora}</span>
-              <span className="muted">{o.asientos} {o.asientos === 1 ? 'asiento' : 'asientos'}</span>
+              <span className="muted">{o.asientos} {o.asientos === 1 ? 'asiento libre' : 'asientos libres'}</span>
               <span>L {o.aporte}</span>
             </div>
           </div>
@@ -205,7 +258,7 @@ function VistaUsuario({ setT, setViajando }) {
       </div>
       <div className="item" style={{ background: '#2A2622' }}>
         <Icon name="route" size={22} color="#5FD3A6" />
-        <div style={{ flex: 1 }}><b>Te recoge a las {c.recoge}</b><small>{c.desde} → {nombreDestino}, llega {c.hora}</small></div>
+        <div style={{ flex: 1 }}><b>Sale a las {c.recoge} desde {c.desde}</b><small>Llegada estimada a {nombreDestino}, {c.hora}</small></div>
       </div>
       <div className="etiquetas">{c.notas.map((n) => <span key={n}>{n}</span>)}</div>
       <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Tu parte es el costo real del viaje dividido entre quienes van. Nadie paga más que el costo.</p>
@@ -215,14 +268,19 @@ function VistaUsuario({ setT, setViajando }) {
 
   if (fase === 'reservado' && c) return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div className="fila"><Icon name="check" size={28} color="#5FD3A6" weight="fill" /><h1 style={{ fontSize: 22 }}>Asiento reservado</h1></div>
-      <div className="item"><Avatar inicial={c.inicial} color={c.color} tam={40} /><div style={{ flex: 1 }}><b>{c.nombre} te recoge a las {c.recoge}</b><small>{c.carro} · {c.placa}</small></div></div>
+      <div className="fila"><Icon name="check" size={28} color="#5FD3A6" weight="fill" /><h1 style={{ fontSize: 22 }}>{cuando === 'rutina' ? 'Rutina programada' : cuando === 'programar' ? 'Viaje programado' : 'Asiento reservado'}</h1></div>
+      <div className="item"><Avatar inicial={c.inicial} color={c.color} tam={40} /><div style={{ flex: 1 }}><b>{c.nombre.split(' ')[0]} sale a las {c.recoge}</b><small>{textoCuando} · {c.carro} · {c.placa}</small></div></div>
       {aUNAH && reservarBici && (
-        <div className="item"><img src="/img/ubike.png" alt="" style={{ width: 30, height: 34, objectFit: 'contain' }} /><div style={{ flex: 1 }}><b>UBike reservada en el portón</b><small>Para seguir hasta el {edificio}</small></div></div>
+        <div className="item"><img src="/img/ubike.png" alt="" style={{ width: 30, height: 34, objectFit: 'contain' }} /><div style={{ flex: 1 }}><b>UBike reservada en el portón</b><small>Para que pedalees hasta el {edificio}</small></div></div>
       )}
+      <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
+        <p className="etiqueta" style={{ color: '#F2C060' }}>Tu clave de panal</p>
+        <ClavePanal clave={clave} encendidas={ingresada} />
+        <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Al subir al carro, díctale tu clave a {c.nombre.split(' ')[0]}. El viaje empieza cuando la ingresa en su app.</p>
+      </div>
       <div className="fila" style={{ gap: 10 }}>
         <button type="button" className="btn btn-linea" style={{ flex: 1, color: '#B3AA9B' }}><Icon name="chat" size={18} /> Mensaje</button>
-        <button type="button" className="btn btn-verde" style={{ flex: 1.4 }} onClick={empezar}><Icon name="nav" size={20} weight="bold" /> Empezar viaje</button>
+        <button type="button" className="btn btn-verde" style={{ flex: 1.6 }} disabled={ingresada > 0} onClick={simularClave}>{ingresada > 0 ? 'Validando clave…' : `Demo: ${c.nombre.split(' ')[0]} ingresa la clave`}</button>
       </div>
     </div>
   );
@@ -278,12 +336,17 @@ function VistaUsuario({ setT, setViajando }) {
 function VistaSocio({ setT, setViajando }) {
   const { estado, dispatch } = useStore();
   const lugar = estado.lugar || { id: 'unah', nombre: 'UNAH' };
-  const [fase, setFase] = useState('publicar'); // publicar · solicitudes · viajando · finalizado
+  const [fase, setFase] = useState('publicar'); // publicar · solicitudes · clave · viajando · finalizado
   const [hora, setHora] = useState('07:00');
   const [asientos, setAsientos] = useState(3);
   const [aceptados, setAceptados] = useState([]);
   const [rechazados, setRechazados] = useState([]);
+  const [repetir, setRepetir] = useState('hoy');
+  const [claves, setClaves] = useState({});
+  const CLAVES = { ana: '4821', luis: '7305' };
   const viaje = useViaje(() => { setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' }); });
+  const validados = aceptados.filter((id) => claves[id] === CLAVES[id]);
+  const todosArriba = aceptados.length > 0 && validados.length === aceptados.length;
   useEffect(() => setT(viaje.t), [viaje.t]);
   const aporte = Math.round(135 / (asientos + 1) / 5) * 5;
   const ganancia = aporte * aceptados.length;
@@ -293,7 +356,7 @@ function VistaSocio({ setT, setViajando }) {
       <h1 style={{ fontSize: 24 }}>Publica tu viaje</h1>
       <div className="item" style={{ background: '#2A2622' }}><Icon name="route" size={22} color="#5FD3A6" /><div style={{ flex: 1 }}><b>Col. Kennedy → {lugar.corto || lugar.nombre}</b><small>Tu ruta de siempre</small></div></div>
       <div className="fila" style={{ gap: 12 }}>
-        <div className="campo" style={{ flex: 1 }}><label htmlFor="hora">Llegas a las</label><input id="hora" type="time" value={hora} onChange={(e) => setHora(e.target.value || '07:00')} /></div>
+        <div className="campo" style={{ flex: 1, minWidth: 0 }}><label htmlFor="hora">Llegas a las</label><input id="hora" type="time" value={hora} onChange={(e) => setHora(e.target.value || '07:00')} /></div>
         <div className="campo" style={{ flex: 1 }}>
           <label>Asientos libres</label>
           <div className="fila" style={{ gap: 8, justifyContent: 'space-between', padding: '6px 8px', borderRadius: 14, border: '1px solid #2F2B26', background: '#1E1C19' }}>
@@ -303,6 +366,7 @@ function VistaSocio({ setT, setViajando }) {
           </div>
         </div>
       </div>
+      <Chips opciones={[{ id: 'hoy', nombre: 'Solo hoy' }, { id: 'manana', nombre: 'Mañana' }, { id: 'rutina', nombre: 'L a V, rutina' }]} valor={repetir} onCambio={setRepetir} color={VERDE} />
       <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Cada pasajero aporta L {aporte}: el costo real del viaje (L 135) dividido entre todos los que van, tú incluido.</p>
       <button type="button" className="btn btn-verde" onClick={() => setFase('solicitudes')}>Publicar viaje</button>
       <SugerenciaEnApp />
@@ -312,7 +376,7 @@ function VistaSocio({ setT, setViajando }) {
 
   if (fase === 'solicitudes') return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <p className="etiqueta" style={{ color: '#5FD3A6' }}>Viaje publicado · llegas {hora12(hora)}</p>
+      <p className="etiqueta" style={{ color: '#5FD3A6' }}>{repetir === 'rutina' ? 'Rutina publicada, L a V' : repetir === 'manana' ? 'Viaje de mañana publicado' : 'Viaje publicado'} · llegas {hora12(hora)}</p>
       <h1 style={{ fontSize: 22 }}>Quieren ir contigo</h1>
       {PASAJEROS.filter((p) => !rechazados.includes(p.id)).map((p) => {
         const ok = aceptados.includes(p.id);
@@ -334,9 +398,30 @@ function VistaSocio({ setT, setViajando }) {
           </div>
         );
       })}
-      <button type="button" className="btn btn-verde" disabled={!aceptados.length} onClick={() => { setFase('viajando'); setViajando(true); viaje.iniciar(); }}>
-        <Icon name="nav" size={20} weight="bold" /> Iniciar viaje {aceptados.length ? `con ${aceptados.length}` : ''}
+      <button type="button" className="btn btn-verde" disabled={!aceptados.length} onClick={() => setFase('clave')}>
+        <Icon name="nav" size={20} weight="bold" /> Ir a recoger {aceptados.length ? `a ${aceptados.length}` : ''}
       </button>
+    </div>
+  );
+
+  if (fase === 'clave') return (
+    <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <h1 style={{ fontSize: 22 }}>Pide la clave de panal</h1>
+      <p className="muted" style={{ fontSize: 14, marginTop: -4, lineHeight: 1.4 }}>Cada pasajero te dicta su clave al subir. Así confirmas que es la persona correcta. El viaje empieza cuando todos la tienen.</p>
+      {PASAJEROS.filter((p) => aceptados.includes(p.id)).map((p) => {
+        const ok = claves[p.id] === CLAVES[p.id];
+        return (
+          <div key={p.id} className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 14, border: ok ? '1.5px solid #159A6C' : undefined }}>
+            <div className="fila"><Avatar inicial={p.inicial} color={p.color} tam={34} /><b style={{ flex: 1 }}>{p.nombre}</b>{ok && <Icon name="check" size={22} color="#5FD3A6" weight="fill" />}</div>
+            <label className="clave-entrada">
+              <ClavePanal clave={(claves[p.id] || '').padEnd(4, '·')} encendidas={ok ? 4 : 0} tam={40} />
+              <input inputMode="numeric" maxLength={4} aria-label={`Clave de ${p.nombre}`} value={claves[p.id] || ''} onChange={(e) => setClaves((c) => ({ ...c, [p.id]: e.target.value.replace(/\D/g, '') }))} />
+            </label>
+            {!ok && <p className="muted" style={{ fontSize: 12 }}>Demo, su clave es {CLAVES[p.id]}.</p>}
+          </div>
+        );
+      })}
+      <button type="button" className="btn btn-verde" disabled={!todosArriba} onClick={() => { setFase('viajando'); setViajando(true); viaje.iniciar(); }}><Icon name="nav" size={20} weight="bold" /> Empezar viaje</button>
     </div>
   );
 

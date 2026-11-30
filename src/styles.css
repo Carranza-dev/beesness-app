@@ -238,3 +238,12 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .hora:hover { box-shadow: 0 0 0 1.5px #F2C060, 0 0 16px rgba(242,192,96,.2); }
 .hora.on { background: #159A6C; border-color: #159A6C; }
 .hora input { width: 100%; min-width: 0; border: 0; background: transparent; color: inherit; font: 800 15px var(--titulo); text-align: center; color-scheme: dark; }
+.horario { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: #121212; }
+.horario span { display: flex; flex-direction: column; font: 800 14px var(--titulo); color: #5FD3A6; }
+.horario small { font: 700 11px var(--texto); color: var(--gris); }
+.dia { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--borde); background: transparent; color: var(--crema); font: 800 14px var(--texto); transition: box-shadow .25s; }
+.dia.on { background: #159A6C; border-color: #159A6C; }
+.dia:hover { box-shadow: 0 0 0 1.5px #F2C060, 0 0 14px rgba(242,192,96,.25); }
+.clave-entrada { position: relative; display: flex; justify-content: center; cursor: text; }
+.clave-entrada input { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; }
+.clave-entrada:focus-within { filter: drop-shadow(0 0 8px rgba(242,192,96,.55)); }

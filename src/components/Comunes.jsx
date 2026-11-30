@@ -73,7 +73,7 @@ export function Barra({ titulo, sub, atras, derecha }) {
 
 // Imagen ilustrada de cada anuncio (dibujo propio, sin logos de marca)
 function Ilustracion({ tipo, fondo }) {
-  const ic = { cafe: 'coffee', datos: 'wifi', comida: 'food', tarjeta: 'card', gasolina: 'gas', lavado: 'drop' }[tipo] || 'store';
+  const ic = { llanta: 'llanta', taller: 'wrench', motor: 'motor', aceite: 'drop', lavado: 'carro2', gasolina: 'gas', bici: 'bike', caja: 'caja' }[tipo] || 'store';
   return (
     <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true" style={{ flex: 'none', borderRadius: 16 }}>
       <defs><linearGradient id={`g-${tipo}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={fondo[0]} /><stop offset="1" stopColor={fondo[1]} /></linearGradient></defs>

@@ -49,7 +49,7 @@ export const ALIADOS = [
 export const PREMIOS = [
   { id: 'viaje', rol: 'usuario', titulo: 'Viaje compartido sin costo', costo: 1, servicio: 'muevetegus' },
   { id: 'ubike', rol: 'todos', titulo: 'Reserva prioritaria de bici por una semana', costo: 1, servicio: 'ubike' },
-  { id: 'cafe', rol: 'todos', titulo: 'Café gratis en Espresso Americano', costo: 1, servicio: 'ubike', aliado: true },
+  { id: 'pedal', rol: 'todos', titulo: 'Ajuste de bici gratis en Bicicletería El Pedal', costo: 1, servicio: 'ubike', aliado: true },
   { id: 'envio', rol: 'usuario', titulo: 'Envío gratis con MandaTegus', costo: 2, servicio: 'mandategus' },
   { id: 'puma', rol: 'socio', titulo: '10% en combustible Puma', costo: 1, servicio: 'muevetegus', aliado: true },
   { id: 'aceite', rol: 'socio', titulo: 'Cambio de aceite con 20% menos', costo: 2, servicio: 'muevetegus', aliado: true },
@@ -86,14 +86,16 @@ export const PRESENTACION = {
   mandategus: { titulo: 'Envíos con gente que ya va hacia allá', puntos: ['Foto y código de entrega en cada paquete', 'Tú eliges quién lo lleva', 'Entregas diarias para empresas'] },
 };
 
-// Patrocinadores (marcas reales con fines ilustrativos, sin acuerdos firmados)
+// Patrocinadores: negocios aliados que pagan por aparecer (nombres ilustrativos, sin acuerdos firmados)
 export const PATROCINADORES = [
-  { id: 'espresso', marca: 'Espresso Americano', oferta: 'Americano a L 25 mostrando tu app', imagen: 'cafe', fondo: ['#5A3A22', '#2B1C12'], apps: ['muevetegus', 'ubike', 'mandategus'], para: 'usuario' },
-  { id: 'tigo', marca: 'Tigo', oferta: '10 GB para estudiantes a L 150 al mes', imagen: 'datos', fondo: ['#1D4E9E', '#0D2547'], apps: ['muevetegus', 'ubike', 'mandategus'], para: 'todos' },
-  { id: 'campero', marca: 'Pollo Campero', oferta: 'Combo universitario a L 99 cerca del campus', imagen: 'comida', fondo: ['#B8553D', '#5A2418'], apps: ['ubike', 'muevetegus'], para: 'usuario' },
-  { id: 'atlantida', marca: 'Banco Atlántida', oferta: 'Cuenta joven sin comisiones, ábrela en línea', imagen: 'tarjeta', fondo: ['#2E4A7A', '#121C33'], apps: ['mandategus', 'ubike'], para: 'usuario' },
-  { id: 'texaco', marca: 'Texaco', oferta: 'L 3 menos por galón para conductores Beesness', imagen: 'gasolina', fondo: ['#8E2A22', '#3A1210'], apps: ['muevetegus', 'mandategus'], para: 'socio' },
-  { id: 'puma', marca: 'Puma', oferta: 'Lavado gratis en tu quinto llenado', imagen: 'lavado', fondo: ['#0F5F45', '#08261C'], apps: ['muevetegus', 'mandategus'], para: 'socio' },
+  { id: 'llantera', marca: 'Llantera La Económica', oferta: 'Rotación y balanceo gratis al comprar tus llantas', imagen: 'llanta', fondo: ['#3A352F', '#121212'], apps: ['muevetegus', 'mandategus'], para: 'todos' },
+  { id: 'taller', marca: 'Taller Hermanos Mejía', oferta: 'Diagnóstico por computadora sin costo para socios', imagen: 'taller', fondo: ['#2E4A7A', '#121C33'], apps: ['muevetegus', 'mandategus'], para: 'todos' },
+  { id: 'yonker', marca: 'Yonker El Repuesto', oferta: 'Repuestos usados con 30 días de garantía', imagen: 'motor', fondo: ['#6B4A1E', '#2B1C0C'], apps: ['muevetegus', 'mandategus'], para: 'todos' },
+  { id: 'lubricentro', marca: 'Lubricentro Kennedy', oferta: 'Cambio de aceite y filtro desde L 650', imagen: 'aceite', fondo: ['#8E6A12', '#3A2A08'], apps: ['muevetegus', 'mandategus'], para: 'todos' },
+  { id: 'autolavado', marca: 'Autolavado Burbujas', oferta: 'Lavado completo a mitad de precio los martes', imagen: 'lavado', fondo: ['#1D5E8E', '#0B2438'], apps: ['muevetegus', 'mandategus'], para: 'todos' },
+  { id: 'puma', marca: 'Puma', oferta: 'L 3 menos por galón con tu cuenta Beesness', imagen: 'gasolina', fondo: ['#0F5F45', '#08261C'], apps: ['muevetegus', 'mandategus'], para: 'todos' },
+  { id: 'pedal', marca: 'Bicicletería El Pedal', oferta: 'Ajuste de frenos y cambios gratis el primer mes', imagen: 'bici', fondo: ['#8E6A12', '#3A2A08'], apps: ['ubike'], para: 'todos' },
+  { id: 'ruedalibre', marca: 'Taller Rueda Libre', oferta: 'Repuestos de bici con 15% menos para estudiantes', imagen: 'caja', fondo: ['#3A352F', '#121212'], apps: ['ubike'], para: 'todos' },
 ];
 
 // Lugares que se pueden buscar (coordenadas aproximadas, ilustrativas). aliadoUBike: tiene estaciones de UBike.
