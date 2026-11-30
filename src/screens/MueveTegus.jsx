@@ -728,7 +728,11 @@ function VistaSocio({ setT, setViajando }) {
   const { estado, dispatch } = useStore();
   const lugar = estado.lugar || { id: 'unah', nombre: 'UNAH' };
   const [fase, setFase] = useState('publicar'); // publicar · solicitudes · clave · viajando · finalizado
-  const [hora, setHora] = useState('07:00');
+  const [hora, setHora] = useState('07:00'); // hora de llegada al destino
+  const [horaSalida, setHoraSalida] = useState('17:00'); // hora de salida del destino
+  const [idaOn, setIdaOn] = useState(true);
+  const [regresoOn, setRegresoOn] = useState(true);
+  const [editando, setEditando] = useState('ida');
   const [asientos, setAsientos] = useState(3);
   const [aceptados, setAceptados] = useState([]);
   const [rechazados, setRechazados] = useState([]);
@@ -752,9 +756,36 @@ function VistaSocio({ setT, setViajando }) {
   if (fase === 'publicar') return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <h1 style={{ fontSize: 24 }}>Publica tu viaje</h1>
-      <div className="item" style={{ background: '#2A2622' }}><Icon name="route" size={22} color="#5FD3A6" /><div style={{ flex: 1 }}><b>Col. Kennedy → {lugar.corto || lugar.nombre}</b><small>Tu ruta de siempre</small></div></div>
+      <div className="item" style={{ background: '#2A2622' }}><Icon name="route" size={22} color="#5FD3A6" /><div style={{ flex: 1 }}><b>{idaOn ? 'Col. Kennedy' : (lugar.corto || lugar.nombre)} {idaOn && regresoOn ? '⇄' : '→'} {idaOn ? (lugar.corto || lugar.nombre) : 'Col. Kennedy'}</b><small>{idaOn && regresoOn ? 'Ida y regreso' : idaOn ? 'Solo la ida' : 'Solo el regreso'}</small></div></div>
+      <div className="tramo">
+        <div className="segmento" style={{ maxWidth: 'none', background: '#1E1C19' }}>
+          {[['ambos', 'Ida y regreso'], ['ida', 'Solo ida'], ['regreso', 'Solo regreso']].map(([id, n]) => {
+            const on = id === 'ambos' ? idaOn && regresoOn : id === 'ida' ? idaOn && !regresoOn : !idaOn && regresoOn;
+            return (
+              <button key={id} type="button" className={on ? 'on' : ''} style={{ alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '9px 4px' }}
+                onClick={() => { setIdaOn(id !== 'regreso'); setRegresoOn(id !== 'ida'); setEditando(id === 'regreso' ? 'regreso' : 'ida'); }}>
+                <b style={{ fontSize: 13 }}>{n}</b>
+              </button>
+            );
+          })}
+        </div>
+        <div className="fila" style={{ gap: 8 }}>
+          {idaOn && (
+            <button type="button" className={'hora-tramo' + (editando === 'ida' ? ' on' : '')} onClick={() => setEditando('ida')}>
+              <small>Hora de llegada</small><b>{hora12(hora)}</b>
+            </button>
+          )}
+          {regresoOn && (
+            <button type="button" className={'hora-tramo' + (editando === 'regreso' || !idaOn ? ' on' : '')} onClick={() => setEditando('regreso')}>
+              <small>Hora de salida</small><b>{hora12(horaSalida)}</b>
+            </button>
+          )}
+        </div>
+        {editando === 'regreso' || !idaOn
+          ? <RuedaHora key="salida" valor={horaSalida} onCambio={setHoraSalida} />
+          : <RuedaHora key="llegada" valor={hora} onCambio={setHora} />}
+      </div>
       <div className="fila" style={{ gap: 12, flexWrap: "wrap", alignItems: "stretch" }}>
-        <div className="campo" style={{ flex: "1 1 100%", minWidth: 0 }}><label>Llegas a las</label><RuedaHora valor={hora} onCambio={setHora} /></div>
         <div className="campo" style={{ flex: 1 }}>
           <label>Asientos libres</label>
           <div className="fila" style={{ gap: 8, justifyContent: 'space-between', padding: '6px 8px', borderRadius: 14, border: '1px solid #2F2B26', background: '#1E1C19' }}>
@@ -787,7 +818,7 @@ function VistaSocio({ setT, setViajando }) {
 
   if (fase === 'solicitudes') return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <p className="etiqueta" style={{ color: '#5FD3A6' }}>{repetir === 'dias' ? `Ruta publicada, ${diasTexto(diasPub)}` : 'Viaje de hoy publicado'} · llegas {hora12(hora)}</p>
+      <p className="etiqueta" style={{ color: '#5FD3A6' }}>{repetir === 'dias' ? `Ruta publicada, ${diasTexto(diasPub)}` : 'Viaje de hoy publicado'}{idaOn ? ` · llegas ${hora12(hora)}` : ''}{regresoOn ? ` · sales ${hora12(horaSalida)}` : ''}</p>
       <h1 style={{ fontSize: 22 }}>Quieren ir contigo</h1>
       {PASAJEROS.filter((p) => !rechazados.includes(p.id)).map((p) => {
         const ok = aceptados.includes(p.id);
@@ -852,7 +883,7 @@ function VistaSocio({ setT, setViajando }) {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center' }}>
         <div className="hex pop" style={{ width: 58, height: 66, background: VERDE, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="checkSolo" size={30} color="#F5F1E8" weight="bold" /></div>
         <h1 style={{ fontSize: 24 }}>Viaje finalizado con éxito</h1>
-        <p className="muted">Llegaste a {lugar.corto || lugar.nombre} con {aceptados.length} {aceptados.length === 1 ? 'pasajero' : 'pasajeros'}</p>
+        <p className="muted">Llegaste a {idaOn ? (lugar.corto || lugar.nombre) : 'Col. Kennedy'} con {aceptados.length} {aceptados.length === 1 ? 'pasajero' : 'pasajeros'}</p>
       </div>
       <div className="tarjeta" style={{ textAlign: 'center' }}>
         <p className="muted" style={{ fontSize: 13 }}>Ganaste en este viaje</p>
