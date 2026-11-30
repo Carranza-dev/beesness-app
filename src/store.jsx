@@ -37,8 +37,14 @@ export const ESTADO_INICIAL = {
   ],
 };
 
+// Cada vez que se abre la demo empieza como la primera vez. Solo dentro del teléfono de la
+// página de presentación se conserva lo hecho al cambiar de app (el marco se recarga).
 function cargar() {
   try {
+    if (window.self === window.top) {
+      localStorage.removeItem(CLAVE);
+      return { ...ESTADO_INICIAL, dias: diasPrevios() };
+    }
     const raw = localStorage.getItem(CLAVE);
     return raw ? { ...ESTADO_INICIAL, ...JSON.parse(raw), celebracion: null } : ESTADO_INICIAL;
   } catch {

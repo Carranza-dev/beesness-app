@@ -31,6 +31,7 @@ Importa el repositorio en Vercel. Detecta Vite solo (build `npm run build`, sali
 
 ## Datos
 
+- Cada vez que se abre la demo empieza de cero, como la primera vez. Dentro del teléfono de la página de presentación se conserva lo hecho mientras cambias de app.
 - Coordenadas de Ciudad Universitaria tomadas del mapa de fucain-web. El portón, el edificio B2 y las rutas son aproximados y se editan en `src/data.js`.
 - El mapa usa el estilo de fucain-web con datos de OpenStreetMap servidos por OpenFreeMap, recoloreado a la paleta de Beesness.
 - Marcas aliadas (Puma, Texaco, Uno) con fines ilustrativos, sin acuerdos firmados. Nombres, cifras y cuentas son de ejemplo.
