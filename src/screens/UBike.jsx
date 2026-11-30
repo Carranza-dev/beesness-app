@@ -32,9 +32,17 @@ export default function UBike() {
     const r = { id: 'ub' + Date.now(), estacion: sel, bici: 'UB-0' + (231 + Math.floor(Math.random() * 60)), anclaje: 2 + Math.floor(Math.random() * 5), cuando: cuandoRes === 'ahora' ? `Guardada hasta las ${hasta}` : `Para las ${hora12(horaRes)} · se guarda hasta las ${hasta}` };
     dispatch({ type: 'reservaUB', reserva: r });
     setRecienRes(r.id);
+    setVerLibre(false);
     setFase('mapa');
   };
-  const usarReserva = (r) => { setSel(r.estacion); setRecienRes(null); escanear(); };
+  const [verLibre, setVerLibre] = useState(false); // con reserva, ver también las bicis libres
+  const miReserva = misReservas[0];
+  useEffect(() => { if (miReserva && !verLibre) setSel(miReserva.estacion); }, [miReserva?.id, verLibre]);
+  const usarReserva = (r) => {
+    setSel(r.estacion); setRecienRes(null);
+    if (!r.origen) dispatch({ type: 'quitarReservaUB', id: r.id });
+    escanear();
+  };
   const [sel, setSel] = useState('porton');
   const [fase, setFase] = useState('mapa'); // mapa · escaneando · pedaleando · anclar · verificando · terminado
   const [t, setT] = useState(0);
@@ -85,6 +93,7 @@ export default function UBike() {
   useAtras(() => {
     if (fase === 'terminado') { listo(); return true; }
     if (fase === 'reservar') { setFase('mapa'); return true; }
+    if (fase === 'mapa' && miReserva && verLibre) { setVerLibre(false); return true; }
     return ['escaneando', 'pedaleando', 'anclar', 'verificando'].includes(fase);
   });
   const enRuta = ['pedaleando', 'anclar', 'verificando', 'terminado'].includes(fase);
@@ -104,29 +113,40 @@ export default function UBike() {
       <div className="hoja">
         <div className="agarre" />
 
-        {fase === 'mapa' && (
-          <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {misReservas.map((r) => {
-              const est = ESTACIONES.find((e) => e.id === r.estacion);
-              const nueva = recienRes === r.id;
-              return (
-                <div key={r.id} className={'reserva-bici' + (nueva ? ' nueva' : '')}>
-                  {nueva && <p className="fila" style={{ gap: 6, fontWeight: 800, color: '#121212', marginBottom: 8 }}><Icon name="check" size={18} weight="fill" /> ¡Listo! Tu bici quedó reservada</p>}
-                  <div className="fila" style={{ gap: 12 }}>
-                    <div className="hex" style={{ width: 42, height: 48, flex: 'none', background: '#121212', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="lock" size={20} color="#F2C060" weight="bold" /></div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <b style={{ display: 'block', font: '800 16px var(--titulo)' }}>{r.bici} · {est?.nombre}</b>
-                      <small style={{ display: 'block', fontWeight: 700 }}>Anclaje {r.anclaje} · {r.cuando}</small>
-                      {r.origen && <small style={{ display: 'block', fontWeight: 700, opacity: .75 }}>Reservada desde {r.origen}</small>}
-                    </div>
-                  </div>
-                  <div className="fila" style={{ gap: 8, marginTop: 10 }}>
-                    {!r.origen && <button type="button" className="btn" style={{ flex: 1, padding: 10, fontSize: 14, background: 'transparent', border: '1.5px solid #121212', color: '#121212' }} onClick={() => dispatch({ type: 'quitarReservaUB', id: r.id })}>Cancelar</button>}
-                    <button type="button" className="btn btn-oscuro" style={{ flex: 1.4, padding: 10, fontSize: 14 }} onClick={() => usarReserva(r)}><Icon name="qr" size={18} weight="bold" /> Usar ahora</button>
+        {fase === 'mapa' && miReserva && !verLibre && (() => {
+          const r = miReserva;
+          const est = ESTACIONES.find((e) => e.id === r.estacion);
+          const nueva = recienRes === r.id;
+          return (
+            <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              {nueva && <div className="confirmado" style={{ background: 'linear-gradient(150deg, #3A2E14, #1E1C19 75%)', borderColor: '#F2C060' }}><Icon name="check" size={26} color="#F2C060" weight="fill" /><b style={{ font: '800 17px var(--titulo)' }}>¡Listo! Tu bici quedó reservada</b></div>}
+              <div>
+                <p className="etiqueta" style={{ color: '#F2C060' }}>Tu bici reservada{r.origen ? ` desde ${r.origen}` : ''}</p>
+                <h1 style={{ fontSize: 24, marginTop: 6 }}>{est?.nombre}</h1>
+                <p className="muted" style={{ marginTop: 4 }}>{r.cuando}</p>
+              </div>
+              <div className="reserva-bici">
+                <div className="fila" style={{ gap: 12 }}>
+                  <div className="hex" style={{ width: 46, height: 53, flex: 'none', background: '#121212', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="lock" size={22} color="#F2C060" weight="bold" /></div>
+                  <div style={{ flex: 1 }}>
+                    <b style={{ display: 'block', font: '800 18px var(--titulo)' }}>Bici {r.bici}</b>
+                    <small style={{ display: 'block', fontWeight: 700 }}>Anclaje {r.anclaje} · bloqueada para ti por SecureBike</small>
                   </div>
                 </div>
-              );
-            })}
+              </div>
+              <button type="button" className="btn btn-dorado" onClick={() => usarReserva(r)}><Icon name="qr" size={22} weight="bold" /> Escanear QR de tu bici</button>
+              <div className="fila" style={{ justifyContent: 'space-between' }}>
+                {!r.origen ? <button type="button" className="enlace" style={{ color: '#E2725B' }} onClick={() => { dispatch({ type: 'quitarReservaUB', id: r.id }); setRecienRes(null); }}>Cancelar reserva</button> : <span />}
+                <button type="button" className="enlace" onClick={() => setVerLibre(true)}>Ver otras estaciones</button>
+              </div>
+            </div>
+          );
+        })()}
+
+        {fase === 'mapa' && (!miReserva || verLibre) && (
+          <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {miReserva && <button type="button" className="fila" onClick={() => setVerLibre(false)} style={{ background: 'none', border: 0, color: '#F2C060', padding: 0, gap: 6, fontWeight: 800 }}><Icon name="lock" size={16} weight="bold" /> Volver a tu bici reservada</button>}
+
             <div className="fila" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
                 <p className="etiqueta" style={{ color: '#F2C060' }}>{sel === 'porton' ? 'Estación más cercana' : 'Estación'}</p>

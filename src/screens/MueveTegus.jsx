@@ -632,7 +632,6 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
           <div className="item"><img src="/img/ubike.png" alt="" style={{ width: 30, height: 34, objectFit: 'contain' }} />
             <div style={{ flex: 1 }}><b>{reserva.regreso ? `UBike reservada en el ${reserva.bici}` : 'UBike reservada en el portón'}</b><small>{reserva.regreso ? 'Para que pedalees hasta el portón y subas al carro' : `Para que pedalees hasta el ${reserva.bici}`}</small></div></div>
         )}
-        {reserva.ubike && !reserva.bici && !reserva.biciPreguntada && <PreguntaUBike reserva={reserva} onListo={(edif) => dispatch({ type: 'reservaMT', reserva: { ...reserva, bici: edif, biciPreguntada: true } })} />}
         <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
           <p className="etiqueta" style={{ color: '#F2C060' }}>Código de abordaje</p>
           <ClavePanal clave={reserva.codigo} encendidas={ingresada} />
@@ -644,6 +643,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
           <button type="button" className="btn btn-verde" style={{ flex: 1.6 }} disabled={ingresada > 0} onClick={simularClave}>{ingresada > 0 ? 'Validando código…' : `Demo: ${rc.nombre.split(' ')[0]} valida el código`}</button>
         </div>
         <button type="button" className="enlace" style={{ alignSelf: 'center', color: '#E2725B' }} onClick={() => { dispatch({ type: 'quitarReservaMT', id: reserva.id }); otraVez(); }}>{reserva.tipo === 'rutina' ? 'Cancelar suscripción' : 'Cancelar reserva'}</button>
+        {reserva.ubike && !reserva.bici && !reserva.biciPreguntada && <PreguntaUBike reserva={reserva} onListo={(edif) => dispatch({ type: 'reservaMT', reserva: { ...reserva, bici: edif, biciPreguntada: true } })} />}
       </div>
     );
   }
