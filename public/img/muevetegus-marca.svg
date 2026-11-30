@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="38 45 360 235"><g transform="translate(0 0)"><defs>
+    <path id="center" d="M 72 252 L 126 136 Q 150 86 176 134 L 228 204 Q 252 238 276 204 L 322 124 Q 368 50 368 112 L 368 252" />
+    <clipPath id="navyclip"><rect x="0" y="0" width="252" height="330" /></clipPath>
+    <clipPath id="greenclip"><rect x="252" y="0" width="200" height="330" /></clipPath>
+  </defs>
+  <g fill="none" stroke-width="62" stroke-linejoin="round" stroke-linecap="round">
+    <use stroke="#159A6C" clip-path="url(#greenclip)" xlink:href="#center" />
+    <use stroke="#14305E" clip-path="url(#navyclip)" xlink:href="#center" />
+  </g>
+  <path d="M 76 245 L 126 138 Q 150 92 174 134 L 226 204 Q 234 214 240 217" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="15 13" />
+  <path d="M 252 221 Q 264 221 276 204 L 328 114" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" />
+  <polygon points="343,88 340,119 317,106" fill="#fff" />
+</g></svg>

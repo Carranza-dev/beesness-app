@@ -2,7 +2,7 @@
 // tomadas del mapa de fucain-web; el portón, el B2 y las rutas son ilustrativos y se editan aquí.
 
 export const SERVICIOS = {
-  muevetegus: { id: 'muevetegus', nombre: 'MueveTegus', color: '#159A6C', claro: '#5FD3A6', tinta: '#F5F1E8', lema: 'Viaje compartido', icono: 'car' },
+  muevetegus: { id: 'muevetegus', nombre: 'MueveTegus', color: '#159A6C', claro: '#5FD3A6', tinta: '#F5F1E8', lema: 'Viaje compartido', icono: 'car', marca: '/img/muevetegus-marca.svg' },
   ubike: { id: 'ubike', nombre: 'UBike', color: '#F2C060', claro: '#F2C060', tinta: '#121212', lema: 'El campus es tuyo', icono: 'bike', logo: '/img/ubike.png' },
   mandategus: { id: 'mandategus', nombre: 'MandaTegus', color: '#3B7DD8', claro: '#8DB8F2', tinta: '#F5F1E8', lema: 'Tu ruta ya es una entrega', icono: 'package' },
 };

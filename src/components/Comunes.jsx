@@ -126,6 +126,7 @@ export function AnuncioFijo({ app }) {
 export function LogoServicio({ id, tam = 40 }) {
   const sv = SERVICIOS[id];
   if (sv.logo) return <img src={sv.logo} alt="" style={{ width: tam, height: tam * 1.1, objectFit: 'contain' }} />;
+  if (sv.marca) return <img src={sv.marca} alt="" style={{ width: tam * 1.25, height: tam * 1.1, objectFit: 'contain' }} />;
   return (
     <div className="hex" style={{ width: tam, height: tam * 1.15, background: sv.color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={sv.icono} size={tam * 0.5} color={sv.tinta} weight="bold" />
@@ -284,8 +285,10 @@ export function hora12(hhmm, mas = 0) {
 export function AppIcono({ id, tam = 62, progreso = null }) {
   const sv = SERVICIOS[id];
   return (
-    <span className="app-icono" style={{ width: tam, height: tam, borderRadius: tam * 0.24, background: `linear-gradient(150deg, ${sv.claro}, ${sv.color} 60%)` }}>
-      <Icon name={sv.icono} size={tam * 0.52} color={sv.tinta} weight="bold" />
+    <span className="app-icono" style={{ width: tam, height: tam, borderRadius: tam * 0.24, background: sv.marca ? '#FFFFFF' : `linear-gradient(150deg, ${sv.claro}, ${sv.color} 60%)` }}>
+      {sv.marca
+        ? <img src={sv.marca} alt="" style={{ width: tam * 0.74, height: tam * 0.74, objectFit: 'contain' }} />
+        : <Icon name={sv.icono} size={tam * 0.52} color={sv.tinta} weight="bold" />}
       {progreso !== null && (
         <span className="app-instalando">
           <svg width={tam * 0.5} height={tam * 0.5} viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="4" /><circle cx="18" cy="18" r="15" fill="none" stroke="#fff" strokeWidth="4" strokeDasharray={`${progreso * 94.2} 94.2`} transform="rotate(-90 18 18)" strokeLinecap="round" /></svg>
