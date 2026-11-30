@@ -2,15 +2,27 @@ import { createContext, useContext, useEffect, useReducer } from 'react';
 import { NIVELES } from './data';
 
 // Todo el estado de la demo vive en el navegador (sin base de datos).
-const CLAVE = 'beesness-demo-v1';
-const hoy = () => new Date().toISOString().slice(0, 10);
+const CLAVE = 'beesness-demo-v2';
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const hoy = () => ymd(new Date());
+
+// Los 7 días de esta semana, de lunes a domingo
+export function semanaActual() {
+  const d = new Date();
+  const lunes = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => ymd(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i)));
+}
+const semanaCompleta = (dias) => semanaActual().slice(0, 5).every((f) => dias.includes(f));
+
+// Para la demo: ya usó Beesness los días de clase de esta semana anteriores a hoy
+const diasPrevios = () => semanaActual().slice(0, 5).filter((f) => f < hoy());
 
 export const ESTADO_INICIAL = {
   sesion: null,
   servicios: [],
   racha: 12,
-  diaRacha: null,
-  celdas: [{ svc: 'muevetegus' }, { svc: 'ubike', dorada: true }, { svc: 'mandategus' }],
+  dias: diasPrevios(),
+  escudos: 1,
   panales: 2,
   ultimoUso: null,
   celebracion: null,
@@ -44,24 +56,22 @@ function reducir(s, a) {
       return { ...s, servicios: lista.length ? lista : s.servicios };
     }
     case 'uso': {
-      const dorada = !!a.conectado;
-      let celdas = [...s.celdas, { svc: a.svc, dorada }];
-      let panales = s.panales;
-      let celebracion = dorada ? { tipo: 'vuelo', de: s.ultimoUso?.svc || 'muevetegus', a: a.svc } : null;
-      if (celdas.length >= 6) {
-        panales += 1;
-        celdas = [];
-        celebracion = { tipo: 'panal', vuelo: dorada };
+      // Funciona como la racha de Duolingo: el primer uso del día la extiende.
+      const conectado = !!a.conectado;
+      const escudos = s.escudos + (conectado ? 1 : 0);
+      const base = { ...s, escudos, ultimoUso: { svc: a.svc, t: Date.now() } };
+      const de = s.ultimoUso?.svc || 'muevetegus';
+      if (s.dias.includes(hoy())) {
+        return { ...base, celebracion: conectado ? { tipo: 'vuelo', de, a: a.svc } : null };
       }
-      const nuevoDia = s.diaRacha !== hoy();
+      const dias = [...s.dias, hoy()].slice(-60);
+      const completa = semanaCompleta(dias) && !semanaCompleta(s.dias);
       return {
-        ...s,
-        celdas,
-        panales,
-        celebracion,
-        racha: nuevoDia ? s.racha + 1 : s.racha,
-        diaRacha: hoy(),
-        ultimoUso: { svc: a.svc, t: Date.now() },
+        ...base,
+        dias,
+        racha: s.racha + 1,
+        panales: s.panales + (completa ? 1 : 0),
+        celebracion: { tipo: 'racha', antes: s.racha, ahora: s.racha + 1, semana: completa, escudo: conectado, de, a: a.svc },
       };
     }
     case 'canjear':
@@ -74,7 +84,7 @@ function reducir(s, a) {
     case 'cerrarCelebracion':
       return { ...s, celebracion: null };
     case 'reiniciar':
-      return { ...ESTADO_INICIAL };
+      return { ...ESTADO_INICIAL, dias: diasPrevios() };
     default:
       return s;
   }
@@ -94,6 +104,8 @@ export function StoreProvider({ children }) {
 }
 
 export const useStore = () => useContext(Ctx);
+
+export const rachaHoy = (estado) => estado.dias.includes(hoy());
 
 export function nivelDe(racha) {
   let actual = NIVELES[0];

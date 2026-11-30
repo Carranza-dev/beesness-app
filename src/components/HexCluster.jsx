@@ -40,13 +40,17 @@ export default function HexCluster({ servicios, activo, onElegir, ancho = 390, a
         <g fill="none" stroke="#F2C060" strokeOpacity={tinte} strokeWidth="1.5">
           {deco.map((d, i) => <polygon key={i} points={pts(cx0 + d.x, cy0 + d.y, r)} fill={d.t ? '#2B2418' : 'transparent'} />)}
         </g>
+      </svg>
+      <svg width={ancho} height={alto} viewBox={`0 0 ${ancho} ${alto}`} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
         {servicios.map((id, i) => {
           const sv = SERVICIOS[id];
           const [x, y] = centros[i];
           const on = id === activo;
           const ix = r * 0.78;
+          const elegir = () => onElegir(id);
           return (
-            <g key={id}>
+            <g key={id} className={'hexbtn' + (on ? ' on' : '')} role="button" tabIndex={0} aria-label={sv.nombre + (on ? ', servicio activo' : '')}
+              onClick={elegir} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } }}>
               <polygon points={pts(cx0 + x, cy0 + y, r)} fill={on ? sv.color : '#1E1C19'} stroke={on ? '#121212' : '#F2C060'} strokeOpacity={on ? 1 : 0.8} strokeWidth={on ? 4 : 1.5} />
               <Icon name={sv.icono} size={nombres ? ix * 0.8 : ix} color={on ? sv.tinta : (nombres ? '#F2C060' : '#B3AA9B')} weight={on ? 'bold' : 'regular'}
                 x={cx0 + x - (nombres ? ix * 0.4 : ix / 2)} y={cy0 + y - (nombres ? ix * 0.75 : ix / 2)} />
@@ -57,15 +61,6 @@ export default function HexCluster({ servicios, activo, onElegir, ancho = 390, a
           );
         })}
       </svg>
-      {servicios.map((id, i) => {
-        const [x, y] = centros[i];
-        const sv = SERVICIOS[id];
-        return (
-          <button key={id} type="button" onClick={() => onElegir(id)} aria-label={sv.nombre + (id === activo ? ', servicio activo' : '')}
-            style={{ position: 'absolute', left: cx0 + x - r * 0.87, top: cy0 + y - r, width: r * 1.74, height: r * 2, background: 'transparent', border: 0, padding: 0 }} />
-
-        );
-      })}
     </div>
   );
 }

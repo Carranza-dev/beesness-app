@@ -11,7 +11,7 @@ Proyecto de IS-902 Industria del Software, UNAH. Todo es visual: no usa base de 
 | `/demo` | Solo el teléfono, directo para proyectar |
 | `/app` | App móvil. Entrar con HIVE, elegir servicios y, si son varios, el panal de hexágonos |
 | `/muevetegus`, `/ubike`, `/mandategus` | Entrada directa: la app solo con ese servicio |
-| `/app/colmena` | Racha, panal semanal, niveles, enjambre y canje de premios |
+| `/app/colmena` | Racha al estilo Duolingo, escudos de cera, metas, panales y canje de premios |
 | `/app/gana` | Gana con Beesness: ganancias, rendimiento por llenado y aliados |
 | `/panel` | Consola HIVE para organizaciones (PC): miembros, SecureBike, movilidad, envíos, colmena grupal |
 | `/envio/:codigo` | Seguimiento de un envío de MandaTegus para el cliente |

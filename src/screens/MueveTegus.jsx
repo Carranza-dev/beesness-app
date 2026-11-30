@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import { ALIADOS, ESTACIONES, PORTON, RUTA_VIAJE, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
-import { BotonesMapa, LogoServicio, PinAliado, PinMovil, PinPunto } from '../components/Comunes';
+import { BotonesMapa, LogoServicio, PinAliado, PinMovil, PinPunto, Banner } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 const DURACION = 9000;
@@ -106,9 +106,11 @@ export default function MueveTegus() {
                 <button type="button" className="btn" style={{ border: '1.5px solid #121212', background: 'transparent', color: '#121212' }} onClick={() => { setFase('listo'); setT(0); }}>Ahora no</button>
               </div>
             </div>
-            <p className="muted" style={{ fontSize: 13 }}>Sumaste una celda verde a tu panal de la semana.</p>
+            <p className="muted" style={{ fontSize: 13 }}>Este viaje cuenta para tu racha de hoy.</p>
           </div>
         )}
+
+        <Banner />
 
         <Link to="/app/gana" className="item" style={{ background: '#2A2622' }}>
           <Icon name="coins" size={22} color="#5FD3A6" weight="bold" />

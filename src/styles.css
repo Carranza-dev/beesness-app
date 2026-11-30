@@ -125,3 +125,31 @@ td { padding: 14px 16px; border-bottom: 1px solid var(--carbon); }
 tr:last-child td { border-bottom: 0; }
 .estado { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; }
 @media (max-width: 760px) { .panel-menu { max-width: none; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--carbon); } }
+
+/* ---------- Brillo dorado al pasar el cursor ---------- */
+.hexbtn { cursor: pointer; outline: none; transition: filter .25s ease; }
+.hexbtn polygon { transition: fill .25s ease, stroke .25s ease, stroke-width .25s ease, stroke-opacity .25s ease; }
+.hexbtn:not(.on):hover polygon, .hexbtn:not(.on):focus-visible polygon { fill: #2B2418; stroke: #F2C060; stroke-opacity: 1; stroke-width: 2.5px; }
+.hexbtn:hover, .hexbtn:focus-visible { filter: drop-shadow(0 0 14px rgba(242,192,96,.5)); }
+
+.item, .tarjeta, .btn, .btn-icono, .chip-racha, .banner { transition: box-shadow .25s ease, transform .25s ease, background-color .25s ease; }
+a.item:hover, button.item:hover:not(:disabled), a.tarjeta:hover, .btn-linea:hover:not(:disabled), .btn-icono:hover, .chip-racha:hover,
+a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:focus-visible, .chip-racha:focus-visible {
+  outline: none; box-shadow: 0 0 0 1.5px #F2C060, 0 0 22px rgba(242,192,96,.22);
+}
+.btn-dorado:hover:not(:disabled), .btn-verde:hover:not(:disabled), .btn-coral:hover:not(:disabled), .btn-oscuro:hover:not(:disabled) {
+  box-shadow: 0 0 0 2px var(--negro), 0 0 0 3.5px #F2C060, 0 0 26px rgba(242,192,96,.38);
+}
+.banner:hover { box-shadow: 0 0 0 2px #F2C060, 0 0 24px rgba(242,192,96,.3); }
+
+/* ---------- Racha ---------- */
+.chip-racha.apagado span { color: var(--gris2); }
+.racha-hero { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px; }
+.celebra { position: absolute; inset: 0; z-index: 55; display: flex; flex-direction: column; align-items: center; padding: 28px 22px 34px; background: radial-gradient(circle at 50% 30%, #2B2418, #121212 68%); animation: aparecer .35s ease both; }
+.premio-linea { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #2B2418; color: var(--dorado); font-weight: 800; font-size: 14px; margin-top: 10px; }
+.pop-tarde { animation: pop .6s ease 1s both; }
+@media (prefers-reduced-motion: reduce) { .pop-tarde, .celebra { animation: none; } }
+.panel-menu a { transition: box-shadow .25s ease, color .25s ease; }
+.panel-menu a:hover { color: var(--dorado); box-shadow: inset 0 0 0 1.5px rgba(242,192,96,.8), 0 0 18px rgba(242,192,96,.15); }
+.kpi { transition: box-shadow .25s ease; }
+.kpi:hover { box-shadow: 0 0 0 1.5px rgba(242,192,96,.7), 0 0 22px rgba(242,192,96,.15); }

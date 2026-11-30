@@ -3,6 +3,7 @@ import { useStore } from '../store';
 import { ORDEN, SERVICIOS } from '../data';
 import { Barra } from '../components/Comunes';
 import Icon from '../components/Icon';
+import Bee from '../components/Bee';
 
 export default function Perfil() {
   const { estado, dispatch } = useStore();
@@ -21,7 +22,18 @@ export default function Perfil() {
           </div>
         </div>
 
-        <p className="etiqueta">Tus servicios</p>
+        <Link to="/app/colmena" className="item">
+          <Bee size={30} />
+          <div style={{ flex: 1 }}><b>Tu racha y premios</b><small>{estado.racha} días · {estado.panales} panales para canjear</small></div>
+          <Icon name="arrow" size={18} color="#8F877A" />
+        </Link>
+        <Link to="/app/gana" className="item">
+          <Icon name="coins" size={26} color="#5FD3A6" weight="bold" />
+          <div style={{ flex: 1 }}><b>Gana con Beesness</b><small>Para quien maneja o entrega, ganancias y aliados</small></div>
+          <Icon name="arrow" size={18} color="#8F877A" />
+        </Link>
+
+        <p className="etiqueta" style={{ marginTop: 6 }}>Tus servicios</p>
         <p className="muted" style={{ fontSize: 14, marginTop: -6 }}>Con uno, la app es ese servicio. Con varios, al entrar eliges en el panal de hexágonos.</p>
         {ORDEN.map((id) => {
           const sv = SERVICIOS[id];

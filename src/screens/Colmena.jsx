@@ -1,18 +1,16 @@
 import { useState } from 'react';
-import { nivelDe, useStore } from '../store';
-import { COLMENAS_GRUPALES, NIVELES, ORDEN, PREMIOS, SERVICIOS } from '../data';
-import { Barra, PanalSemana } from '../components/Comunes';
+import { nivelDe, rachaHoy, useStore } from '../store';
+import { COLMENAS_GRUPALES, NIVELES, PREMIOS, SERVICIOS } from '../data';
+import { Barra, SemanaRacha } from '../components/Comunes';
 import Bee from '../components/Bee';
 import Icon from '../components/Icon';
 
-const DIAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-
+// Tu racha: funciona como la de Duolingo, con la estética de Beesness
 export default function Colmena() {
   const { estado, dispatch } = useStore();
   const [canjeado, setCanjeado] = useState(null);
   const n = nivelDe(estado.racha);
-  const hoyIdx = (new Date().getDay() + 6) % 7;
-  const enjambre = ORDEN.filter((id) => estado.servicios.includes(id));
+  const listo = rachaHoy(estado);
 
   const canjear = (p) => {
     dispatch({ type: 'canjear', premio: p });
@@ -22,49 +20,53 @@ export default function Colmena() {
 
   return (
     <div className="pantalla" style={{ padding: 0, gap: 0 }}>
-      <Barra atras titulo="Tu colmena" sub="HIVE" derecha={<span />} />
-      <div style={{ padding: '10px 20px 28px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <Barra atras titulo="Tu racha" derecha={<span />} />
+      <div style={{ padding: '6px 20px 28px', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
-        <div className="tarjeta aparecer" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Bee size={86} />
-          <div style={{ flex: 1 }}>
-            <p style={{ font: '800 42px/1 var(--titulo)', color: '#F2C060' }}>{estado.racha} <span style={{ fontSize: 17, color: '#F5F1E8' }}>días de racha</span></p>
-            <p style={{ fontWeight: 700, fontSize: 14, marginTop: 6 }}>{n.actual.nombre}{n.siguiente ? ` · ${n.faltan} días para ${n.siguiente.nombre}` : ' · nivel máximo'}</p>
-            <div style={{ marginTop: 10, height: 8, borderRadius: 4, background: '#3A352F', overflow: 'hidden' }}><div style={{ width: `${Math.round(n.progreso * 100)}%`, height: '100%', background: '#F2C060' }} /></div>
+        <div className="aparecer racha-hero">
+          <div>
+            <p style={{ font: '800 72px/1 var(--titulo)', color: listo ? '#F2C060' : '#F5F1E8' }}>{estado.racha}</p>
+            <p style={{ font: '700 19px var(--titulo)', marginTop: 4 }}>días de racha</p>
+          </div>
+          <div className={'hex' + (listo ? ' brilla' : '')} style={{ width: 96, height: 110, flex: 'none', background: listo ? '#F2C060' : '#2A2622', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Bee size={64} color={listo ? '#121212' : '#6B645A'} />
           </div>
         </div>
 
-        <div className="fila" style={{ justifyContent: 'space-between' }} aria-label="Días de esta semana">
-          {DIAS.map((d, i) => {
-            const fin = i > 4;
-            const hecho = !fin && i < hoyIdx;
-            const hoy = i === hoyIdx;
-            return (
-              <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                <div style={{ width: 34, height: 34, borderRadius: '50%', background: hecho ? '#F2C060' : '#2A2622', border: hoy ? '2px dashed #F2C060' : 0, boxSizing: 'border-box' }} />
-                <span style={{ fontSize: 12, fontWeight: 700, color: fin ? '#8F877A' : '#F5F1E8' }}>{d}</span>
-              </div>
-            );
-          })}
+        <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <p style={{ fontWeight: 700, lineHeight: 1.4, color: listo ? '#F2C060' : '#F5F1E8' }}>
+            {listo ? '¡Ya extendiste tu racha hoy!' : 'Usa cualquier servicio hoy para extender tu racha.'}
+          </p>
+          <SemanaRacha dias={estado.dias} />
+          <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Un viaje, un recorrido en bici o un envío cuentan. El fin de semana no rompe tu racha.</p>
         </div>
-        <p className="muted" style={{ fontSize: 13, marginTop: -6 }}>Cuentan los días de clase. El fin de semana no rompe tu racha.</p>
 
-        <div className="tarjeta" style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <PanalSemana celdas={estado.celdas} tam={38} />
+        <div className="tarjeta fila" style={{ gap: 14 }}>
+          <div className="hex" style={{ width: 46, height: 53, flex: 'none', background: '#2B2418', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="shield" size={24} color="#F2C060" weight="fill" />
+          </div>
           <div style={{ flex: 1 }}>
-            <h2 style={{ fontSize: 18 }}>Panal de la semana</h2>
-            <p className="muted" style={{ fontSize: 13, marginTop: 6, lineHeight: 1.4 }}>{estado.celdas.length} de 6 celdas. {estado.celdas.some((c) => c.dorada) ? 'La dorada es un vuelo conectado.' : 'Cada uso llena una celda.'}</p>
-            <div className="fila" style={{ gap: 2, marginTop: 10 }} aria-label={`Tu enjambre: ${enjambre.length} abejas`}>
-              {enjambre.map((id, i) => <span key={id} className="vuela" style={{ animationDelay: `${i * 0.4}s` }}><Bee size={24} color={SERVICIOS[id].color} /></span>)}
-              <span style={{ fontSize: 12, fontWeight: 700, color: '#B3AA9B', marginLeft: 4 }}>tu enjambre</span>
+            <b style={{ fontSize: 16 }}>{estado.escudos} {estado.escudos === 1 ? 'escudo de cera' : 'escudos de cera'}</b>
+            <p className="muted" style={{ fontSize: 13, marginTop: 3, lineHeight: 1.4 }}>Protege tu racha un día de clase que no uses Beesness. Ganas uno con cada vuelo conectado, de MueveTegus a UBike.</p>
+          </div>
+        </div>
+
+        {n.siguiente && (
+          <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="fila" style={{ justifyContent: 'space-between' }}>
+              <div className="fila" style={{ gap: 8 }}><Icon name="target" size={20} color="#F2C060" weight="bold" /><b>Próxima meta, {n.siguiente.desde} días</b></div>
+              <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>faltan {n.faltan}</span>
             </div>
+            <div style={{ height: 10, borderRadius: 5, background: '#3A352F', overflow: 'hidden' }}><div style={{ width: `${Math.round(n.progreso * 100)}%`, height: '100%', borderRadius: 5, background: '#F2C060' }} /></div>
+            <p className="muted" style={{ fontSize: 13 }}>Pasas de {n.actual.nombre} a <b style={{ color: '#F5F1E8' }}>{n.siguiente.nombre}</b>: {n.siguiente.beneficio.toLowerCase()}.</p>
           </div>
-        </div>
+        )}
 
-        <div className="fila" style={{ justifyContent: 'space-between' }}>
-          <p className="etiqueta">Canjea tus panales</p>
+        <div className="fila" style={{ justifyContent: 'space-between', marginTop: 4 }}>
+          <p className="etiqueta">Tus panales</p>
           <p style={{ font: '800 15px var(--titulo)', color: '#F2C060' }}>Tienes {estado.panales}</p>
         </div>
+        <p className="muted" style={{ fontSize: 13, marginTop: -8 }}>Completa los 5 días de clase de una semana y ganas un panal. Cámbialos por premios.</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {PREMIOS.map((p) => (
             <div key={p.id} className="item">
@@ -77,7 +79,7 @@ export default function Colmena() {
           ))}
         </div>
 
-        <p className="etiqueta" style={{ marginTop: 6 }}>Colmenas de la UNAH este mes</p>
+        <p className="etiqueta" style={{ marginTop: 6 }}>Facultades con más panales este mes</p>
         <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {COLMENAS_GRUPALES.map((c, i) => {
             const max = COLMENAS_GRUPALES[0].panales;
