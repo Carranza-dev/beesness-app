@@ -390,3 +390,24 @@ export function Casillero({ numero, abierto, color = '#E8765A' }) {
     </div>
   );
 }
+
+// Sello: el HoneySpot funciona con la tecnología de SecureBike
+export function SelloSecureBike({ texto = 'Seguridad SecureBike' }) {
+  return (
+    <span className="sello-sb"><img src="/img/securebike.png" alt="" /> {texto}</span>
+  );
+}
+
+// Lista de confirmaciones de hardware (cerradura, sensores)
+export function PasosSeguridad({ pasos, hechos }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignSelf: 'stretch', textAlign: 'left' }}>
+      {pasos.map((txt, i) => (
+        <div key={txt} className="fila" style={{ gap: 10, opacity: hechos > i ? 1 : 0.35, transition: 'opacity .3s' }}>
+          <Icon name={hechos > i ? 'check' : 'clock'} size={20} color={hechos > i ? '#5FD3A6' : '#8F877A'} weight={hechos > i ? 'fill' : 'regular'} />
+          <span style={{ fontWeight: 700, fontSize: 14 }}>{txt}</span>
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { nivelDe, useStore, rolEn } from '../store';
 import { MENSAJEROS, RUTA_ENVIO, RUTINAS, SERVICIOS, HONEYSPOTS } from '../data';
 import Mapa from '../components/Mapa';
-import { Avatar, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, SugerenciaEnApp, EncabezadoApp, CodigoHex, Casillero } from '../components/Comunes';
+import { Avatar, BotonesMapa, Chips, Estrellas, LogoServicio, PinMovil, PinPunto, SugerenciaEnApp, EncabezadoApp, CodigoHex, Casillero, SelloSecureBike, PasosSeguridad } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 const CORAL = SERVICIOS.mandategus.color;
@@ -82,7 +82,7 @@ function Protecciones() {
   return (
     <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 14 }}>
       <p className="fila" style={{ gap: 8, fontWeight: 800 }}><Icon name="shield" size={20} color={CORAL_CLARO} weight="fill" /> Tu paquete está protegido</p>
-      {['Foto al enviar, al recoger y al entregar', 'Solo se entrega con el código de quien recibe', 'El pago al socio se libera hasta la entrega', 'Socios verificados con HIVE y con límite de valor por nivel'].map((x) => (
+      {['Foto al enviar, al recoger y al entregar', 'Solo se entrega con el código de quien recibe', 'El pago al socio se libera hasta la entrega', 'Socios verificados con HIVE y con límite de valor por nivel', 'Casilleros HoneySpot con la seguridad de SecureBike'].map((x) => (
         <p key={x} className="fila muted" style={{ gap: 8, fontSize: 13 }}><Icon name="checkSolo" size={14} color="#5FD3A6" weight="bold" /> {x}</p>
       ))}
     </div>
@@ -104,6 +104,7 @@ function VistaUsuario() {
   const [spot, setSpot] = useState('hs-b2');
   const [recoger, setRecoger] = useState(null); // null · ingresar · abierto
   const [codigoIn, setCodigoIn] = useState('');
+  const [cerrado, setCerrado] = useState(false);
   const envio = estado.envios.find((e) => e.estado !== 'Entregado') || estado.envios[0];
   const hsEnvio = envio?.honeyspot ? HONEYSPOTS.find((h) => h.id === envio.honeyspot) : null;
   const hsSel = HONEYSPOTS.find((h) => h.id === spot);
@@ -148,6 +149,7 @@ function VistaUsuario() {
 
           {hsEnvio && recoger === 'ingresar' && (
             <div className="tarjeta aparecer" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+              <SelloSecureBike />
               <p className="etiqueta" style={{ color: '#F2C060' }}>Abrir casillero {envio.casillero}</p>
               <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Escribe en la pantalla del HoneySpot tu código de retiro. También puedes escanear el QR del HoneySpot con esta app.</p>
               <label className="clave-entrada">
@@ -165,10 +167,14 @@ function VistaUsuario() {
 
           {hsEnvio && recoger === 'abierto' && (
             <div className="tarjeta aparecer" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-              <Casillero numero={envio.casillero} abierto />
-              <h2 style={{ fontSize: 20 }}>Casillero {envio.casillero} abierto</h2>
-              <p className="muted" style={{ fontSize: 14, lineHeight: 1.4 }}>Retira tu paquete y cierra la puerta. Al cerrarse, el envío queda como entregado.</p>
-              <button type="button" className="btn btn-coral" style={{ width: '100%' }} onClick={() => setRecoger(null)}>Listo</button>
+              <SelloSecureBike />
+              <Casillero numero={envio.casillero} abierto={!cerrado} />
+              <h2 style={{ fontSize: 20 }}>{cerrado ? 'Paquete retirado' : `Casillero ${envio.casillero} abierto`}</h2>
+              <PasosSeguridad hechos={cerrado ? 4 : 2} pasos={['SecureBike validó tu código de retiro', `Cerradura del casillero ${envio.casillero} abierta`, 'El sensor de presencia ya no detecta el paquete', 'El sensor de puerta confirmó el cierre']} />
+              {cerrado
+                ? <button type="button" className="btn btn-coral" style={{ width: '100%' }} onClick={() => { setRecoger(null); setCerrado(false); }}>Listo</button>
+                : <button type="button" className="btn btn-coral" style={{ width: '100%' }} onClick={() => setCerrado(true)}><Icon name="lock" size={18} weight="bold" /> Ya lo saqué y cerré la puerta</button>}
+              <p className="muted" style={{ fontSize: 12 }}>Si la puerta queda abierta o alguien la fuerza, el HoneySpot suena y avisa a seguridad.</p>
             </div>
           )}
 
@@ -310,6 +316,7 @@ function VistaSocio() {
   const [fotos, setFotos] = useState({});
   const [codigos, setCodigos] = useState({});
   const [error, setError] = useState(null);
+  const [pasoCierre, setPasoCierre] = useState(0);
   const limite = { Larva: 500, Obrera: 1000, Exploradora: 2000, Guardiana: 3000, Reina: 100000 }[nivelDe(estado.racha).actual.nombre];
 
   const fijar = (id, e) => setEstados((s) => ({ ...s, [id]: e }));
@@ -353,10 +360,21 @@ function VistaSocio() {
                 )}
                 {e === 'casillero' && (
                   <>
+                    <SelloSecureBike />
                     <Casillero numero={p.casillero} abierto />
-                    <p style={{ fontSize: 13, fontWeight: 700 }}>Casillero {p.casillero} abierto. Deja el paquete y cierra la puerta.</p>
-                    <button type="button" className="btn btn-coral" style={{ padding: 11 }} onClick={() => { fijar(p.id, 'entregado'); dispatch({ type: 'uso', svc: 'mandategus' }); }}><Icon name="lock" size={18} weight="bold" /> Ya lo dejé y cerré</button>
-                    <p className="muted" style={{ fontSize: 12 }}>El sensor confirma el cierre y te pagamos. Quien recibe ya tiene su código de retiro.</p>
+                    <PasosSeguridad hechos={2} pasos={['SecureBike verificó tu cuenta HIVE', `Cerradura del casillero ${p.casillero} abierta`]} />
+                    <p style={{ fontSize: 13, fontWeight: 700 }}>Deja el paquete y cierra la puerta.</p>
+                    <button type="button" className="btn btn-coral" style={{ padding: 11 }} onClick={() => {
+                      fijar(p.id, 'cerrando'); setPasoCierre(0);
+                      [1, 2].forEach((n) => setTimeout(() => setPasoCierre(n), n * 700));
+                      setTimeout(() => { fijar(p.id, 'entregado'); dispatch({ type: 'uso', svc: 'mandategus' }); }, 2100);
+                    }}><Icon name="lock" size={18} weight="bold" /> Ya lo dejé y cerré</button>
+                  </>
+                )}
+                {e === 'cerrando' && (
+                  <>
+                    <Casillero numero={p.casillero} abierto={false} />
+                    <PasosSeguridad hechos={pasoCierre} pasos={['El sensor de presencia detectó el paquete', 'El sensor de puerta confirmó el cierre']} />
                   </>
                 )}
                 {e === 'recogido' && !p.honeyspot && (

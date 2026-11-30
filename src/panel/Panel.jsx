@@ -225,7 +225,7 @@ function Envios() {
         </table>
       </div>
       <Titulo eyebrow="MandaTegus" titulo="HoneySpots" />
-      <p className="muted" style={{ marginTop: -12, maxWidth: 760, lineHeight: 1.5 }}>Casilleros inteligentes donde los socios dejan los paquetes y la gente los recoge cuando quiere con su código de retiro. Usan el mismo hardware de las estaciones SecureBike: controlador ESP32, cerraduras solenoide, sensores de puerta y respaldo eléctrico.</p>
+      <p className="muted" style={{ marginTop: -12, maxWidth: 760, lineHeight: 1.5 }}>Casilleros inteligentes donde los socios dejan los paquetes y la gente los recoge cuando quiere con su código de retiro. Su seguridad la maneja SecureBike con el mismo hardware de las estaciones: controlador ESP32, cerraduras solenoide, sensores de bloqueo y de presencia, router, UPS y gabinete metálico.</p>
       <div className="kpis">
         {HONEYSPOTS.map((h) => (
           <div key={h.id} className="kpi">
@@ -233,6 +233,19 @@ function Envios() {
             <span className="muted" style={{ fontSize: 13 }}>{h.zona} · {h.horario}</span>
             <b>{h.total - h.libres}<span className="muted" style={{ fontSize: 16 }}> / {h.total}</span></b>
             <span className="muted" style={{ fontSize: 13 }}>casilleros ocupados</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {[
+          { grave: true, icono: 'warn', hora: '8:41 a. m.', titulo: 'Puerta del casillero 6 forzada en el HoneySpot Portón principal', detalle: 'El sensor de bloqueo detectó apertura sin código. Alarma encendida y seguridad del campus avisada.' },
+          { grave: false, icono: 'clock', hora: '8:15 a. m.', titulo: 'Casillero 21 abierto más de 2 minutos en Torre Metrópolis', detalle: 'Se avisó a quien retiró. Si no se cierra en 5 minutos, va un técnico.' },
+          { grave: false, icono: 'bolt', hora: '5:55 a. m.', titulo: 'Corte de luz en HoneySpot Col. Kennedy', detalle: 'El UPS mantiene las cerraduras cerradas y la conexión activa.' },
+        ].map((a) => (
+          <div key={a.titulo} className="item" style={{ alignItems: 'flex-start', border: a.grave ? '1.5px solid #E2725B' : 0 }}>
+            <Icon name={a.icono} size={22} color={a.grave ? '#E2725B' : '#F2C060'} weight="bold" />
+            <div style={{ flex: 1 }}><b>{a.titulo}</b><small>{a.detalle}</small></div>
+            <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>{a.hora}</span>
           </div>
         ))}
       </div>
