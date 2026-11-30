@@ -11,6 +11,8 @@ export default function Colmena() {
   const [canjeado, setCanjeado] = useState(null);
   const n = nivelDe(estado.racha);
   const listo = rachaHoy(estado);
+  const rol = estado.rol || 'usuario';
+  const premios = PREMIOS.filter((p) => estado.servicios.includes(p.servicio) && (p.rol === rol || p.rol === 'todos'));
 
   const canjear = (p) => {
     dispatch({ type: 'canjear', premio: p });
@@ -46,8 +48,8 @@ export default function Colmena() {
             <Icon name="shield" size={24} color="#F2C060" weight="fill" />
           </div>
           <div style={{ flex: 1 }}>
-            <b style={{ fontSize: 16 }}>{estado.escudos} {estado.escudos === 1 ? 'escudo de cera' : 'escudos de cera'}</b>
-            <p className="muted" style={{ fontSize: 13, marginTop: 3, lineHeight: 1.4 }}>Protege tu racha un día de clase que no uses Beesness. Ganas uno con cada vuelo conectado, de MueveTegus a UBike.</p>
+            <b style={{ fontSize: 16 }}>{estado.protectores} {estado.protectores === 1 ? 'protector de racha' : 'protectores de racha'}</b>
+            <p className="muted" style={{ fontSize: 13, marginTop: 3, lineHeight: 1.4 }}>Si un día de clase no usas Beesness, tu racha no se pierde. Ganas uno cuando llegas en MueveTegus y sigues en UBike.</p>
           </div>
         </div>
 
@@ -58,7 +60,7 @@ export default function Colmena() {
               <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>faltan {n.faltan}</span>
             </div>
             <div style={{ height: 10, borderRadius: 5, background: '#3A352F', overflow: 'hidden' }}><div style={{ width: `${Math.round(n.progreso * 100)}%`, height: '100%', borderRadius: 5, background: '#F2C060' }} /></div>
-            <p className="muted" style={{ fontSize: 13 }}>Pasas de {n.actual.nombre} a <b style={{ color: '#F5F1E8' }}>{n.siguiente.nombre}</b>: {n.siguiente.beneficio.toLowerCase()}.</p>
+            <p className="muted" style={{ fontSize: 13 }}>Pasas de {n.actual.nombre} a <b style={{ color: '#F5F1E8' }}>{n.siguiente.nombre}</b>: {n.siguiente[rol].toLowerCase()}.</p>
           </div>
         )}
 
@@ -68,7 +70,8 @@ export default function Colmena() {
         </div>
         <p className="muted" style={{ fontSize: 13, marginTop: -8 }}>Completa los 5 días de clase de una semana y ganas un panal. Cámbialos por premios.</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {PREMIOS.map((p) => (
+          {!premios.length && <p className="muted" style={{ fontSize: 14 }}>Activa más servicios en tu perfil para ver sus premios.</p>}
+          {premios.map((p) => (
             <div key={p.id} className="item">
               <div className="hex" style={{ width: 32, height: 37, flex: 'none', background: SERVICIOS[p.servicio].color }} />
               <div style={{ flex: 1 }}><b>{p.titulo} {p.aliado && <span className="pill" style={{ marginLeft: 4 }}>ALIADO</span>}</b><small>{p.costo} {p.costo === 1 ? 'panal' : 'panales'}</small></div>
@@ -103,7 +106,7 @@ export default function Colmena() {
             return (
               <div key={nv.nombre} className="item" style={{ border: on ? '1.5px solid #F2C060' : 0 }}>
                 <Icon name={estado.racha >= nv.desde ? 'check' : 'lock'} size={20} color={estado.racha >= nv.desde ? '#F2C060' : '#5A5348'} weight="bold" />
-                <div style={{ flex: 1 }}><b>{nv.nombre}</b><small>{nv.desde} días · {nv.beneficio}</small></div>
+                <div style={{ flex: 1 }}><b>{nv.nombre}</b><small>{nv.desde} días · {nv[rol]}</small></div>
               </div>
             );
           })}

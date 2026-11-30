@@ -12,8 +12,10 @@ export default function UBike() {
   const { estado, dispatch } = useStore();
   const [params] = useSearchParams();
   const desdeMT = params.get('desde') === 'muevetegus';
+  const edificio = params.get('edificio') || 'B2';
+  const [pasos, setPasos] = useState(0);
   const [sel, setSel] = useState('porton');
-  const [fase, setFase] = useState('mapa'); // mapa · escaneando · desbloqueada · pedaleando · llegaste
+  const [fase, setFase] = useState('mapa'); // mapa · escaneando · desbloqueada · pedaleando · anclar · verificando · terminado
   const [t, setT] = useState(0);
   const raf = useRef(0);
   const temp = useRef([]);
@@ -37,19 +39,24 @@ export default function UBike() {
       const p = Math.min(1, (ahora - t0) / DURACION);
       setT(p);
       if (p < 1) raf.current = requestAnimationFrame(paso);
-      else setFase('llegaste');
+      else setFase('anclar');
     };
     raf.current = requestAnimationFrame(paso);
   };
-  const terminar = () => {
-    const conectado = desdeMT && estado.ultimoUso?.svc === 'muevetegus' && Date.now() - estado.ultimoUso.t < 30 * 60 * 1000;
-    dispatch({ type: 'uso', svc: 'ubike', conectado });
-    setFase('mapa');
-    setT(0);
-    setSel('b2');
+  // El recorrido termina cuando la estación confirma que la bici quedó anclada
+  const anclar = () => {
+    setFase('verificando');
+    setPasos(0);
+    [700, 1400, 2100].forEach((ms, i) => temp.current.push(setTimeout(() => setPasos(i + 1), ms)));
+    temp.current.push(setTimeout(() => {
+      const conectado = desdeMT && estado.ultimoUso?.svc === 'muevetegus' && Date.now() - estado.ultimoUso.t < 30 * 60 * 1000;
+      setFase('terminado');
+      dispatch({ type: 'uso', svc: 'ubike', conectado });
+    }, 2900));
   };
+  const listo = () => { setFase('mapa'); setT(0); setSel('porton'); };
 
-  const enRuta = fase === 'pedaleando' || fase === 'llegaste';
+  const enRuta = ['pedaleando', 'anclar', 'verificando', 'terminado'].includes(fase);
 
   return (
     <div className="pantalla" style={{ padding: 0, gap: 0 }}>
@@ -75,7 +82,7 @@ export default function UBike() {
               <div>
                 <p className="etiqueta" style={{ color: '#F2C060' }}>{sel === 'porton' ? 'Estación más cercana' : 'Estación'}</p>
                 <h1 style={{ fontSize: 24, marginTop: 6 }}>{estacion.nombre}</h1>
-                <p className="muted" style={{ marginTop: 6 }}>{estacion.bicis ? `${estacion.bicis} bicis libres` : 'Sin bicis por ahora'}{sel === 'porton' ? ' · al B2 en 6 min' : ''}</p>
+                <p className="muted" style={{ marginTop: 6 }}>{estacion.bicis ? `${estacion.bicis} bicis libres` : 'Sin bicis por ahora'}{sel === 'porton' ? ` · al ${edificio} en 6 min` : ''}</p>
               </div>
               <div style={{ textAlign: 'right' }}><b style={{ font: '800 32px var(--titulo)', color: '#F2C060' }}>{estacion.bicis}</b><p className="muted" style={{ fontSize: 12 }}>bicis</p></div>
             </div>
@@ -84,7 +91,8 @@ export default function UBike() {
               <span className="pill">ALIADO</span>
               <p style={{ fontSize: 13, color: '#D8D0C2', lineHeight: 1.35 }}>Las bicis de esta estación llevan la marca de Puma</p>
             </div>
-            <p style={{ fontSize: 12, color: '#8F877A' }}>SecureBike verifica tu cuenta HIVE antes de desbloquear. Toca otra estación en el mapa para verla.</p>
+            {desdeMT && sel === 'porton' && <div className="item" style={{ background: '#2B2418' }}><Icon name="lock" size={22} color="#F2C060" weight="bold" /><div style={{ flex: 1 }}><b>Tu bici reservada, UB-0217</b><small>Anclaje 3 del portón, para ir al {edificio}</small></div></div>}
+            <p style={{ fontSize: 12, color: '#8F877A' }}>Las bicis solo se liberan con una cuenta HIVE verificada. Toca otra estación en el mapa para verla.</p>
           </div>
         )}
 
@@ -101,29 +109,62 @@ export default function UBike() {
         {fase === 'desbloqueada' && (
           <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="fila"><Icon name="unlock" size={28} color="#F2C060" weight="bold" /><h1 style={{ fontSize: 24 }}>Bici UB-0217 desbloqueada</h1></div>
-            <p className="muted">Candado abierto en {estacion.nombre}. Tu recorrido hasta el B2 es gratis: lo paga tu universidad.</p>
+            <p className="muted">Candado abierto en {estacion.nombre}. Tu recorrido hasta el {edificio} es gratis, lo cubre tu universidad.</p>
             <button type="button" className="btn btn-dorado" onClick={pedalear}><Icon name="bike" size={22} weight="bold" /> Empezar recorrido</button>
           </div>
         )}
 
         {fase === 'pedaleando' && (
           <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <p className="etiqueta" style={{ color: '#F2C060' }}>Pedaleando hacia el B2</p>
+            <p className="etiqueta" style={{ color: '#F2C060' }}>Pedaleando hacia el {edificio}</p>
             <div className="fila" style={{ justifyContent: 'space-between' }}>
               <h1 style={{ fontSize: 24 }}>Llegas en</h1>
               <b style={{ font: '800 34px var(--titulo)', color: '#F2C060' }}>{Math.max(0, Math.round(6 * (1 - t)))} min</b>
             </div>
             <div style={{ height: 8, borderRadius: 4, background: '#3A352F', overflow: 'hidden' }}><div style={{ width: `${t * 100}%`, height: '100%', background: '#F2C060' }} /></div>
-            <p className="muted" style={{ fontSize: 14 }}>A pie serían 18 minutos.</p>
+            <p className="muted" style={{ fontSize: 14 }}>La bici queda a tu nombre hasta que la anclas en una estación.</p>
           </div>
         )}
 
-        {fase === 'llegaste' && (
+        {fase === 'anclar' && (
+          <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div className="fila"><Icon name="pin" size={26} color="#F2C060" weight="fill" /><h1 style={{ fontSize: 22 }}>Llegaste a la estación {edificio}</h1></div>
+            <p className="muted" style={{ lineHeight: 1.45 }}>Mete la bici en un anclaje libre. Tu recorrido termina cuando la estación confirma que quedó asegurada.</p>
+            <div className="anclajes" aria-label="Anclajes de la estación">
+              {Array.from({ length: 8 }, (_, i) => {
+                const libre = i === 4 || i === 6 || i === 7;
+                return <div key={i} className={'anclaje' + (libre ? ' libre' : '') + (i === 4 ? ' sugerido' : '')}><Icon name="bike" size={18} color={libre ? '#5A5348' : '#121212'} weight="bold" /><span>{i + 1}</span></div>;
+              })}
+            </div>
+            <button type="button" className="btn btn-dorado" onClick={anclar}><Icon name="lock" size={20} weight="bold" /> Ya la metí en el anclaje 5</button>
+          </div>
+        )}
+
+        {fase === 'verificando' && (
           <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div className="fila"><Icon name="check" size={26} color="#F2C060" weight="fill" /><h1 style={{ fontSize: 22 }}>Llegaste al {B2.nombre}</h1></div>
-            <p className="muted">Deja la bici en la estación del B2 y cierra el candado.</p>
-            <button type="button" className="btn btn-dorado" onClick={terminar}><Icon name="lock" size={20} weight="bold" /> Terminar recorrido</button>
-            {desdeMT && <p style={{ fontSize: 13, color: '#F2C060' }}>Vienes de MueveTegus: este será un vuelo conectado.</p>}
+            <div className="fila" style={{ gap: 10 }}><img src="/img/securebike.png" alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} /><b style={{ fontSize: 17 }}>SecureBike está asegurando tu bici</b></div>
+            {['El sensor de presencia detectó la bici UB-0217', 'La cerradura del anclaje 5 se cerró', 'El sensor de bloqueo confirmó el cierre'].map((txt, i) => (
+              <div key={txt} className="fila" style={{ gap: 10, opacity: pasos > i ? 1 : 0.35, transition: 'opacity .3s' }}>
+                <Icon name={pasos > i ? 'check' : 'clock'} size={22} color={pasos > i ? '#5FD3A6' : '#8F877A'} weight={pasos > i ? 'fill' : 'regular'} />
+                <span style={{ fontWeight: 700, fontSize: 15 }}>{txt}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {fase === 'terminado' && (
+          <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center' }}>
+              <div className="hex pop" style={{ width: 58, height: 66, background: '#F2C060', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="checkSolo" size={30} color="#121212" weight="bold" /></div>
+              <h1 style={{ fontSize: 24 }}>Recorrido finalizado con éxito</h1>
+              <p className="muted">Bici anclada y asegurada en el {edificio}, anclaje 5</p>
+            </div>
+            <div className="tarjeta" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, textAlign: 'center', padding: 12 }}>
+              <div><b style={{ font: '800 20px var(--titulo)' }}>6 min</b><p className="muted" style={{ fontSize: 12 }}>en bici</p></div>
+              <div><b style={{ font: '800 20px var(--titulo)' }}>12 min</b><p className="muted" style={{ fontSize: 12 }}>ahorrados</p></div>
+              <div><b style={{ font: '800 20px var(--titulo)' }}>L 0</b><p className="muted" style={{ fontSize: 12 }}>lo cubre tu U</p></div>
+            </div>
+            <button type="button" className="btn btn-dorado" onClick={listo}>Listo</button>
           </div>
         )}
       </div>

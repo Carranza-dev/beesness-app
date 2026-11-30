@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { nivelDe, useStore } from '../store';
 import { ALIADOS, CENTRO_CU, LLENADOS } from '../data';
 import Mapa from '../components/Mapa';
@@ -32,6 +33,8 @@ export default function Gana() {
   };
 
   const marcadores = useMemo(() => ALIADOS.map((a) => ({ id: a.id, lngLat: a.lngLat, nodo: <PinAliado icono={a.icono} />, etiqueta: `${a.marca}: ${a.beneficio}` })), []);
+
+  if (estado.rol !== 'socio') return <Navigate to="/app/perfil" replace />;
 
   return (
     <div className="pantalla" style={{ padding: 0, gap: 0 }}>
@@ -91,7 +94,7 @@ export default function Gana() {
 
         <div className="fila" style={{ padding: '14px 16px', borderRadius: 16, background: '#2A2622' }}>
           <Bee size={34} />
-          <p style={{ fontSize: 13, lineHeight: 1.4 }}>Como <b>{n.actual.nombre}</b> tienes {n.actual.beneficio.toLowerCase()}. {n.siguiente ? <>Al llegar a <b style={{ color: '#F2C060' }}>{n.siguiente.nombre}</b>: {n.siguiente.beneficio.toLowerCase()}.</> : null}</p>
+          <p style={{ fontSize: 13, lineHeight: 1.4 }}>Como <b>{n.actual.nombre}</b> tienes {n.actual.socio.toLowerCase()}. {n.siguiente ? <>Al llegar a <b style={{ color: '#F2C060' }}>{n.siguiente.nombre}</b>: {n.siguiente.socio.toLowerCase()}.</> : null}</p>
         </div>
         <p style={{ fontSize: 11, color: '#8F877A' }}>Datos de ejemplo. Marcas aliadas con fines ilustrativos, sin acuerdos firmados.</p>
       </div>

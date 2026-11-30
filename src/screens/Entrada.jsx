@@ -19,7 +19,10 @@ export default function Entrada() {
   useEffect(() => { if (todos) dispatch({ type: 'servicios', lista: ORDEN }); }, [todos]);
   if (todos && estado.servicios.length < ORDEN.length) return null;
 
+  const qs = () => { const q = new URLSearchParams(); if (sig) q.set('sig', sig); if (solo) q.set('solo', solo); const t = q.toString(); return t ? `?${t}` : ''; };
+
   if (estado.sesion && paso === 'inicio') {
+    if (!estado.rol) return <Navigate to={`/app/cuenta${qs()}`} replace />;
     if (!estado.servicios.length) return <Navigate to="/app/elegir" replace />;
     return <Navigate to={destinoInicial(estado.servicios, sig)} replace />;
   }
@@ -29,7 +32,8 @@ export default function Entrada() {
     setPaso('verificando');
     setTimeout(() => {
       dispatch({ type: 'login', nombre: nombre.trim() || 'Isaac' });
-      if (solo) nav(`/app/${solo}`, { replace: true });
+      if (!estado.rol) nav(`/app/cuenta${qs()}`, { replace: true });
+      else if (solo) nav(`/app/${solo}`, { replace: true });
       else if (!estado.servicios.length) nav(`/app/elegir${sig ? `?sig=${encodeURIComponent(sig)}` : ''}`, { replace: true });
       else nav(destinoInicial(estado.servicios, sig), { replace: true });
     }, 1400);

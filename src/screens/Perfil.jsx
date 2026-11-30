@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
-import { ORDEN, SERVICIOS } from '../data';
+import { ORDEN, ROLES, SERVICIOS } from '../data';
 import { Barra } from '../components/Comunes';
 import Icon from '../components/Icon';
 import Bee from '../components/Bee';
@@ -19,6 +19,7 @@ export default function Perfil() {
           <div style={{ flex: 1 }}>
             <h2 style={{ fontSize: 22 }}>{estado.sesion.nombre}</h2>
             <p className="fila" style={{ gap: 6, marginTop: 4, color: '#5FD3A6', fontWeight: 700, fontSize: 14 }}><Icon name="shield" size={18} weight="bold" /> Verificado con HIVE</p>
+            <p className="muted" style={{ fontSize: 14, marginTop: 2 }}>{ROLES[estado.rol]?.nombre || 'Usuario'} · {estado.lugar?.nombre || 'UNAH'}</p>
           </div>
         </div>
 
@@ -27,11 +28,17 @@ export default function Perfil() {
           <div style={{ flex: 1 }}><b>Tu racha y premios</b><small>{estado.racha} días · {estado.panales} panales para canjear</small></div>
           <Icon name="arrow" size={18} color="#8F877A" />
         </Link>
-        <Link to="/app/gana" className="item">
-          <Icon name="coins" size={26} color="#5FD3A6" weight="bold" />
-          <div style={{ flex: 1 }}><b>Gana con Beesness</b><small>Para quien maneja o entrega, ganancias y aliados</small></div>
-          <Icon name="arrow" size={18} color="#8F877A" />
-        </Link>
+        {estado.rol === 'socio' && (
+          <Link to="/app/gana" className="item">
+            <Icon name="coins" size={26} color="#5FD3A6" weight="bold" />
+            <div style={{ flex: 1 }}><b>Tus ganancias</b><small>Rendimiento por llenado, aliados y mantenimiento</small></div>
+            <Icon name="arrow" size={18} color="#8F877A" />
+          </Link>
+        )}
+        <button type="button" className="item" onClick={() => dispatch({ type: 'cuenta', rol: estado.rol === 'socio' ? 'usuario' : 'socio' })}>
+          <Icon name={estado.rol === 'socio' ? 'user' : 'car'} size={24} color="#F2C060" weight="bold" />
+          <div style={{ flex: 1 }}><b>Cambiar a cuenta de {estado.rol === 'socio' ? 'usuario' : 'socio'}</b><small>{estado.rol === 'socio' ? 'Buscar viajes y enviar paquetes' : 'Manejar, llevar paquetes y ganar dinero'}</small></div>
+        </button>
 
         <p className="etiqueta" style={{ marginTop: 6 }}>Tus servicios</p>
         <p className="muted" style={{ fontSize: 14, marginTop: -6 }}>Con uno, la app es ese servicio. Con varios, al entrar eliges en el panal de hexágonos.</p>

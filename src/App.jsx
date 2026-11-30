@@ -8,6 +8,7 @@ import Landing from './screens/Landing';
 import Telefono from './components/Telefono';
 import Entrada from './screens/Entrada';
 import Elegir from './screens/Elegir';
+import Cuenta from './screens/Cuenta';
 import Inicio from './screens/Inicio';
 import MueveTegus from './screens/MueveTegus';
 import UBike from './screens/UBike';
@@ -48,30 +49,19 @@ function Protegida({ children }) {
   const { estado } = useStore();
   const loc = useLocation();
   if (!estado.sesion) return <Navigate to={`/app?sig=${encodeURIComponent(loc.pathname)}`} replace />;
+  if (!estado.rol) return <Navigate to={`/app/cuenta?sig=${encodeURIComponent(loc.pathname)}`} replace />;
   if (!estado.servicios.length) return <Navigate to={`/app/elegir?sig=${encodeURIComponent(loc.pathname)}`} replace />;
   return children;
 }
 
-// Pantalla de un servicio con el panal de servicios abajo cuando hay varios
+// Pantalla de un servicio. Para cambiar de servicio se vuelve al panal con el botón de arriba.
 function Servicio() {
   const { svc } = useParams();
   const { estado } = useStore();
-  const nav = useNavigate();
   const Pantalla = PANTALLAS[svc];
   if (!Pantalla) return <Navigate to="/app/inicio" replace />;
   if (!estado.servicios.includes(svc)) return <Navigate to="/app/inicio" replace />;
-  const varios = estado.servicios.length > 1;
-  const lista = ORDEN.filter((id) => estado.servicios.includes(id));
-  return (
-    <>
-      <Pantalla key={svc} />
-      {varios && (
-        <nav className="panal-nav" aria-label="Servicios" style={{ display: 'flex', justifyContent: 'center' }}>
-          <HexCluster servicios={lista} activo={svc} onElegir={(id) => nav(`/app/${id}`)} ancho={360} alto={lista.length > 2 ? 140 : 88} r={28} />
-        </nav>
-      )}
-    </>
-  );
+  return <Pantalla key={svc} />;
 }
 
 // Entrada directa a un servicio (ubike.tu-dominio/ubike): esa app sola
@@ -95,6 +85,7 @@ export default function App() {
       {Object.keys(SERVICIOS).map((id) => <Route key={id} path={`/${id}`} element={<Directa svc={id} />} />)}
       <Route path="/app" element={<MovilLayout />}>
         <Route index element={<Entrada />} />
+        <Route path="cuenta" element={<Cuenta />} />
         <Route path="elegir" element={<Elegir />} />
         <Route path="inicio" element={<Protegida><Inicio /></Protegida>} />
         <Route path="colmena" element={<Protegida><Colmena /></Protegida>} />

@@ -19,10 +19,12 @@ const diasPrevios = () => semanaActual().slice(0, 5).filter((f) => f < hoy());
 
 export const ESTADO_INICIAL = {
   sesion: null,
+  rol: null, // usuario · socio
+  lugar: null, // { id, nombre }
   servicios: [],
   racha: 12,
   dias: diasPrevios(),
-  escudos: 1,
+  protectores: 1,
   panales: 2,
   ultimoUso: null,
   celebracion: null,
@@ -47,7 +49,9 @@ function reducir(s, a) {
     case 'login':
       return { ...s, sesion: { nombre: a.nombre || 'Isaac', verificado: true } };
     case 'logout':
-      return { ...s, sesion: null };
+      return { ...s, sesion: null, rol: null, lugar: null };
+    case 'cuenta':
+      return { ...s, rol: a.rol ?? s.rol, lugar: a.lugar ?? s.lugar };
     case 'servicios':
       return { ...s, servicios: a.lista };
     case 'toggleServicio': {
@@ -58,11 +62,11 @@ function reducir(s, a) {
     case 'uso': {
       // Funciona como la racha de Duolingo: el primer uso del día la extiende.
       const conectado = !!a.conectado;
-      const escudos = s.escudos + (conectado ? 1 : 0);
-      const base = { ...s, escudos, ultimoUso: { svc: a.svc, t: Date.now() } };
+      const protectores = s.protectores + (conectado ? 1 : 0);
+      const base = { ...s, protectores, ultimoUso: { svc: a.svc, t: Date.now() } };
       const de = s.ultimoUso?.svc || 'muevetegus';
       if (s.dias.includes(hoy())) {
-        return { ...base, celebracion: conectado ? { tipo: 'vuelo', de, a: a.svc } : null };
+        return { ...base, celebracion: conectado ? { tipo: 'combinado', de, a: a.svc } : null };
       }
       const dias = [...s.dias, hoy()].slice(-60);
       const completa = semanaCompleta(dias) && !semanaCompleta(s.dias);
@@ -71,7 +75,7 @@ function reducir(s, a) {
         dias,
         racha: s.racha + 1,
         panales: s.panales + (completa ? 1 : 0),
-        celebracion: { tipo: 'racha', antes: s.racha, ahora: s.racha + 1, semana: completa, escudo: conectado, de, a: a.svc },
+        celebracion: { tipo: 'racha', antes: s.racha, ahora: s.racha + 1, semana: completa, protector: conectado, de, a: a.svc },
       };
     }
     case 'canjear':

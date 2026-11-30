@@ -45,19 +45,68 @@ export const ALIADOS = [
   { id: 'taller', marca: 'Taller aliado', tipo: 'Taller', beneficio: 'Revisión con 15% menos', zona: 'Col. Palmira', km: 2.4, lngLat: [-87.1700, 14.0903], icono: 'wrench' },
 ];
 
+// Premios por tipo de cuenta y por servicio; no se mezclan. UBike es para quien pedalea, sin importar la cuenta.
 export const PREMIOS = [
-  { id: 'viaje', titulo: 'Viaje compartido sin costo', costo: 1, servicio: 'muevetegus' },
-  { id: 'puma', titulo: '10% en Puma', costo: 1, servicio: 'ubike', aliado: true },
-  { id: 'ubike', titulo: 'Recorrido en UBike gratis', costo: 1, servicio: 'ubike' },
-  { id: 'envio', titulo: 'Envío gratis con MandaTegus', costo: 2, servicio: 'mandategus' },
+  { id: 'viaje', rol: 'usuario', titulo: 'Viaje compartido sin costo', costo: 1, servicio: 'muevetegus' },
+  { id: 'ubike', rol: 'todos', titulo: 'Reserva prioritaria de bici por una semana', costo: 1, servicio: 'ubike' },
+  { id: 'cafe', rol: 'todos', titulo: 'Café gratis en Espresso Americano', costo: 1, servicio: 'ubike', aliado: true },
+  { id: 'envio', rol: 'usuario', titulo: 'Envío gratis con MandaTegus', costo: 2, servicio: 'mandategus' },
+  { id: 'puma', rol: 'socio', titulo: '10% en combustible Puma', costo: 1, servicio: 'muevetegus', aliado: true },
+  { id: 'aceite', rol: 'socio', titulo: 'Cambio de aceite con 20% menos', costo: 2, servicio: 'muevetegus', aliado: true },
+  { id: 'comision', rol: 'socio', titulo: 'Un día sin comisión en tus entregas', costo: 1, servicio: 'mandategus' },
+  { id: 'bono', rol: 'socio', titulo: 'Bono de L 100 al completar 10 entregas', costo: 2, servicio: 'mandategus' },
 ];
 
 export const NIVELES = [
-  { nombre: 'Larva', desde: 0, beneficio: 'Lo básico' },
-  { nombre: 'Obrera', desde: 5, beneficio: 'Premio de bienvenida' },
-  { nombre: 'Exploradora', desde: 20, beneficio: 'Prioridad en estaciones llenas' },
-  { nombre: 'Guardiana', desde: 60, beneficio: 'Descuento fijo en MueveTegus' },
-  { nombre: 'Reina', desde: 120, beneficio: 'Insignia dorada y premios de aliados' },
+  { nombre: 'Larva', desde: 0, usuario: 'Lo básico', socio: 'Paquetes de hasta L 500' },
+  { nombre: 'Obrera', desde: 5, usuario: 'Premio de bienvenida', socio: 'Bono de bienvenida de L 100' },
+  { nombre: 'Exploradora', desde: 20, usuario: 'Prioridad en estaciones llenas', socio: 'Apareces primero en las búsquedas' },
+  { nombre: 'Guardiana', desde: 60, usuario: '10% fijo en viajes compartidos', socio: 'Comisión reducida y paquetes de hasta L 3,000' },
+  { nombre: 'Reina', desde: 120, usuario: 'Envíos gratis y premios de aliados', socio: 'Combustible con descuento en todos los aliados' },
+];
+
+export const ROLES = {
+  usuario: { nombre: 'Usuario', frase: 'Me muevo y envío', detalle: 'Busca viajes compartidos, usa UBike y manda paquetes.', icono: 'user' },
+  socio: { nombre: 'Socio', frase: 'Manejo y entrego', detalle: 'Ofrece los asientos libres de tu carro y lleva paquetes en tu ruta. Ganas dinero.', icono: 'car' },
+};
+
+export const LUGARES = [
+  { id: 'unah', nombre: 'UNAH', detalle: 'Ciudad Universitaria', tipo: 'Universidad' },
+  { id: 'unitec', nombre: 'UNITEC', detalle: 'Campus Tegucigalpa', tipo: 'Universidad' },
+  { id: 'unicah', nombre: 'UNICAH', detalle: 'Campus San José', tipo: 'Universidad' },
+  { id: 'upnfm', nombre: 'UPNFM', detalle: 'Universidad Pedagógica', tipo: 'Universidad' },
+  { id: 'ceutec', nombre: 'CEUTEC', detalle: 'Campus Tegucigalpa', tipo: 'Universidad' },
+];
+
+export const EDIFICIOS = ['B2', 'CISE', 'C3', '1847', 'Alma Máter'];
+
+// Socios que manejan; la hora es relativa a la que pide la persona (minutos)
+export const CONDUCTORES = [
+  { id: 'carlos', nombre: 'Carlos Mejía', inicial: 'C', color: '#159A6C', carrera: 'Ingeniería Civil · UNAH', carro: 'Toyota Yaris gris', placa: 'HDA ••41', estrellas: 4.9, viajes: 212, desde: 'Col. Kennedy', difMin: -10, asientos: 3, aporte: 45, nivel: 'Guardiana', notas: ['Puntual', 'Música baja', 'Aire acondicionado'] },
+  { id: 'daniela', nombre: 'Daniela Flores', inicial: 'D', color: '#8FB0EA', carrera: 'Medicina · UNAH', carro: 'Honda Fit azul', placa: 'HCB ••07', estrellas: 4.8, viajes: 96, desde: 'Col. Miraflores', difMin: 0, asientos: 2, aporte: 40, nivel: 'Exploradora', notas: ['Conversadora', 'No fumar'] },
+  { id: 'jose', nombre: 'José Andrés Pineda', inicial: 'J', color: '#F2C060', carrera: 'Administración · UNAH', carro: 'Kia Rio blanco', placa: 'HBR ••92', estrellas: 5.0, viajes: 341, desde: 'Res. Plaza', difMin: 12, asientos: 1, aporte: 50, nivel: 'Reina', notas: ['Puntual', 'Silencioso'] },
+  { id: 'mariela', nombre: 'Mariela Cruz', inicial: 'M', color: '#E8765A', carrera: 'Empleada · Registro UNAH', carro: 'Hyundai Accent rojo', placa: 'HDF ••58', estrellas: 4.7, viajes: 58, desde: 'Col. Kennedy', difMin: 25, asientos: 2, aporte: 45, nivel: 'Obrera', notas: ['Música suave'] },
+];
+
+// Pasajeros que piden asiento al socio
+export const PASAJEROS = [
+  { id: 'ana', nombre: 'Ana López', inicial: 'A', color: '#8FB0EA', carrera: 'Enfermería · UNAH', estrellas: 4.9, viajes: 34, sube: 'Col. Kennedy, frente a la iglesia' },
+  { id: 'luis', nombre: 'Luis Rivera', inicial: 'L', color: '#5FD3A6', carrera: 'Derecho · UNAH', estrellas: 4.8, viajes: 21, sube: 'Blvd. Kennedy, parada de buses' },
+];
+
+// Socios que pueden recoger un paquete en la ruta
+export const MENSAJEROS = [
+  { id: 'kevin', nombre: 'Kevin Osorio', inicial: 'K', color: '#E8765A', vehiculo: 'Moto Honda', estrellas: 4.9, entregas: 188, recoge: 'en 12 min', llega: '1:10 p. m.', nivel: 'Guardiana', limite: 3000 },
+  { id: 'sofia', nombre: 'Sofía Ramos', inicial: 'S', color: '#F2C060', vehiculo: 'Toyota Corolla', estrellas: 4.8, entregas: 74, recoge: 'en 20 min', llega: '1:25 p. m.', nivel: 'Exploradora', limite: 2000 },
+  { id: 'jose', nombre: 'José Andrés Pineda', inicial: 'J', color: '#F2C060', vehiculo: 'Kia Rio', estrellas: 5.0, entregas: 129, recoge: 'en 35 min', llega: '1:50 p. m.', nivel: 'Reina', limite: 100000 },
+];
+
+// Entregas diarias para empresas (MandaTegus Empresas)
+export const RUTINAS = [
+  { id: 'r1', empresa: 'Comedor Universitario', que: 'Pan y tortillas', proveedor: 'Panadería Lucy, Col. Kennedy', hora: '6:30 a. m.', dias: 'L a V', socio: 'Kevin Osorio', estado: 'Entregado hoy 6:24' },
+  { id: 'r2', empresa: 'Farmacia Simán, Blvd. Suyapa', que: 'Reposición de medicamentos', proveedor: 'Droguería en Col. Palmira', hora: '8:00 a. m.', dias: 'L, X, V', socio: 'Sofía Ramos', estado: 'En camino' },
+  { id: 'r3', empresa: 'Rectoría UNAH', que: 'Correspondencia interna', proveedor: 'Facultades del campus', hora: '10:00 a. m.', dias: 'L a V', socio: 'Ruta del campus en UBike', estado: 'Programada' },
+  { id: 'r4', empresa: 'Cafetería del B2', que: 'Leche, frutas y verduras', proveedor: 'Mercado Zonal Belén', hora: '6:00 a. m.', dias: 'L a S', socio: 'José Andrés Pineda', estado: 'Entregado hoy 5:51' },
 ];
 
 export const COLMENAS_GRUPALES = [

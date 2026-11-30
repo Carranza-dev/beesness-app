@@ -9,7 +9,7 @@ Proyecto de IS-902 Industria del Software, UNAH. Todo es visual: no usa base de 
 | --- | --- |
 | `/` | Página para proyectar la demo: la app dentro de un iPhone 14 Pro a tamaño real y accesos rápidos. El botón Presentar deja solo el teléfono a pantalla completa (Esc para salir) |
 | `/demo` | Solo el teléfono, directo para proyectar |
-| `/app` | App móvil. Entrar con HIVE, elegir servicios y, si son varios, el panal de hexágonos |
+| `/app` | App móvil. Entrar con HIVE, elegir cuenta de usuario o de socio, tu universidad o trabajo, los servicios y, si son varios, el panal de hexágonos |
 | `/muevetegus`, `/ubike`, `/mandategus` | Entrada directa: la app solo con ese servicio |
 | `/app/colmena` | Racha al estilo Duolingo, escudos de cera, metas, panales y canje de premios |
 | `/app/gana` | Gana con Beesness: ganancias, rendimiento por llenado y aliados |

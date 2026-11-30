@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
-import { COLMENAS_GRUPALES, ESTACIONES, MIEMBROS, SERVICIOS } from '../data';
+import { COLMENAS_GRUPALES, ESTACIONES, MIEMBROS, SERVICIOS, RUTINAS } from '../data';
 import { useStore } from '../store';
 import Mapa from '../components/Mapa';
 import { PinEstacion } from '../components/Comunes';
@@ -155,9 +155,37 @@ function Estaciones() {
           </tbody>
         </table>
       </div>
+
+      <Titulo eyebrow="Antirrobo" titulo="Alertas de seguridad" />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {ALERTAS_SB.map((a) => (
+          <div key={a.titulo} className="item" style={{ alignItems: 'flex-start', border: a.grave ? '1.5px solid #E2725B' : 0 }}>
+            <Icon name={a.icono} size={22} color={a.grave ? '#E2725B' : '#F2C060'} weight="bold" />
+            <div style={{ flex: 1 }}><b>{a.titulo}</b><small>{a.detalle}</small></div>
+            <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>{a.hora}</span>
+          </div>
+        ))}
+      </div>
+      <div className="kpis" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+        {COMO_SB.map(([t, d]) => <div key={t} className="kpi"><span style={{ fontWeight: 800, color: '#F5F1E8' }}>{t}</span><span className="muted" style={{ fontSize: 14, lineHeight: 1.45 }}>{d}</span></div>)}
+      </div>
     </>
   );
 }
+
+const ALERTAS_SB = [
+  { grave: true, icono: 'warn', hora: '7:12 a. m.', titulo: 'UB-0144 salió del anclaje 2 en Alma Máter sin recorrido abierto', detalle: 'Alarma de la estación encendida. Guardia de seguridad y cámara del sector avisados.' },
+  { grave: false, icono: 'clock', hora: '6:40 a. m.', titulo: 'Recorrido de UB-0098 abierto desde hace 3 horas', detalle: 'Se avisó al usuario. A las 4 horas su cuenta HIVE queda en pausa en los tres servicios.' },
+  { grave: false, icono: 'bolt', hora: '5:55 a. m.', titulo: 'Corte de luz en la estación CISE', detalle: 'El UPS mantiene las cerraduras cerradas y el router conectado. Respaldo para unas 2 horas.' },
+];
+
+const COMO_SB = [
+  ['Solo con cuenta verificada', 'El ESP32 de la estación abre la cerradura solenoide únicamente si HIVE confirma la cuenta del QR.'],
+  ['El viaje no termina sin anclar', 'Los sensores de presencia y de bloqueo confirman que la bici volvió. Mientras tanto queda a nombre de quien la sacó.'],
+  ['Si sale sin permiso, alarma', 'Si el sensor de presencia nota que falta una bici sin recorrido abierto, el router avisa al panel al instante.'],
+  ['Sin luz, sigue cerrada', 'Las cerraduras quedan cerradas al perder energía y el UPS mantiene la comunicación. Nadie aprovecha un apagón.'],
+  ['Anclada por el marco', 'La estructura metálica asegura el cuadro de la bici, no la rueda. El gabinete protege la electrónica de golpes y lluvia.'],
+];
 
 function Movilidad() {
   return (
@@ -181,7 +209,22 @@ function Envios() {
   const { estado } = useStore();
   return (
     <>
-      <Titulo eyebrow="MandaTegus" titulo="Envíos de tu negocio" />
+      <Titulo eyebrow="MandaTegus Empresas" titulo="Entregas diarias" />
+      <p className="muted" style={{ marginTop: -12, maxWidth: 760, lineHeight: 1.5 }}>Lo que la organización recibe todos los días: pan para el comedor, insumos de cafeterías, medicamentos o la correspondencia entre facultades. Un socio que ya pasa por el proveedor a esa hora lo trae, con foto y código de recibido.</p>
+      <div className="tabla-caja">
+        <table>
+          <thead><tr><th>Recibe</th><th>Qué</th><th>De</th><th>Cuándo</th><th>Socio</th><th>Hoy</th></tr></thead>
+          <tbody>
+            {RUTINAS.map((r) => (
+              <tr key={r.id}>
+                <td style={{ fontWeight: 800 }}>{r.empresa}</td><td>{r.que}</td><td className="muted">{r.proveedor}</td><td>{r.dias}, {r.hora}</td><td>{r.socio}</td>
+                <td><span className="estado" style={{ background: r.estado.startsWith('Entregado') ? '#0F3D2C' : '#3A2A22', color: r.estado.startsWith('Entregado') ? '#5FD3A6' : '#F0937A' }}>{r.estado}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Titulo eyebrow="MandaTegus" titulo="Envíos sueltos" />
       <div className="tabla-caja">
         <table>
           <thead><tr><th>Código</th><th>Paquete</th><th>Destino</th><th>Estado</th><th>Seguimiento</th></tr></thead>

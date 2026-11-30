@@ -70,15 +70,27 @@ export function Barra({ titulo, sub, atras, derecha }) {
   );
 }
 
-export function Banner({ marca = 'Texaco', texto = 'L 3 menos por galón para conductores Beesness', a = '/app/gana' }) {
+const BANNERS = {
+  usuario: { marca: 'Espresso Americano', texto: 'Café americano a L 25 mostrando tu app Beesness' },
+  socio: { marca: 'Texaco', texto: 'L 3 menos por galón para socios Beesness' },
+};
+
+// Publicidad fija: cada tipo de cuenta ve anuncios pensados para ella
+export function Banner({ marca, texto, a }) {
+  const { estado } = useStore();
+  const b = BANNERS[estado.rol] || BANNERS.usuario;
+  marca = marca || b.marca;
+  texto = texto || b.texto;
+  a = a || (estado.rol === 'socio' ? '/app/gana' : null);
+  const Caja = a ? Link : 'div';
   return (
-    <Link to={a} className="banner">
+    <Caja to={a || undefined} className="banner">
       <div style={{ flex: 1 }}>
         <p className="marca">PATROCINADO · {marca.toUpperCase()}</p>
         <p className="texto">{texto}</p>
       </div>
-      <span className="ver">Ver</span>
-    </Link>
+      {a && <span className="ver">Ver</span>}
+    </Caja>
   );
 }
 
@@ -125,27 +137,30 @@ export function Celebracion() {
             Usaste {a.nombre} hoy. {viernes ? 'El fin de semana no rompe tu racha.' : `Vuelve mañana para llegar a ${c.ahora + 1}.`}
           </p>
           {c.semana && <p className="premio-linea pop-tarde"><Icon name="hex" size={18} weight="fill" /> Semana completa, ganaste un panal</p>}
-          {c.escudo && <p className="premio-linea pop-tarde"><Icon name="shield" size={18} weight="fill" /> Vuelo {de.nombre} a {a.nombre}, ganaste un escudo</p>}
+          {c.protector && <p className="premio-linea pop-tarde"><Icon name="shield" size={18} weight="fill" /> {de.nombre} + {a.nombre}, ganaste un protector de racha</p>}
         </div>
         <button type="button" className="btn btn-dorado" style={{ width: '100%' }} onClick={cerrar}>Continuar</button>
       </div>
     );
   }
 
+  return <AvisoCombinado de={de} a={a} cerrar={cerrar} />;
+}
+
+// Aviso breve cuando combina dos servicios el mismo día que ya tenía racha
+function AvisoCombinado({ de, a, cerrar }) {
+  useEffect(() => {
+    const t = setTimeout(cerrar, 4000);
+    return () => clearTimeout(t);
+  }, [cerrar]);
   return (
-    <div className="velo" role="dialog" aria-modal="true" aria-label="Vuelo conectado">
-      <div className="modal pop">
-        <div className="fila" style={{ gap: 0, position: 'relative', height: 90 }}>
-          <div className="vuela" style={{ transform: 'rotate(-12deg)' }}><Bee size={72} color={de.color} /></div>
-          <div className="vuela" style={{ animationDelay: '.3s', marginLeft: -14 }}><Bee size={72} color={a.color} /></div>
-        </div>
-        <p className="etiqueta" style={{ color: '#F2C060' }}>Vuelo conectado</p>
-        <h2 style={{ fontSize: 26 }}>De {de.nombre} a {a.nombre}</h2>
-        <p className="muted" style={{ lineHeight: 1.45 }}>Encadenaste dos servicios en el mismo trayecto y ganaste un escudo de cera. Protege tu racha un día de clase que no puedas usar Beesness.</p>
-        <div className="fila" style={{ width: '100%' }}>
-          <Link to="/app/colmena" className="btn btn-linea" style={{ flex: 1 }} onClick={cerrar}>Ver racha</Link>
-          <button type="button" className="btn btn-dorado" style={{ flex: 1 }} onClick={cerrar}>Seguir</button>
-        </div>
+    <div className="aviso aparecer" role="status">
+      <div className="hex" style={{ width: 40, height: 46, flex: 'none', background: '#F2C060', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="shield" size={22} color="#121212" weight="fill" />
+      </div>
+      <div style={{ flex: 1 }}>
+        <b>Ganaste un protector de racha</b>
+        <small>Combinaste {de.nombre} y {a.nombre} en el mismo trayecto</small>
       </div>
     </div>
   );
@@ -196,4 +211,41 @@ export function BotonesMapa() {
       <ChipRacha />
     </div>
   );
+}
+
+// Foto de perfil de ejemplo: inicial dentro de un hexágono
+export function Avatar({ inicial, color = '#F2C060', tam = 48 }) {
+  return (
+    <div className="hex" style={{ width: tam, height: tam * 1.15, flex: 'none', background: color, display: 'flex', alignItems: 'center', justifyContent: 'center', font: `800 ${Math.round(tam * 0.42)}px var(--titulo)`, color: '#121212' }}>
+      {inicial}
+    </div>
+  );
+}
+
+export function Estrellas({ valor }) {
+  return <span className="fila" style={{ gap: 3, display: 'inline-flex', color: '#F2C060', fontWeight: 800 }}><Icon name="star" size={14} weight="fill" />{valor.toFixed(1)}</span>;
+}
+
+// Opciones en fila (una sola elegida)
+export function Chips({ opciones, valor, onCambio, color = '#F2C060' }) {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} role="radiogroup">
+      {opciones.map((o) => {
+        const id = typeof o === 'string' ? o : o.id;
+        const nombre = typeof o === 'string' ? o : o.nombre;
+        const on = valor === id;
+        return (
+          <button key={id} type="button" role="radio" aria-checked={on} className={'chip' + (on ? ' on' : '')} style={on ? { background: color, borderColor: color } : null} onClick={() => onCambio(id)}>{nombre}</button>
+        );
+      })}
+    </div>
+  );
+}
+
+// Hora "07:00" + minutos → "6:50 a. m."
+export function hora12(hhmm, mas = 0) {
+  const [h, m] = hhmm.split(':').map(Number);
+  const total = (h * 60 + m + mas + 1440) % 1440;
+  const hh = Math.floor(total / 60), mm = total % 60;
+  return `${hh % 12 || 12}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'a. m.' : 'p. m.'}`;
 }
