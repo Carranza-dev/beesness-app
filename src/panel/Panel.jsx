@@ -182,6 +182,7 @@ const ALERTAS_SB = [
 const COMO_SB = [
   ['Solo con cuenta verificada', 'El ESP32 de la estación abre la cerradura solenoide únicamente si HIVE confirma la cuenta del QR.'],
   ['El viaje no termina sin anclar', 'Los sensores de presencia y de bloqueo confirman que la bici volvió. Mientras tanto queda a nombre de quien la sacó.'],
+  ['Cierre automático del recorrido', 'Cada bici lleva una etiqueta RFID en el cuadro. El lector del anclaje la reconoce al entrar y cierra el recorrido sin que la persona toque la app.'],
   ['Si sale sin permiso, alarma', 'Si el sensor de presencia nota que falta una bici sin recorrido abierto, el router avisa al panel al instante.'],
   ['Sin luz, sigue cerrada', 'Las cerraduras quedan cerradas al perder energía y el UPS mantiene la comunicación. Nadie aprovecha un apagón.'],
   ['Anclada por el marco', 'La estructura metálica asegura el cuadro de la bici, no la rueda. El gabinete protege la electrónica de golpes y lluvia.'],

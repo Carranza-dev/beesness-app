@@ -304,3 +304,7 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .pregunta-ubike { padding: 14px; border-radius: 20px; background: #F2C060; color: #121212; }
 .chip-ubike { padding: 7px 12px; border-radius: 999px; border: 1.5px solid #121212; background: transparent; color: #121212; font: 800 13px var(--texto); }
 .chip-ubike.on { background: #121212; color: #F2C060; }
+.anclaje.entrando { background: #F2C060; border: 2px solid #5FD3A6; box-shadow: 0 0 18px rgba(95,211,166,.5); animation: pop .4s ease both; }
+.esperando { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #121212; font-weight: 700; font-size: 14px; color: #D8D0C2; }
+.punto-vivo { width: 10px; height: 10px; border-radius: 50%; background: #5FD3A6; flex: none; animation: latido 1.2s ease-in-out infinite; }
+@keyframes latido { 0%,100% { box-shadow: 0 0 0 0 rgba(95,211,166,.6); } 50% { box-shadow: 0 0 0 7px rgba(95,211,166,0); } }

@@ -14,6 +14,7 @@ export default function UBike() {
   const desdeMT = params.get('desde') === 'muevetegus';
   const edificio = params.get('edificio') || 'B2';
   const [pasos, setPasos] = useState(0);
+  const [entrando, setEntrando] = useState(false);
   const [sel, setSel] = useState('porton');
   const [fase, setFase] = useState('mapa'); // mapa · escaneando · pedaleando · anclar · verificando · terminado
   const [t, setT] = useState(0);
@@ -39,7 +40,12 @@ export default function UBike() {
       const p = Math.min(1, (ahora - t0) / DURACION);
       setT(p);
       if (p < 1) raf.current = requestAnimationFrame(paso);
-      else setFase('anclar');
+      else {
+        setFase('anclar');
+        // La persona mete la bici; la estación la detecta sola (en la demo, unos segundos después)
+        temp.current.push(setTimeout(() => setEntrando(true), 2200));
+        temp.current.push(setTimeout(anclar, 3400));
+      }
     };
     raf.current = requestAnimationFrame(paso);
   };
@@ -54,7 +60,7 @@ export default function UBike() {
       dispatch({ type: 'uso', svc: 'ubike', conectado });
     }, 2900));
   };
-  const listo = () => { setFase('mapa'); setT(0); setSel('porton'); };
+  const listo = () => { setFase('mapa'); setT(0); setSel('porton'); setEntrando(false); };
 
   useAtras(() => {
     if (fase === 'terminado') { listo(); return true; }
@@ -124,21 +130,25 @@ export default function UBike() {
         {fase === 'anclar' && (
           <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="fila"><Icon name="pin" size={26} color="#F2C060" weight="fill" /><h1 style={{ fontSize: 22 }}>Llegaste a la estación {edificio}</h1></div>
-            <p className="muted" style={{ lineHeight: 1.45 }}>Mete la bici en un anclaje libre. Tu recorrido termina cuando la estación confirma que quedó asegurada.</p>
+            <p className="muted" style={{ lineHeight: 1.45 }}>Mete la bici en cualquier anclaje libre. No tienes que tocar nada: la estación reconoce tu bici y cierra el recorrido sola.</p>
             <div className="anclajes" aria-label="Anclajes de la estación">
               {Array.from({ length: 8 }, (_, i) => {
                 const libre = i === 4 || i === 6 || i === 7;
-                return <div key={i} className={'anclaje' + (libre ? ' libre' : '') + (i === 4 ? ' sugerido' : '')}><Icon name="bike" size={18} color={libre ? '#5A5348' : '#121212'} weight="bold" /><span>{i + 1}</span></div>;
+                const llega = i === 4 && entrando;
+                return <div key={i} className={'anclaje' + (libre && !llega ? ' libre' : '') + (i === 4 && !entrando ? ' sugerido' : '') + (llega ? ' entrando' : '')}><Icon name="bike" size={18} color={libre && !llega ? '#5A5348' : '#121212'} weight="bold" /><span>{i + 1}</span></div>;
               })}
             </div>
-            <button type="button" className="btn btn-dorado" onClick={anclar}><Icon name="lock" size={20} weight="bold" /> Ya la metí en el anclaje 5</button>
+            <div className="esperando">
+              <span className="punto-vivo" />
+              <span>{entrando ? 'Bici detectada en el anclaje 5…' : 'Esperando que la estación detecte tu bici'}</span>
+            </div>
           </div>
         )}
 
         {fase === 'verificando' && (
           <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="fila" style={{ gap: 10 }}><img src="/img/securebike.png" alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} /><b style={{ fontSize: 17 }}>SecureBike está asegurando tu bici</b></div>
-            {['El sensor de presencia detectó la bici UB-0217', 'La cerradura del anclaje 5 se cerró', 'El sensor de bloqueo confirmó el cierre'].map((txt, i) => (
+            {['El lector del anclaje 5 reconoció la bici UB-0217', 'El sensor de presencia confirmó que está en su lugar', 'La cerradura se cerró y el sensor de bloqueo lo confirmó'].map((txt, i) => (
               <div key={txt} className="fila" style={{ gap: 10, opacity: pasos > i ? 1 : 0.35, transition: 'opacity .3s' }}>
                 <Icon name={pasos > i ? 'check' : 'clock'} size={22} color={pasos > i ? '#5FD3A6' : '#8F877A'} weight={pasos > i ? 'fill' : 'regular'} />
                 <span style={{ fontWeight: 700, fontSize: 15 }}>{txt}</span>
