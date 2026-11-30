@@ -28,11 +28,11 @@ function useViaje(alTerminar) {
   return { t, setT, iniciar };
 }
 
-// Clave de panal: 4 números en celdas de panal, como el PIN de Uber
+// Código de abordaje: 4 números en celdas hexagonales, como el PIN de Uber
 export function ClavePanal({ clave, encendidas = 0, tam = 54 }) {
   const h = tam * 1.15;
   return (
-    <div className="fila" style={{ gap: 6 }} aria-label={`Clave ${clave.split('').join(' ')}`}>
+    <div className="fila" style={{ gap: 6 }} aria-label={`Código ${clave.split('').join(' ')}`}>
       {clave.split('').map((d, i) => {
         const on = i < encendidas;
         return (
@@ -40,6 +40,49 @@ export function ClavePanal({ clave, encendidas = 0, tam = 54 }) {
         );
       })}
     </div>
+  );
+}
+
+const diasTexto = (d) => (d.join('') === 'LMXJV' ? 'L a V' : d.join(' '));
+
+// Ruta recomendada para suscribirse si hay asientos
+function TarjetaRuta({ r, c, onSuscribir }) {
+  const lleno = r.asientos === 0;
+  return (
+    <div className="tarjeta-ruta">
+      <div className="fila" style={{ justifyContent: 'space-between', gap: 8 }}>
+        <span className="pill" style={{ color: '#5FD3A6' }}>{r.regreso ? 'REGRESO' : 'IDA'} · {diasTexto(r.dias)}</span>
+        <b style={{ fontSize: 14 }}>L {r.aporte} <span className="muted" style={{ fontWeight: 600, fontSize: 12 }}>por viaje</span></b>
+      </div>
+      <p style={{ font: '800 18px var(--titulo)', marginTop: 10 }}>{r.de} → {r.a}</p>
+      <div className="horario" style={{ marginTop: 8 }}>
+        <span><small>Sale</small>{r.sale}</span>
+        <Icon name="arrow" size={14} color="#5A5348" />
+        <span><small>Llega aprox.</small>{r.llega}</span>
+      </div>
+      <div className="fila" style={{ gap: 10, marginTop: 12 }}>
+        <Avatar inicial={c.inicial} color={c.color} tam={32} />
+        <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14, display: 'block' }}>{c.nombre}</b><small className="muted" style={{ fontSize: 12 }}>{c.carro} · ★ {c.estrellas.toFixed(1)}</small></div>
+        <span style={{ fontSize: 12, fontWeight: 800, color: lleno ? '#E2725B' : '#5FD3A6', textAlign: 'right' }}>{lleno ? 'Sin asientos' : `${r.asientos} ${r.asientos === 1 ? 'asiento' : 'asientos'}`}</span>
+      </div>
+      <button type="button" className={'btn ' + (lleno ? 'btn-linea' : 'btn-verde')} style={{ marginTop: 12, width: '100%', padding: 12, color: lleno ? '#B3AA9B' : undefined }} onClick={onSuscribir} disabled={lleno}>
+        {lleno ? 'Avísame si se libera un asiento' : 'Suscribirme'}
+      </button>
+    </div>
+  );
+}
+
+// Ruta o viaje reservado: se abre para ver el código de abordaje
+function TarjetaReserva({ r, c, onAbrir }) {
+  return (
+    <button type="button" className="tarjeta-reserva" onClick={onAbrir}>
+      <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+        <span className="pill" style={{ color: '#F2C060' }}>{r.tipo === 'rutina' ? `RUTINA · ${diasTexto(r.dias)}` : (r.cuandoTexto || 'Hoy').toUpperCase()}</span>
+        <p style={{ font: '800 17px var(--titulo)', marginTop: 8 }}>{r.de} → {r.a}</p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 3 }}>Sale {r.sale} · {c.nombre.split(' ')[0]} · código {r.codigo}</p>
+      </div>
+      <Icon name="arrow" size={20} color="#F2C060" />
+    </button>
   );
 }
 
@@ -76,7 +119,7 @@ function VistaUsuario({ setT, setViajando }) {
   const { estado, dispatch } = useStore();
   const nav = useNavigate();
   const lugar = estado.lugar || { id: 'unah', nombre: 'UNAH' };
-  const [fase, setFase] = useState('buscar'); // buscar · opciones · perfil · reservado · viajando · finalizado
+  const [fase, setFase] = useState('buscar'); // buscar · otro · cuando · opciones · perfil · reserva · viajando · finalizado
   const [destino, setDestino] = useState(lugar.id);
   const [otroLugar, setOtroLugar] = useState(null);
   const [modo, setModo] = useState('llegar');
@@ -91,7 +134,13 @@ function VistaUsuario({ setT, setViajando }) {
   const [diasRutina, setDiasRutina] = useState(['L', 'M', 'X', 'J', 'V']);
   const [clave] = useState(() => String(Math.floor(1000 + Math.random() * 9000)));
   const [ingresada, setIngresada] = useState(0);
-  const viaje = useViaje(() => { setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' }); });
+  const [reservaId, setReservaId] = useState(null);
+  const [editarHorario, setEditarHorario] = useState(false);
+  const viaje = useViaje(() => {
+    setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' });
+    const r = estado.reservasMT.find((x) => x.id === reservaId);
+    if (r && r.tipo !== 'rutina') dispatch({ type: 'quitarReservaMT', id: r.id });
+  });
   useEffect(() => setT(viaje.t), [viaje.t]);
 
   const nombreDestino = destino === 'otro' ? (otroLugar?.corto || 'Otro destino') : (lugar.corto || lugar.nombre);
@@ -105,11 +154,31 @@ function VistaUsuario({ setT, setViajando }) {
   const c = opciones.find((x) => x.id === elegido);
 
   const empezar = () => { setFase('viajando'); setViajando(true); viaje.iniciar(); };
-  const otraVez = () => { setFase('buscar'); setElegido(null); setNota(0); setIngresada(0); viaje.setT(0); };
+  const otraVez = () => { setFase('buscar'); setElegido(null); setNota(0); setIngresada(0); setReservaId(null); viaje.setT(0); };
+  const nuevoCodigo = () => String(Math.floor(1000 + Math.random() * 9000));
+  const casa = 'Col. Kennedy';
+  const destinoCorto = lugar.corto || lugar.nombre;
+  const horario = estado.horario;
+  const conductor = (id) => CONDUCTORES.find((x) => x.id === id);
+  // Rutas recomendadas según el horario de la persona (ida y regreso)
+  const recomendadas = [
+    { id: 'ida-carlos', de: casa, a: destinoCorto, dias: horario.dias, sale: hora12(horario.entrada, -38), llega: hora12(horario.entrada, -10), conductor: 'carlos', asientos: 2, aporte: 45 },
+    { id: 'vuelta-daniela', de: destinoCorto, a: casa, regreso: true, dias: horario.dias, sale: hora12(horario.salida, 10), llega: hora12(horario.salida, 38), conductor: 'daniela', asientos: 1, aporte: 40 },
+    { id: 'ida-jose', de: casa, a: destinoCorto, dias: horario.dias.slice(0, 3), sale: hora12(horario.entrada, -50), llega: hora12(horario.entrada, -22), conductor: 'jose', asientos: 0, aporte: 50 },
+  ].filter((r) => !estado.reservasMT.some((x) => x.id === r.id));
+  const suscribir = (r) => {
+    dispatch({ type: 'reservaMT', reserva: { ...r, tipo: 'rutina', codigo: nuevoCodigo(), nueva: true } });
+  };
+  const abrirReserva = (r) => {
+    setReservaId(r.id); setElegido(r.conductor); setIngresada(0);
+    if (r.regreso) { setDestino('otro'); setOtroLugar(LUGARES.find((l) => l.id === 'kennedy')); } else if (r.destinoId === 'otro') { setDestino('otro'); setOtroLugar(r.otroLugar); } else { setDestino(lugar.id); setOtroLugar(null); }
+    setFase('reserva');
+  };
+  const reserva = estado.reservasMT.find((x) => x.id === reservaId);
   const DIAS_SEM = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const fechas = [1, 2, 3].map((n) => { const d = new Date(); d.setDate(d.getDate() + n); return { id: n, nombre: n === 1 ? 'Mañana' : d.toLocaleDateString('es-HN', { weekday: 'short', day: 'numeric' }) }; });
   const textoCuando = cuando === 'hoy' ? 'Hoy' : cuando === 'programar' ? fechas.find((f) => f.id === dia).nombre : `Rutina ${diasRutina.join(' ')}`;
-  // Simula que el conductor escribe la clave de panal; al completarla empieza el viaje
+  // Simula que el conductor valida el código de abordaje; al completarlo empieza el viaje
   const simularClave = () => {
     [1, 2, 3, 4].forEach((n) => setTimeout(() => setIngresada(n), n * 380));
     setTimeout(empezar, 4 * 380 + 700);
@@ -125,20 +194,54 @@ function VistaUsuario({ setT, setViajando }) {
 
   if (fase === 'buscar') return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <h1 style={{ fontSize: 26 }}>¿A dónde vas?</h1>
-      <div className="ruta-card">
-        <div className="ruta-fila"><span className="punto desde" /><div><small>Desde</small><b>Tu casa · Col. Kennedy</b></div></div>
+      <div>
+        <p className="muted" style={{ fontSize: 14 }}>Hola, {estado.sesion?.nombre}</p>
+        <h1 style={{ fontSize: 26 }}>Tus viajes</h1>
+      </div>
+
+      {estado.reservasMT.length > 0 && (
+        <>
+          <p className="etiqueta" style={{ marginTop: 2 }}>Tus reservas</p>
+          {estado.reservasMT.map((r) => <TarjetaReserva key={r.id} r={r} c={conductor(r.conductor)} onAbrir={() => abrirReserva(r)} />)}
+        </>
+      )}
+
+      <div className="fila" style={{ justifyContent: 'space-between', marginTop: 4 }}>
+        <p className="etiqueta">Rutas recomendadas</p>
+        <button type="button" className="enlace" onClick={() => setEditarHorario((v) => !v)}>{editarHorario ? 'Listo' : 'Tu horario'}</button>
+      </div>
+      {editarHorario ? (
+        <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 14 }}>
+          <div className="fila" style={{ gap: 6 }}>
+            {DIAS_SEM.map((d) => {
+              const on = horario.dias.includes(d);
+              return <button key={d} type="button" className={'dia' + (on ? ' on' : '')} aria-pressed={on} onClick={() => dispatch({ type: 'horario', horario: { dias: on ? horario.dias.filter((y) => y !== d) : DIAS_SEM.filter((y) => horario.dias.includes(y) || y === d) } })}>{d}</button>;
+            })}
+          </div>
+          <div className="fila" style={{ gap: 10 }}>
+            <div className="campo" style={{ flex: 1, minWidth: 0 }}><label htmlFor="ent">Entras a las</label><input id="ent" type="time" value={horario.entrada} onChange={(e) => dispatch({ type: 'horario', horario: { entrada: e.target.value || '07:00' } })} /></div>
+            <div className="campo" style={{ flex: 1, minWidth: 0 }}><label htmlFor="sal">Sales a las</label><input id="sal" type="time" value={horario.salida} onChange={(e) => dispatch({ type: 'horario', horario: { salida: e.target.value || '17:00' } })} /></div>
+          </div>
+        </div>
+      ) : (
+        <p className="muted" style={{ fontSize: 13, marginTop: -6 }}>Según tu horario, {diasTexto(horario.dias)} de {hora12(horario.entrada)} a {hora12(horario.salida)}.</p>
+      )}
+      {recomendadas.map((r) => <TarjetaRuta key={r.id} r={r} c={conductor(r.conductor)} onSuscribir={() => suscribir(r)} />)}
+      {!recomendadas.length && <p className="muted" style={{ fontSize: 14 }}>Ya tienes todas las rutas recomendadas.</p>}
+
+      <p className="etiqueta" style={{ marginTop: 6 }}>Otro viaje</p>
+      <div className="ruta-card" style={{ marginTop: -4 }}>
+        <div className="ruta-fila"><span className="punto desde" /><div><small>Desde</small><b>Tu casa · {casa}</b></div></div>
         <span className="ruta-linea" />
         <button type="button" className="ruta-fila ruta-hacia" onClick={() => setFase('otro')}>
           <span className="punto hacia" />
-          <span className="buscar-falso"><Icon name="search" size={18} weight="bold" /> Buscar destino</span>
+          <span className="buscar-falso"><Icon name="search" size={18} weight="bold" /> ¿A dónde vas?</span>
         </button>
       </div>
-      <p className="etiqueta">Tus lugares</p>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: -6 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <button type="button" className="resultado" onClick={() => elegirDestino(lugar.id)}>
           <span className="resultado-icono" style={{ background: VERDE }}><Icon name={iconoLugar(lugar)} size={18} color="#F5F1E8" weight="bold" /></span>
-          <span style={{ flex: 1, minWidth: 0 }}><b>{lugar.corto || lugar.nombre}</b><small>Donde estudias o trabajas · {lugar.direccion || 'Tegucigalpa'}</small></span>
+          <span style={{ flex: 1, minWidth: 0 }}><b>{destinoCorto}</b><small>Un viaje suelto · {lugar.direccion || 'Tegucigalpa'}</small></span>
           <Icon name="arrow" size={18} color="#8F877A" />
         </button>
         <button type="button" className="resultado" onClick={() => elegirDestino('otro', LUGARES.find((l) => l.id === 'multiplaza'))}>
@@ -262,28 +365,45 @@ function VistaUsuario({ setT, setViajando }) {
       </div>
       <div className="etiquetas">{c.notas.map((n) => <span key={n}>{n}</span>)}</div>
       <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Tu parte es el costo real del viaje dividido entre quienes van. Nadie paga más que el costo.</p>
-      <button type="button" className="btn btn-verde" onClick={() => setFase('reservado')}>Reservar asiento</button>
+      <button type="button" className="btn btn-verde" onClick={() => {
+        const r = { id: 'v' + Date.now(), tipo: cuando === 'rutina' ? 'rutina' : 'viaje', cuandoTexto: textoCuando, de: casa, a: nombreDestino, destinoId: destino, otroLugar, dias: cuando === 'rutina' ? diasRutina : null, sale: c.recoge, llega: c.hora, conductor: c.id, aporte: c.aporte, codigo: clave, bici: aUNAH && reservarBici ? edificio : null, nueva: true };
+        dispatch({ type: 'reservaMT', reserva: r });
+        setReservaId(r.id); setIngresada(0); setFase('reserva');
+      }}>{cuando === 'rutina' ? 'Suscribirme a esta ruta' : 'Reservar asiento'}</button>
     </div>
   );
 
-  if (fase === 'reservado' && c) return (
-    <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div className="fila"><Icon name="check" size={28} color="#5FD3A6" weight="fill" /><h1 style={{ fontSize: 22 }}>{cuando === 'rutina' ? 'Rutina programada' : cuando === 'programar' ? 'Viaje programado' : 'Asiento reservado'}</h1></div>
-      <div className="item"><Avatar inicial={c.inicial} color={c.color} tam={40} /><div style={{ flex: 1 }}><b>{c.nombre.split(' ')[0]} sale a las {c.recoge}</b><small>{textoCuando} · {c.carro} · {c.placa}</small></div></div>
-      {aUNAH && reservarBici && (
-        <div className="item"><img src="/img/ubike.png" alt="" style={{ width: 30, height: 34, objectFit: 'contain' }} /><div style={{ flex: 1 }}><b>UBike reservada en el portón</b><small>Para que pedalees hasta el {edificio}</small></div></div>
-      )}
-      <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
-        <p className="etiqueta" style={{ color: '#F2C060' }}>Tu clave de panal</p>
-        <ClavePanal clave={clave} encendidas={ingresada} />
-        <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Al subir al carro, díctale tu clave a {c.nombre.split(' ')[0]}. El viaje empieza cuando la ingresa en su app.</p>
+  if (fase === 'reserva' && reserva) {
+    const rc = conductor(reserva.conductor);
+    return (
+      <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <button type="button" className="fila" onClick={otraVez} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Tus viajes</button>
+        <div className="fila" style={{ gap: 10 }}>
+          <Icon name="check" size={26} color="#5FD3A6" weight="fill" />
+          <h1 style={{ fontSize: 22 }}>{reserva.tipo === 'rutina' ? 'Ruta reservada' : 'Asiento reservado'}</h1>
+        </div>
+        <div className="ruta-card" style={{ gap: 0 }}>
+          <div className="ruta-fila"><span className="punto desde" /><div style={{ flex: 1 }}><small>Sale {reserva.sale}</small><b>{reserva.de}</b></div></div>
+          <span className="ruta-linea" />
+          <div className="ruta-fila"><span className="punto hacia" /><div style={{ flex: 1 }}><small>Llega aprox. {reserva.llega}</small><b>{reserva.a}</b></div></div>
+          <p className="fila" style={{ gap: 6, marginTop: 12, fontSize: 13, fontWeight: 700, color: '#5FD3A6' }}><Icon name="calendar" size={16} weight="bold" /> {reserva.tipo === 'rutina' ? `Cada semana, ${diasTexto(reserva.dias)}` : reserva.cuandoTexto} · L {reserva.aporte} por viaje</p>
+        </div>
+        <div className="item"><Avatar inicial={rc.inicial} color={rc.color} tam={40} /><div style={{ flex: 1 }}><b>{rc.nombre}</b><small>{rc.carro} · {rc.placa}</small></div><Estrellas valor={rc.estrellas} /></div>
+        {reserva.bici && <div className="item"><img src="/img/ubike.png" alt="" style={{ width: 30, height: 34, objectFit: 'contain' }} /><div style={{ flex: 1 }}><b>UBike reservada en el portón</b><small>Para que pedalees hasta el {reserva.bici}</small></div></div>}
+        <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
+          <p className="etiqueta" style={{ color: '#F2C060' }}>Código de abordaje</p>
+          <ClavePanal clave={reserva.codigo} encendidas={ingresada} />
+          <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Al subir al carro, dicta este código a {rc.nombre.split(' ')[0]}. El viaje inicia cuando lo valida en su app.</p>
+          <span className="estado-viaje">{ingresada ? 'Validando…' : 'Programado · aún no ha iniciado'}</span>
+        </div>
+        <div className="fila" style={{ gap: 10 }}>
+          <button type="button" className="btn btn-linea" style={{ flex: 1, color: '#B3AA9B' }}><Icon name="chat" size={18} /> Mensaje</button>
+          <button type="button" className="btn btn-verde" style={{ flex: 1.6 }} disabled={ingresada > 0} onClick={simularClave}>{ingresada > 0 ? 'Validando código…' : `Demo: ${rc.nombre.split(' ')[0]} valida el código`}</button>
+        </div>
+        <button type="button" className="enlace" style={{ alignSelf: 'center', color: '#E2725B' }} onClick={() => { dispatch({ type: 'quitarReservaMT', id: reserva.id }); otraVez(); }}>{reserva.tipo === 'rutina' ? 'Cancelar suscripción' : 'Cancelar reserva'}</button>
       </div>
-      <div className="fila" style={{ gap: 10 }}>
-        <button type="button" className="btn btn-linea" style={{ flex: 1, color: '#B3AA9B' }}><Icon name="chat" size={18} /> Mensaje</button>
-        <button type="button" className="btn btn-verde" style={{ flex: 1.6 }} disabled={ingresada > 0} onClick={simularClave}>{ingresada > 0 ? 'Validando clave…' : `Demo: ${c.nombre.split(' ')[0]} ingresa la clave`}</button>
-      </div>
-    </div>
-  );
+    );
+  }
 
   if (fase === 'viajando' && c) return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -406,8 +526,8 @@ function VistaSocio({ setT, setViajando }) {
 
   if (fase === 'clave') return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <h1 style={{ fontSize: 22 }}>Pide la clave de panal</h1>
-      <p className="muted" style={{ fontSize: 14, marginTop: -4, lineHeight: 1.4 }}>Cada pasajero te dicta su clave al subir. Así confirmas que es la persona correcta. El viaje empieza cuando todos la tienen.</p>
+      <h1 style={{ fontSize: 22 }}>Valida el código de abordaje</h1>
+      <p className="muted" style={{ fontSize: 14, marginTop: -4, lineHeight: 1.4 }}>Cada pasajero te dicta su código al subir. Así confirmas que es la persona que reservó. El viaje empieza cuando todos están validados.</p>
       {PASAJEROS.filter((p) => aceptados.includes(p.id)).map((p) => {
         const ok = claves[p.id] === CLAVES[p.id];
         return (
@@ -415,9 +535,9 @@ function VistaSocio({ setT, setViajando }) {
             <div className="fila"><Avatar inicial={p.inicial} color={p.color} tam={34} /><b style={{ flex: 1 }}>{p.nombre}</b>{ok && <Icon name="check" size={22} color="#5FD3A6" weight="fill" />}</div>
             <label className="clave-entrada">
               <ClavePanal clave={(claves[p.id] || '').padEnd(4, '·')} encendidas={ok ? 4 : 0} tam={40} />
-              <input inputMode="numeric" maxLength={4} aria-label={`Clave de ${p.nombre}`} value={claves[p.id] || ''} onChange={(e) => setClaves((c) => ({ ...c, [p.id]: e.target.value.replace(/\D/g, '') }))} />
+              <input inputMode="numeric" maxLength={4} aria-label={`Código de ${p.nombre}`} value={claves[p.id] || ''} onChange={(e) => setClaves((c) => ({ ...c, [p.id]: e.target.value.replace(/\D/g, '') }))} />
             </label>
-            {!ok && <p className="muted" style={{ fontSize: 12 }}>Demo, su clave es {CLAVES[p.id]}.</p>}
+            {!ok && <p className="muted" style={{ fontSize: 12 }}>Demo, su código es {CLAVES[p.id]}.</p>}
           </div>
         );
       })}
