@@ -70,6 +70,11 @@ function Puerta() {
   const { estado, dispatch } = useStore();
   const loc = useLocation();
   const [splash, setSplash] = useState(!!loc.state?.splash);
+  const [desdeInicio] = useState(!!loc.state?.splash); // se abrió tocando el ícono en la pantalla de inicio
+  // Si llega desde otra app (por ejemplo, MueveTegus abre UBike), entra directo con su cuenta HIVE
+  useEffect(() => {
+    if (!desdeInicio && estado.sesion && estado.lugar && !estado.abiertas.includes(svc)) dispatch({ type: 'abrir', svc });
+  }, [svc, desdeInicio, estado.sesion, estado.lugar]);
   useEffect(() => {
     if (!splash) return undefined;
     const t = setTimeout(() => setSplash(false), 1000);
@@ -80,10 +85,10 @@ function Puerta() {
   useEffect(() => { if (valido && !instalada) dispatch({ type: 'instalar', svc }); }, [svc, valido, instalada]);
   if (!valido) return <Navigate to="/app" replace />;
   if (splash) return <Splash app={svc} />;
-  if (!estado.bienvenidas.includes(svc)) return <Bienvenida app={svc} />;
+  if (!estado.bienvenidas.includes(svc) && (desdeInicio || !estado.sesion)) return <Bienvenida app={svc} />;
   if (!estado.sesion) return <Entrada app={svc} />;
   if (!estado.lugar) return <Cuenta />;
-  if (!estado.abiertas.includes(svc)) return <Continuar app={svc} />;
+  if (!estado.abiertas.includes(svc)) return desdeInicio ? <Continuar app={svc} /> : null;
   if (APP_ROLES[svc] && !estado.roles[svc]) return <RolApp app={svc} />;
   const Pantalla = PANTALLAS[svc];
   return (
@@ -92,6 +97,12 @@ function Puerta() {
       <AnuncioFijo app={svc} />
     </>
   );
+}
+
+// Cada app tiene su propia puerta (si no, al pasar de una app a otra se reusaría el estado)
+function PuertaPorApp() {
+  const { svc } = useParams();
+  return <Puerta key={svc} />;
 }
 
 // Enlace directo a una app (ubike.tu-dominio/ubike)
@@ -116,7 +127,7 @@ export default function App() {
         <Route path="gana" element={<Protegida><Gana /></Protegida>} />
         <Route path="beneficios" element={<Protegida><Beneficios /></Protegida>} />
         <Route path="perfil" element={<Protegida><Perfil /></Protegida>} />
-        <Route path=":svc" element={<Puerta />} />
+        <Route path=":svc" element={<PuertaPorApp />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

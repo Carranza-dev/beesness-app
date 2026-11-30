@@ -14,18 +14,17 @@ export default function UBike() {
   const { estado, dispatch } = useStore();
   const [params] = useSearchParams();
   const desdeMT = params.get('desde') === 'muevetegus';
-  const edificio = params.get('edificio') || 'B2';
+  const edificioParam = params.get('edificio');
   const [pasos, setPasos] = useState(0);
   const [entrando, setEntrando] = useState(false);
   const [cuandoRes, setCuandoRes] = useState('ahora'); // ahora · despues
   const [horaRes, setHoraRes] = useState('07:00');
   const [recienRes, setRecienRes] = useState(null);
-  // Reservas de UBike, más las que se hicieron desde MueveTegus
-  const desdeMueve = estado.reservasMT.filter((r) => r.bici).map((r) => ({
-    id: 'mt-' + r.id, estacion: r.regreso ? (ESTACIONES.find((e) => e.nombre.includes(r.bici)) || ESTACIONES[0]).id : 'porton',
-    bici: 'UB-0217', anclaje: 3, cuando: r.regreso ? `Antes de tu ride de las ${r.sale}` : `Al llegar en tu ride de las ${r.llega}`, origen: 'MueveTegus',
-  }));
-  const misReservas = [...estado.reservasUB, ...desdeMueve];
+  // Reservas de UBike (incluye las hechas desde MueveTegus)
+  const misReservas = estado.reservasUB;
+  const [usando, setUsando] = useState(null); // reserva que se está usando; se libera al anclar la bici
+  const usandoRef = useRef(null);
+  usandoRef.current = usando;
   const reservar = () => {
     const ahora = new Date(); const en15 = new Date(ahora.getTime() + 15 * 60000);
     const hasta = cuandoRes === 'ahora' ? en15.toLocaleTimeString('es-HN', { hour: 'numeric', minute: '2-digit' }) : hora12(horaRes, 10);
@@ -37,10 +36,20 @@ export default function UBike() {
   };
   const [verLibre, setVerLibre] = useState(false); // con reserva, ver también las bicis libres
   const miReserva = misReservas[0];
+  const [edifViaje, setEdifViaje] = useState(null);
+  const edificio = edifViaje || miReserva?.edificio || edificioParam || 'B2';
+  // Cancelar una reserva; si venía de MueveTegus, también se quita de ese viaje
+  const cancelarReserva = (r) => {
+    dispatch({ type: 'quitarReservaUB', id: r.id });
+    if (r.id.startsWith('mt-')) {
+      const m = estado.reservasMT.find((x) => x.id === r.id.slice(3));
+      if (m) dispatch({ type: 'reservaMT', reserva: { ...m, bici: null } });
+    }
+    setRecienRes(null);
+  };
   useEffect(() => { if (miReserva && !verLibre) setSel(miReserva.estacion); }, [miReserva?.id, verLibre]);
   const usarReserva = (r) => {
-    setSel(r.estacion); setRecienRes(null);
-    if (!r.origen) dispatch({ type: 'quitarReservaUB', id: r.id });
+    setSel(r.estacion); setRecienRes(null); setUsando(r.id); setEdifViaje(r.edificio || null);
     escanear();
   };
   const [sel, setSel] = useState('porton');
@@ -86,9 +95,15 @@ export default function UBike() {
       const conectado = desdeMT && estado.ultimoUso?.svc === 'muevetegus' && Date.now() - estado.ultimoUso.t < 30 * 60 * 1000;
       setFase('terminado');
       dispatch({ type: 'uso', svc: 'ubike', conectado });
+      // Bici anclada: la reserva termina y UBike vuelve a la normalidad
+      if (usandoRef.current) {
+        const r = estado.reservasUB.find((x) => x.id === usandoRef.current);
+        if (r) cancelarReserva(r);
+      }
+      setUsando(null);
     }, 2900));
   };
-  const listo = () => { setFase('mapa'); setT(0); setSel('porton'); setEntrando(false); };
+  const listo = () => { setFase('mapa'); setT(0); setSel('porton'); setEntrando(false); setEdifViaje(null); };
 
   useAtras(() => {
     if (fase === 'terminado') { listo(); return true; }
@@ -136,7 +151,7 @@ export default function UBike() {
               </div>
               <button type="button" className="btn btn-dorado" onClick={() => usarReserva(r)}><Icon name="qr" size={22} weight="bold" /> Escanear QR de tu bici</button>
               <div className="fila" style={{ justifyContent: 'space-between' }}>
-                {!r.origen ? <button type="button" className="enlace" style={{ color: '#E2725B' }} onClick={() => { dispatch({ type: 'quitarReservaUB', id: r.id }); setRecienRes(null); }}>Cancelar reserva</button> : <span />}
+                <button type="button" className="enlace" style={{ color: '#E2725B' }} onClick={() => cancelarReserva(r)}>Cancelar reserva</button>
                 <button type="button" className="enlace" onClick={() => setVerLibre(true)}>Ver otras estaciones</button>
               </div>
             </div>

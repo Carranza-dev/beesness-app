@@ -322,12 +322,25 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
   const textoCuando = cuando === 'hoy' ? 'Hoy' : cuando === 'programar' ? fechas.find((f) => f.id === dia).nombre : `Rutina ${diasRutina.join(' ')}`;
   // Simula que el conductor valida el código de abordaje; al completarlo empieza el viaje
   const simularClave = () => {
+    const r = estado.reservasMT.find((x) => x.id === reservaId);
+    setBiciViaje(r?.bici && !r?.regreso ? r.bici : null);
     [1, 2, 3, 4].forEach((n) => setTimeout(() => setIngresada(n), n * 380));
     setTimeout(empezar, 4 * 380 + 700);
   };
+  // La UBike reservada desde MueveTegus queda como reserva real en UBike
+  const reservarUBikeMT = (r, edif) => {
+    dispatch({ type: 'reservaMT', reserva: { ...r, bici: edif, biciPreguntada: true } });
+    if (!edif) return;
+    const estEdif = (ESTACIONES.find((e) => e.nombre.includes(edif)) || ESTACIONES[0]).id;
+    dispatch({ type: 'reservaUB', reserva: {
+      id: 'mt-' + r.id, estacion: r.regreso ? estEdif : 'porton', bici: 'UB-0217', anclaje: 3, edificio: r.regreso ? 'portón' : edif, origen: 'MueveTegus',
+      cuando: r.regreso ? `Antes de tu ride de las ${r.sale}` : `Al llegar en tu ride de las ${r.llega}`,
+    } });
+  };
+  const [biciViaje, setBiciViaje] = useState(null); // edificio si el viaje lleva UBike reservada
   const irAUBike = () => {
     if (!estado.servicios.includes('ubike')) dispatch({ type: 'servicios', lista: [...estado.servicios, 'ubike'] });
-    nav(`/app/ubike?desde=muevetegus&edificio=${encodeURIComponent(edificio)}`);
+    nav(`/app/ubike?desde=muevetegus&edificio=${encodeURIComponent(biciViaje || edificio)}`);
   };
 
   const HORAS = ['06:30', '07:00', '07:30', '08:00', '09:00'];
@@ -597,6 +610,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
       <button type="button" className="btn btn-verde" onClick={() => {
         const r = { id: 'v' + Date.now(), tipo: cuando === 'rutina' ? 'rutina' : 'viaje', cuandoTexto: textoCuando, de: casa, a: nombreDestino, destinoId: destino, otroLugar, dias: cuando === 'rutina' ? diasRutina : null, sale: c.recoge, llega: c.hora, conductor: c.id, aporte: c.aporte, codigo: clave, bici: aUNAH && reservarBici ? edificio : null, ubike: aUNAH, biciPreguntada: true, nueva: true };
         dispatch({ type: 'reservaMT', reserva: r });
+        if (r.bici) reservarUBikeMT(r, r.bici);
         setReservaId(r.id); setIngresada(0); setFase('reserva'); setRecien(true);
       }}>{cuando === 'rutina' ? 'Suscribirme a esta ruta' : 'Reservar asiento'}</button>
     </div>
@@ -630,7 +644,8 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
         <div className="item"><Avatar inicial={rc.inicial} color={rc.color} tam={40} /><div style={{ flex: 1 }}><b>{rc.nombre}</b><small>{rc.carro} · {rc.placa}</small></div><Estrellas valor={rc.estrellas} /></div>
         {reserva.bici && (
           <div className="item"><img src="/img/ubike.png" alt="" style={{ width: 30, height: 34, objectFit: 'contain' }} />
-            <div style={{ flex: 1 }}><b>{reserva.regreso ? `UBike reservada en el ${reserva.bici}` : 'UBike reservada en el portón'}</b><small>{reserva.regreso ? 'Para que pedalees hasta el portón y subas al carro' : `Para que pedalees hasta el ${reserva.bici}`}</small></div></div>
+            <div style={{ flex: 1 }}><b>{reserva.regreso ? `UBike reservada en el ${reserva.bici}` : 'UBike reservada en el portón'}</b><small>{reserva.regreso ? 'Para que pedalees hasta el portón y subas al carro' : `Para que pedalees hasta el ${reserva.bici}`}</small></div>
+            <button type="button" className="enlace" style={{ color: '#E2725B', fontSize: 13 }} onClick={() => { dispatch({ type: 'reservaMT', reserva: { ...reserva, bici: null } }); dispatch({ type: 'quitarReservaUB', id: 'mt-' + reserva.id }); }}>Cancelar</button></div>
         )}
         <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
           <p className="etiqueta" style={{ color: '#F2C060' }}>Código de abordaje</p>
@@ -638,12 +653,12 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
           <p className="muted" style={{ fontSize: 13, lineHeight: 1.4 }}>Al subir al carro, dicta este código a {rc.nombre.split(' ')[0]}. El viaje inicia cuando lo valida en su app.</p>
           <span className="estado-viaje">{ingresada ? 'Validando…' : 'Programado · aún no ha iniciado'}</span>
         </div>
+        {reserva.ubike && !reserva.bici && !reserva.biciPreguntada && <PreguntaUBike reserva={reserva} onListo={(edif) => reservarUBikeMT(reserva, edif)} />}
         <div className="fila" style={{ gap: 10 }}>
           <button type="button" className="btn btn-linea" style={{ flex: 1, color: '#B3AA9B' }}><Icon name="chat" size={18} /> Mensaje</button>
           <button type="button" className="btn btn-verde" style={{ flex: 1.6 }} disabled={ingresada > 0} onClick={simularClave}>{ingresada > 0 ? 'Validando código…' : `Demo: ${rc.nombre.split(' ')[0]} valida el código`}</button>
         </div>
         <button type="button" className="enlace" style={{ alignSelf: 'center', color: '#E2725B' }} onClick={() => { dispatch({ type: 'quitarReservaMT', id: reserva.id }); otraVez(); }}>{reserva.tipo === 'rutina' ? 'Cancelar suscripción' : 'Cancelar reserva'}</button>
-        {reserva.ubike && !reserva.bici && !reserva.biciPreguntada && <PreguntaUBike reserva={reserva} onListo={(edif) => dispatch({ type: 'reservaMT', reserva: { ...reserva, bici: edif, biciPreguntada: true } })} />}
       </div>
     );
   }
@@ -677,18 +692,31 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
           ))}
         </div>
       </div>
-      {aUNAH && (
+      {biciViaje ? (
         <div style={{ background: '#F2C060', color: '#121212', borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="fila" style={{ gap: 10 }}>
             <img src="/img/ubike.png" alt="" style={{ width: 32, height: 36, objectFit: 'contain' }} />
-            <p style={{ font: '700 17px/1.3 var(--titulo)' }}>
-              {reservarBici ? `Tu UBike te espera en el portón para ir al ${edificio}` : `Hay ${ESTACIONES.find((e) => e.id === 'porton').bicis} bicis en el portón. ¿Sigues en UBike al ${edificio}?`}
-            </p>
+            <div>
+              <p style={{ font: '800 17px/1.3 var(--titulo)' }}>Tu UBike te espera en el portón</p>
+              <p style={{ fontSize: 13, fontWeight: 700, color: '#3A352F', marginTop: 2 }}>Entra a UBike y escanea tu bici para seguir hasta el {biciViaje}.</p>
+            </div>
           </div>
-          <button type="button" className="btn btn-oscuro" onClick={irAUBike}>{reservarBici ? 'Ir a mi bici' : 'Tomar una bici'}</button>
+          <button type="button" className="btn btn-oscuro" onClick={irAUBike}><Icon name="bike" size={20} weight="bold" /> Entrar a UBike</button>
         </div>
+      ) : (
+        <>
+          {aUNAH && (
+            <div style={{ background: '#F2C060', color: '#121212', borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="fila" style={{ gap: 10 }}>
+                <img src="/img/ubike.png" alt="" style={{ width: 32, height: 36, objectFit: 'contain' }} />
+                <p style={{ font: '700 17px/1.3 var(--titulo)' }}>Hay {ESTACIONES.find((e) => e.id === 'porton').bicis} bicis en el portón. ¿Sigues en UBike hasta tu edificio?</p>
+              </div>
+              <button type="button" className="btn btn-oscuro" onClick={irAUBike}>Tomar una bici</button>
+            </div>
+          )}
+          <button type="button" className="btn btn-linea" onClick={otraVez}>Listo</button>
+        </>
       )}
-      <button type="button" className="btn btn-linea" onClick={otraVez}>Listo</button>
     </div>
   );
 
