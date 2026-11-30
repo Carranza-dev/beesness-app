@@ -325,10 +325,6 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .selector-op small { display: block; font-size: 12px; color: var(--gris); font-weight: 600; }
 .selector-op.on { background: #13203A; }
 .selector-op:hover { background: #1A2A44; }
-.landing-apps { display: flex; flex-direction: column; gap: 12px; padding: 6px 0; }
-.landing-app { display: flex; align-items: center; gap: 14px; }
-.landing-app b { display: block; font: 800 17px var(--titulo); }
-.landing-app small { display: block; font-size: 14px; color: var(--gris); font-weight: 600; }
 .confianza { display: flex; flex-wrap: wrap; gap: 8px; }
 .confianza span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #1E1C19; border: 1px solid #2F2B26; font-size: 13px; font-weight: 700; color: #D8D0C2; }
 .confianza svg { color: #F2C060; }
@@ -337,3 +333,32 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .tema-manda { --acento: #3B7DD8; --acento-rgb: 59,125,216; }
 .tema-manda .btn-dorado { background: #3B7DD8; color: #F5F1E8; }
 .tema-manda .hexbtn:not(.on):hover polygon { fill: #13203A; }
+
+/* ---------- Página de la demo: todo cabe en una pantalla ---------- */
+.landing { height: 100vh; height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: clamp(28px, 6vw, 110px); padding: clamp(16px, 3vh, 40px) clamp(20px, 4vw, 64px);
+  background: radial-gradient(ellipse 60% 70% at 78% 50%, rgba(242,192,96,.10), transparent 70%), radial-gradient(ellipse 50% 60% at 10% 90%, rgba(21,154,108,.08), transparent 70%), #0B0B0A; position: relative; }
+.landing::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16z M28 64v33' fill='none' stroke='%23F2C060' stroke-width='1'/%3E%3C/svg%3E"); background-size: 56px 97px; -webkit-mask-image: radial-gradient(ellipse at 30% 50%, #000, transparent 70%); mask-image: radial-gradient(ellipse at 30% 50%, #000, transparent 70%); }
+.landing > * { position: relative; }
+.landing-texto { flex: 1 1 380px; max-width: 600px; display: flex; flex-direction: column; gap: clamp(14px, 3.2vh, 34px); }
+.landing-marca { display: flex; align-items: center; gap: 10px; }
+.landing-marca img { width: 44px; height: 34px; object-fit: contain; }
+.landing-marca span { font: 800 20px var(--titulo); letter-spacing: .04em; color: #F2C060; text-transform: uppercase; }
+.landing-bloque { display: flex; flex-direction: column; gap: clamp(10px, 2vh, 18px); }
+.landing-eyebrow { display: flex; align-items: center; gap: 10px; font: 800 12px var(--texto); letter-spacing: .18em; text-transform: uppercase; color: #F2C060; }
+.landing-eyebrow span { width: 28px; height: 2px; background: #F2C060; }
+.landing-h1 { font: 800 clamp(38px, min(7.2vh, 5.2vw), 76px)/1.0 var(--titulo); letter-spacing: -.03em; }
+.landing-h1 em { font-style: normal; color: #F2C060; display: block; }
+.landing-sub { font-size: clamp(15px, 2.1vh, 19px); line-height: 1.55; color: #B3AA9B; max-width: 520px; }
+.landing-apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.landing-app { display: flex; flex-direction: column; gap: 6px; padding: clamp(10px, 1.8vh, 16px); border-radius: 18px; background: rgba(30,28,25,.75); border: 1px solid #2A2622; border-top: 2px solid var(--c); transition: transform .25s, box-shadow .25s; }
+.landing-app:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,.4), 0 0 0 1px var(--c); }
+.landing-app b { font: 800 16px var(--titulo); margin-top: 4px; }
+.landing-app small { font-size: 12.5px; line-height: 1.35; color: var(--gris); font-weight: 600; }
+.landing-accion { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
+.landing-cta { padding: 15px 28px; font-size: 17px; border-radius: 999px; box-shadow: 0 10px 30px rgba(242,192,96,.25); }
+.landing-firma { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6B645A; font-weight: 700; letter-spacing: .04em; }
+.confianza { gap: 6px; }
+.confianza span { padding: 6px 10px; font-size: 12px; }
+@media (max-width: 900px) { .landing { height: auto; min-height: 100dvh; overflow: visible; flex-wrap: wrap; } .landing-apps { grid-template-columns: 1fr; } }
+.presentando::before { display: none; }

@@ -49,36 +49,39 @@ export default function Landing({ presentar = false }) {
   };
 
   return (
-    <div className={presentando ? 'presentando' : ''} onDoubleClick={(e) => { if (presentando && e.target === e.currentTarget) salir(); }}
-      style={{ minHeight: '100%', background: 'radial-gradient(circle at 70% 30%, #221F1A, #0B0B0A 65%)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 'clamp(24px, 5vw, 80px)', padding: 'clamp(20px, 4vw, 48px)' }}>
-      <div className="landing-texto" style={{ flex: '1 1 380px', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 22 }}>
-        <img src="/img/beesness.png" alt="Beesness" style={{ width: 130, height: 101, objectFit: 'contain' }} />
-        <p className="etiqueta" style={{ color: '#F2C060', letterSpacing: '.16em' }}>Movilidad compartida en Tegucigalpa</p>
-        <h1 style={{ font: '800 clamp(42px, 5vw, 68px)/1.02 var(--titulo)', letterSpacing: '-.025em' }}>
-          Tu próximo viaje <span style={{ color: '#F2C060' }}>ya va para allá.</span>
-        </h1>
-        <p className="muted" style={{ fontSize: 19, lineHeight: 1.55, maxWidth: 520 }}>
-          Cada día salen carros con asientos libres, hay bicis esperando en el campus y gente que ya pasa por donde va tu paquete. Beesness te conecta con todo eso y pagas solo lo justo.
-        </p>
+    <div className={'landing' + (presentando ? ' presentando' : '')} onDoubleClick={(e) => { if (presentando && e.target === e.currentTarget) salir(); }}>
+      <div className="landing-texto">
+        <div className="landing-marca">
+          <Bee size={38} color="#F2C060" />
+          <span>Beesness</span>
+        </div>
+
+        <div className="landing-bloque">
+          <p className="landing-eyebrow"><span /> Movilidad compartida en Tegucigalpa</p>
+          <h1 className="landing-h1">Tu próximo viaje <em>ya va para allá.</em></h1>
+          <p className="landing-sub">Carros con asientos libres, bicis esperando en el campus y gente que ya pasa por donde va tu paquete. Beesness te conecta con todo eso, y pagas solo lo justo.</p>
+        </div>
+
         <div className="landing-apps">
           {ORDEN.map((id) => (
-            <div key={id} className="landing-app">
-              <AppIcono id={id} tam={46} />
-              <div><b>{SERVICIOS[id].nombre}</b><small>{{ muevetegus: 'Comparte el carro y divide el costo real', ubike: 'Del portón a tu edificio en 6 minutos', mandategus: 'Tu paquete viaja con alguien que ya iba' }[id]}</small></div>
+            <div key={id} className="landing-app" style={{ '--c': SERVICIOS[id].color }}>
+              <AppIcono id={id} tam={42} />
+              <b>{SERVICIOS[id].nombre}</b>
+              <small>{{ muevetegus: 'Comparte el carro y divide el costo real', ubike: 'Del portón a tu edificio en 6 minutos', mandategus: 'Tu paquete viaja con alguien que ya iba' }[id]}</small>
             </div>
           ))}
         </div>
-        <div className="confianza">
-          <span><Icon name="shield" size={16} weight="fill" /> Personas verificadas</span>
-          <span><Icon name="coins" size={16} weight="fill" /> Sin pagar de más</span>
-          <span><Icon name="lock" size={16} weight="fill" /> Bicis y casilleros con SecureBike</span>
+
+        <div className="landing-accion">
+          <button type="button" className="btn btn-dorado landing-cta" onClick={entrar}><Icon name="present" size={20} weight="bold" /> Presentar</button>
+          <div className="confianza">
+            <span><Icon name="shield" size={15} weight="fill" /> Personas verificadas</span>
+            <span><Icon name="coins" size={15} weight="fill" /> Sin pagar de más</span>
+            <span><Icon name="lock" size={15} weight="fill" /> Protegido con SecureBike</span>
+          </div>
         </div>
-        <div>
-          <button type="button" className="btn btn-dorado" style={{ padding: '16px 26px', fontSize: 17 }} onClick={entrar}><Icon name="present" size={20} weight="bold" /> Presentar</button>
-        </div>
-        <div className="fila" style={{ gap: 10, color: '#8F877A', fontSize: 14 }}>
-          <Bee size={26} color="#8F877A" /> <span>Beesness · Cada recurso cuenta</span>
-        </div>
+
+        <p className="landing-firma"><Bee size={22} color="#6B645A" /> Cada recurso cuenta</p>
       </div>
 
       <Telefono margen={presentando ? 16 : 48} onInicio={() => abrir('/app')}>
