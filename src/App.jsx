@@ -69,12 +69,9 @@ function Puerta() {
   const { svc } = useParams();
   const { estado, dispatch } = useStore();
   const loc = useLocation();
-  const [splash, setSplash] = useState(!!loc.state?.splash);
-  const [desdeInicio] = useState(!!loc.state?.splash); // se abrió tocando el ícono en la pantalla de inicio
-  // Si llega desde otra app (por ejemplo, MueveTegus abre UBike), entra directo con su cuenta HIVE
-  useEffect(() => {
-    if (!desdeInicio && estado.sesion && estado.lugar && !estado.abiertas.includes(svc)) dispatch({ type: 'abrir', svc });
-  }, [svc, desdeInicio, estado.sesion, estado.lugar]);
+  const abiertaDesdeInicio = !!loc.state?.splash || new URLSearchParams(loc.search).has('inicio');
+  const [splash, setSplash] = useState(abiertaDesdeInicio);
+  const [desdeInicio] = useState(abiertaDesdeInicio); // se abrió desde la pantalla de inicio o desde la página de la demo
   useEffect(() => {
     if (!splash) return undefined;
     const t = setTimeout(() => setSplash(false), 1000);
@@ -85,10 +82,12 @@ function Puerta() {
   useEffect(() => { if (valido && !instalada) dispatch({ type: 'instalar', svc }); }, [svc, valido, instalada]);
   if (!valido) return <Navigate to="/app" replace />;
   if (splash) return <Splash app={svc} />;
+  // La bienvenida con la familia de apps sale la primera vez que se abre la app desde la pantalla de inicio
   if (!estado.bienvenidas.includes(svc) && (desdeInicio || !estado.sesion)) return <Bienvenida app={svc} />;
   if (!estado.sesion) return <Entrada app={svc} />;
   if (!estado.lugar) return <Cuenta />;
-  if (!estado.abiertas.includes(svc)) return desdeInicio ? <Continuar app={svc} /> : null;
+  // La primera vez desde la pantalla de inicio pide continuar con la cuenta HIVE; desde otra app entra directo
+  if (!estado.abiertas.includes(svc) && desdeInicio) return <Continuar app={svc} />;
   if (APP_ROLES[svc] && !estado.roles[svc]) return <RolApp app={svc} />;
   const Pantalla = PANTALLAS[svc];
   return (

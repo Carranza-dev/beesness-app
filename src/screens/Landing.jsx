@@ -32,7 +32,8 @@ export default function Landing({ presentar = false }) {
   const [ruta, setRuta] = useState('/app');
   const abrir = (r, conRol = rol) => {
     setRuta(r);
-    if (marco.current) marco.current.src = `${r}${r.includes('?') ? '&' : '?'}${conRol ? `rol=${conRol}&` : ''}r=${Date.now()}`;
+    const inicio = r.startsWith('/app/') ? 'inicio=1&' : '';
+    if (marco.current) marco.current.src = `${r}${r.includes('?') ? '&' : '?'}${inicio}${conRol ? `rol=${conRol}&` : ''}r=${Date.now()}`;
   };
   const cambiarRol = (r) => {
     setRol(r);

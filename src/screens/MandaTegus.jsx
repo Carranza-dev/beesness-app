@@ -4,7 +4,7 @@ import { nivelDe, useStore, rolEn, nombreNivel } from '../store';
 import { HONEYSPOTS, LUGARES, MENSAJEROS, RUTA_ENVIO, SERVICIOS, honeyspotsDe } from '../data';
 import BuscarLugar from '../components/BuscarLugar';
 import Mapa from '../components/Mapa';
-import { Avatar, BotonesMapa, Chips, Estrellas, PinMovil, PinPunto, SugerenciaEnApp, EncabezadoApp, Casillero, SelloSecureBike, PasosSeguridad, useAtras } from '../components/Comunes';
+import { Avatar, BotonesMapa, Estrellas, PinMovil, PinPunto, SugerenciaEnApp, EncabezadoApp, Casillero, SelloSecureBike, PasosSeguridad, useAtras } from '../components/Comunes';
 import Icon from '../components/Icon';
 
 const CORAL = SERVICIOS.mandategus.color;
@@ -124,6 +124,7 @@ function Enviar({ irASeguir }) {
   const [spot, setSpot] = useState('hs-unah-plaza');
   const [elegido, setElegido] = useState(null);
   const [creado, setCreado] = useState(null);
+  const [abrirSpots, setAbrirSpots] = useState(false);
   const spots = honeyspotsDe(lugarDestino);
   const hs = spots.find((h) => h.id === spot) || spots[0];
   const valor = Number(form.valor) || 0;
@@ -171,9 +172,29 @@ function Enviar({ irASeguir }) {
       <div className="ruta-card">
         <FilaRuta punto="desde" etiqueta="El repartidor lo recoge en" valor={`${recoge.nombre} · ${recoge.corto}`} onCambiar={() => setPaso('recoge')} />
         <span className="ruta-linea" />
-        <FilaRuta punto="hacia" etiqueta={`Lo deja en ${lugarDestino.corto}`} valor={hs.nombre} sub={hs.zona} onCambiar={() => setPaso('destino')} />
+        <FilaRuta punto="hacia" etiqueta="Destino" valor={lugarDestino.nombre} onCambiar={() => setPaso('destino')} />
       </div>
-      <Chips opciones={spots.map((h) => ({ id: h.id, nombre: h.nombre.replace('HoneySpot ', '') }))} valor={hs.id} onCambio={setSpot} color={CORAL} />
+      <div className={'selector' + (abrirSpots ? ' abierto' : '')}>
+        <button type="button" className="selector-actual" onClick={() => setAbrirSpots((v) => !v)} aria-expanded={abrirSpots}>
+          <span className="selector-icono"><Icon name="caja" size={20} color="#F5F1E8" weight="bold" /></span>
+          <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+            <small>¿En qué HoneySpot lo deja?</small>
+            <b>{hs.nombre}</b>
+            <small className="muted">{hs.zona} · {hs.libres} casilleros libres</small>
+          </span>
+          <Icon name="caret" size={20} color={CORAL_CLARO} weight="bold" />
+        </button>
+        {abrirSpots && (
+          <div className="selector-lista" role="listbox" aria-label="HoneySpots">
+            {spots.map((h) => (
+              <button key={h.id} type="button" role="option" aria-selected={h.id === hs.id} className={'selector-op' + (h.id === hs.id ? ' on' : '')} onClick={() => { setSpot(h.id); setAbrirSpots(false); }}>
+                <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}><b>{h.nombre}</b><small>{h.zona}</small><small>{h.horario} · {h.libres} de {h.total} libres</small></span>
+                {h.id === hs.id && <Icon name="check" size={20} color={CORAL_CLARO} weight="fill" />}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <Foto tomada={foto} onTomar={setFoto} texto={form.descripcion} />
       <button type="button" className="btn btn-coral" disabled={!foto} onClick={() => setPaso('quien')}><Icon name="users" size={20} weight="bold" /> Ver quién puede llevarlo</button>
     </div>
@@ -240,10 +261,13 @@ function Recibir() {
   const { estado, dispatch } = useStore();
   const lista = estado.envios.filter((e) => e.tipo === 'recibo');
   const [abierto, setAbierto] = useState(null); // código del envío que se está retirando
-  const [paso, setPaso] = useState(0); // 0 nada · 1 validando · 2 abierto · 3 cerrado
+  const [paso, setPaso] = useState(0); // 0 nada · 1 validando · 2 abierto · 3 retirado · 4 cerrado
+  // Los sensores del casillero detectan solos cuando se saca el paquete y se cierra la puerta
   const retirar = (e) => {
     setAbierto(e.codigo); setPaso(1);
     setTimeout(() => setPaso(2), 1200);
+    setTimeout(() => setPaso(3), 3600);
+    setTimeout(() => { setPaso(4); dispatch({ type: 'recogido', codigo: e.codigo }); }, 4800);
   };
   return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -258,9 +282,9 @@ function Recibir() {
         return (
           <div key={e.codigo} className={listo ? 'honeyspot' : 'tarjeta'} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="fila" style={{ alignItems: 'flex-start' }}>
-              <div className="hex" style={{ width: 42, height: 48, flex: 'none', background: listo ? '#F2C060' : '#2A2622', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="package" size={22} color={listo ? '#121212' : CORAL_CLARO} weight="bold" /></div>
+              <div className="hex" style={{ width: 42, height: 48, flex: 'none', background: listo ? CORAL : '#2A2622', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="package" size={22} color={listo ? '#F5F1E8' : CORAL_CLARO} weight="bold" /></div>
               <div style={{ flex: 1 }}>
-                <p className="etiqueta" style={{ color: listo ? '#F2C060' : CORAL_CLARO }}>{listo ? 'Listo para recoger' : 'En camino'}</p>
+                <p className="etiqueta" style={{ color: CORAL_CLARO }}>{listo ? 'Listo para recoger' : 'En camino'}</p>
                 <b style={{ display: 'block', fontSize: 17, marginTop: 2 }}>{e.descripcion}</b>
                 <small className="muted">{hs?.nombre} · {hs?.zona}</small>
               </div>
@@ -276,10 +300,10 @@ function Recibir() {
             {listo && !esteAbierto && (
               <>
                 <div className="llave">
-                  <Icon name="key" size={26} color="#F2C060" weight="fill" />
+                  <Icon name="key" size={26} color={CORAL_CLARO} weight="fill" />
                   <div style={{ flex: 1 }}><b style={{ display: 'block' }}>Tu llave de acceso está lista</b><small className="muted">Casillero {e.casillero} · válida 48 horas · solo con tu cuenta HIVE</small></div>
                 </div>
-                <button type="button" className="btn btn-dorado" onClick={() => retirar(e)}><Icon name="unlock" size={20} weight="bold" /> Abrir casillero {e.casillero}</button>
+                <button type="button" className="btn btn-coral" onClick={() => retirar(e)}><Icon name="unlock" size={20} weight="bold" /> Abrir casillero {e.casillero}</button>
                 <p className="muted" style={{ fontSize: 12, textAlign: 'center' }}>Acércate al HoneySpot y toca el botón. Si no tienes señal, usa el código de respaldo {e.clave}.</p>
               </>
             )}
@@ -287,10 +311,11 @@ function Recibir() {
             {esteAbierto && (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
                 <SelloSecureBike />
-                <Casillero numero={e.casillero} abierto={paso === 2} />
-                <PasosSeguridad hechos={paso === 1 ? 0 : paso === 2 ? 2 : 4} pasos={['SecureBike validó tu llave de acceso', `Cerradura del casillero ${e.casillero} abierta`, 'El sensor de presencia ya no detecta el paquete', 'El sensor de puerta confirmó el cierre']} />
-                {paso === 2 && <button type="button" className="btn btn-coral" style={{ width: '100%' }} onClick={() => { setPaso(3); dispatch({ type: 'recogido', codigo: e.codigo }); }}><Icon name="lock" size={18} weight="bold" /> Ya lo saqué y cerré la puerta</button>}
-                {paso === 3 && <button type="button" className="btn btn-coral" style={{ width: '100%' }} onClick={() => { setAbierto(null); setPaso(0); }}>Listo</button>}
+                <Casillero numero={e.casillero} abierto={paso === 2 || paso === 3} color={CORAL} />
+                <PasosSeguridad hechos={paso === 1 ? 0 : paso === 2 ? 2 : paso === 3 ? 3 : 4} pasos={['SecureBike validó tu llave de acceso', `Cerradura del casillero ${e.casillero} abierta`, 'El sensor de presencia detectó que sacaste el paquete', 'El sensor de puerta confirmó el cierre']} />
+                {paso < 4 && <div className="esperando" style={{ alignSelf: 'stretch' }}><span className="punto-vivo" style={{ background: CORAL_CLARO }} /><span>{paso === 2 ? 'Saca tu paquete y cierra la puerta' : paso === 3 ? 'Cierra la puerta del casillero' : 'Abriendo tu casillero…'}</span></div>}
+                {paso === 4 && <p className="fila" style={{ gap: 8, fontWeight: 800, color: '#5FD3A6' }}><Icon name="check" size={20} weight="fill" /> Paquete recogido. No tienes que confirmar nada.</p>}
+                {paso === 4 && <button type="button" className="btn btn-coral" style={{ width: '100%' }} onClick={() => { setAbierto(null); setPaso(0); }}>Listo</button>}
               </div>
             )}
           </div>
@@ -337,6 +362,13 @@ function VistaSocio() {
   const [pasoCierre, setPasoCierre] = useState(0);
   const limite = { Larva: 500, Obrera: 1000, Exploradora: 2000, Guardiana: 3000, Reina: 100000 }[nivelDe(estado.racha).actual.nombre];
   const fijar = (id, e) => setEstados((s) => ({ ...s, [id]: e }));
+  // Al escanear se abre el casillero; los sensores detectan el paquete y el cierre sin que el repartidor confirme
+  const depositar = (p) => {
+    fijar(p.id, 'casillero');
+    setTimeout(() => { fijar(p.id, 'cerrando'); setPasoCierre(0); }, 3200);
+    [1, 2, 3].forEach((n) => setTimeout(() => setPasoCierre(n), 3200 + n * 650));
+    setTimeout(() => { fijar(p.id, 'entregado'); dispatch({ type: 'uso', svc: 'mandategus' }); }, 3200 + 2500);
+  };
 
   return (
     <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -371,19 +403,14 @@ function VistaSocio() {
             {e === 'casillero' && (
               <>
                 <SelloSecureBike />
-                <Casillero numero={p.casillero} abierto />
+                <Casillero numero={p.casillero} abierto color={CORAL} />
                 <PasosSeguridad hechos={2} pasos={['SecureBike verificó tu cuenta HIVE', `Cerradura del casillero ${p.casillero} abierta`]} />
-                <p style={{ fontSize: 13, fontWeight: 700 }}>Deja el paquete y cierra la puerta.</p>
-                <button type="button" className="btn btn-coral" style={{ padding: 11 }} onClick={() => {
-                  fijar(p.id, 'cerrando'); setPasoCierre(0);
-                  [1, 2, 3].forEach((n) => setTimeout(() => setPasoCierre(n), n * 650));
-                  setTimeout(() => { fijar(p.id, 'entregado'); dispatch({ type: 'uso', svc: 'mandategus' }); }, 2500);
-                }}><Icon name="lock" size={18} weight="bold" /> Ya lo dejé y cerré</button>
+                <div className="esperando"><span className="punto-vivo" style={{ background: CORAL_CLARO }} /><span>Deja el paquete y cierra la puerta. Los sensores lo detectan solos.</span></div>
               </>
             )}
             {e === 'cerrando' && (
               <>
-                <Casillero numero={p.casillero} abierto={false} />
+                <Casillero numero={p.casillero} abierto={false} color={CORAL} />
                 <PasosSeguridad hechos={pasoCierre} pasos={['El sensor de presencia detectó el paquete', 'El sensor de puerta confirmó el cierre', 'Se envió la llave de acceso a quien recibe']} />
               </>
             )}

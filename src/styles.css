@@ -271,7 +271,7 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .casillero.abierto { background: #0F3D2C; border-color: #159A6C !important; box-shadow: 0 0 18px rgba(95,211,166,.45); transform: perspective(200px) rotateY(-18deg); }
 .sello-sb { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px; border-radius: 999px; background: #0D2547; border: 1px solid #2E4A7A; color: #8FB0EA; font: 800 12px var(--texto); }
 .sello-sb img { width: 22px; height: 22px; object-fit: contain; }
-.honeyspot { padding: 14px; border-radius: 20px; border: 1.5px solid #F2C060; background: linear-gradient(150deg, #2B2418, #1E1C19 70%); }
+.honeyspot { padding: 14px; border-radius: 20px; border: 1.5px solid #3B7DD8; background: linear-gradient(150deg, #13203A, #1E1C19 70%); }
 .llave { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #121212; border: 1px dashed #24406E; }
 .tarjeta-otro { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; padding: 14px; border-radius: 20px; background: #1E1C19; border: 1px solid #2F2B26; }
 .tarjeta-otro .ruta-card { background: #121212; }
@@ -311,3 +311,15 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .reserva-bici { padding: 14px; border-radius: 20px; background: #F2C060; color: #121212; }
 .reserva-bici small { color: #3A352F; }
 .reserva-bici.nueva { box-shadow: 0 0 0 3px #121212, 0 0 0 5px #F2C060, 0 0 28px rgba(242,192,96,.45); animation: aparecer .35s ease both; }
+.selector { border-radius: 18px; border: 1.5px solid #2F2B26; background: #121212; overflow: hidden; transition: border-color .2s, box-shadow .25s; }
+.selector.abierto, .selector:hover { border-color: #3B7DD8; box-shadow: 0 0 18px rgba(59,125,216,.2); }
+.selector-actual { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: none; color: var(--crema); }
+.selector-actual small { display: block; font-size: 12px; font-weight: 700; color: var(--gris); }
+.selector-actual b { display: block; font: 800 16px var(--titulo); margin: 2px 0; }
+.selector-icono { width: 40px; height: 40px; border-radius: 12px; background: #3B7DD8; display: flex; align-items: center; justify-content: center; flex: none; }
+.selector-lista { display: flex; flex-direction: column; border-top: 1px solid #2A2622; }
+.selector-op { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 0; border-bottom: 1px solid #1E1C19; background: none; color: var(--crema); }
+.selector-op b { display: block; font: 800 15px var(--titulo); }
+.selector-op small { display: block; font-size: 12px; color: var(--gris); font-weight: 600; }
+.selector-op.on { background: #13203A; }
+.selector-op:hover { background: #1A2A44; }

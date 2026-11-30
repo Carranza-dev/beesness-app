@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useStore } from '../store';
 import { RUTA_ENVIO, SERVICIOS } from '../data';
 import Mapa from '../components/Mapa';
-import { PinMovil, PinPunto } from '../components/Comunes';
+import { PinMovil, PinPunto, LogoServicio } from '../components/Comunes';
 
 // Página que recibe el cliente de MandaTegus: no necesita la app
 export default function EnvioPublico() {
@@ -25,7 +25,7 @@ export default function EnvioPublico() {
     <div style={{ minHeight: '100%', background: '#121212', display: 'flex', justifyContent: 'center' }}>
       <div style={{ width: '100%', maxWidth: 520, display: 'flex', flexDirection: 'column' }}>
         <div className="fila" style={{ padding: 18, gap: 10 }}>
-          <img src="/img/mandategus.png" alt="" style={{ width: 40, height: 44, objectFit: 'contain' }} />
+          <LogoServicio id="mandategus" tam={40} />
           <div><b style={{ font: '700 18px var(--titulo)' }}>MandaTegus</b><p className="muted" style={{ fontSize: 13 }}>Seguimiento de tu pedido</p></div>
         </div>
         <Mapa centro={[-87.170, 14.091]} zoom={15} encuadre={RUTA_ENVIO} ruta={RUTA_ENVIO} progreso={t} movil={movil} colorRuta={SERVICIOS.mandategus.color} marcadores={marcadores} altura={340} />
