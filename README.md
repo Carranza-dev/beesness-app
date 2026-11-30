@@ -1,0 +1,36 @@
+# Beesness · Ecosistema de apps
+
+Demo visual de los negocios de Beesness: **MueveTegus**, **UBike**, **MandaTegus**, **SecureBike** y **HIVE**.
+Proyecto de IS-902 Industria del Software, UNAH. Todo es visual: no usa base de datos, lo que haces en la demo se guarda solo en tu navegador.
+
+## Qué hay
+
+| Dirección | Qué es |
+| --- | --- |
+| `/` | Página para proyectar la demo: la app dentro de un teléfono y accesos rápidos |
+| `/app` | App móvil. Entrar con HIVE, elegir servicios y, si son varios, el panal de hexágonos |
+| `/muevetegus`, `/ubike`, `/mandategus` | Entrada directa: la app solo con ese servicio |
+| `/app/colmena` | Racha, panal semanal, niveles, enjambre y canje de premios |
+| `/app/gana` | Gana con Beesness: ganancias, rendimiento por llenado y aliados |
+| `/panel` | Consola HIVE para organizaciones (PC): miembros, SecureBike, movilidad, envíos, colmena grupal |
+| `/envio/:codigo` | Seguimiento de un envío de MandaTegus para el cliente |
+
+## Correr en tu computadora
+
+```bash
+npm install
+npm run dev
+```
+
+## Desplegar en Vercel
+
+Importa el repositorio en Vercel. Detecta Vite solo (build `npm run build`, salida `dist`). `vercel.json` ya redirige todas las rutas a la app.
+
+## Datos
+
+- Coordenadas de Ciudad Universitaria tomadas del mapa de fucain-web. El portón, el edificio B2 y las rutas son aproximados y se editan en `src/data.js`.
+- El mapa usa el estilo de fucain-web con datos de OpenStreetMap servidos por OpenFreeMap, recoloreado a la paleta de Beesness.
+- Marcas aliadas (Puma, Texaco, Uno) con fines ilustrativos, sin acuerdos firmados. Nombres, cifras y cuentas son de ejemplo.
+- Iconos: Phosphor Icons (MIT). Abeja: referencia del equipo, vectorizada.
+
+Beesness · Cada recurso cuenta
