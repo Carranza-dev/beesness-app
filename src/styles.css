@@ -364,3 +364,6 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .confianza span { padding: 6px 10px; font-size: 12px; }
 @media (max-width: 900px) { .landing { height: auto; min-height: 100dvh; overflow: visible; flex-wrap: wrap; } .landing-apps { grid-template-columns: 1fr; } }
 .presentando::before { display: none; }
+.landing > .escena { position: absolute; inset: 0; pointer-events: none; animation: aparecerEscena .6s ease both; }
+.escena svg { width: 100%; height: 100%; display: block; }
+@keyframes aparecerEscena { from { opacity: 0; } to { opacity: 1; } }

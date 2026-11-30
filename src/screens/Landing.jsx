@@ -4,6 +4,7 @@ import { SERVICIOS, ORDEN } from '../data';
 import Icon from '../components/Icon';
 import Bee from '../components/Bee';
 import Telefono from '../components/Telefono';
+import Escena from '../components/Escena';
 import { AppIcono } from '../components/Comunes';
 
 // Página para proyectar la demo desde la PC: la app dentro de un teléfono y accesos a cada parte
@@ -50,6 +51,7 @@ export default function Landing({ presentar = false }) {
 
   return (
     <div className={'landing' + (presentando ? ' presentando' : '')} onDoubleClick={(e) => { if (presentando && e.target === e.currentTarget) salir(); }}>
+      {presentando && <Escena />}
       <div className="landing-texto">
         <div className="landing-marca">
           <Bee size={38} color="#F2C060" />
