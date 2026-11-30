@@ -71,6 +71,7 @@ export function RolApp({ app }) {
 
 // Tarjeta de una app hermana con su botón de descarga
 function AppFamilia({ id }) {
+  const nav = useNavigate();
   const sv = SERVICIOS[id];
   const { p, instalada, iniciar } = useDescarga(id);
   return (
@@ -78,9 +79,9 @@ function AppFamilia({ id }) {
       <AppIcono id={id} tam={50} progreso={p} />
       <b>{sv.nombre}</b>
       <small>{PRESENTACION[id].titulo}</small>
-      <button type="button" className="btn-obtener" disabled={instalada || p !== null} onClick={iniciar}
+      <button type="button" className="btn-obtener" disabled={p !== null} onClick={instalada ? () => nav(`/app/${id}`, { state: { splash: true } }) : iniciar}
         style={{ marginTop: 'auto', alignSelf: 'stretch', background: instalada ? 'transparent' : '#F5F1E8', color: instalada ? sv.claro : '#121212', border: instalada ? `1.5px solid ${sv.color}` : 0 }}>
-        {instalada ? 'Instalada' : p !== null ? 'Descargando…' : 'Descargar'}
+        {instalada ? 'Abrir' : p !== null ? 'Descargando…' : 'Descargar'}
       </button>
     </div>
   );
