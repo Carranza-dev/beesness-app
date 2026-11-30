@@ -53,12 +53,13 @@ function TarjetaRuta({ r, c, onSuscribir }) {
   return (
     <div className="tarjeta-ruta">
       <div className="fila" style={{ justifyContent: 'space-between', gap: 8 }}>
-        <span className="pill" style={{ color: '#5FD3A6' }}>{r.regreso ? 'REGRESO' : 'IDA'} · {diasTexto(r.dias)}</span>
+        <span className="pill" style={{ color: '#5FD3A6' }}>{diasTexto(r.dias)}</span>
         <b style={{ fontSize: 14 }}>L {r.aporte} <span className="muted" style={{ fontWeight: 600, fontSize: 12 }}>por viaje</span></b>
       </div>
       <p style={{ font: '800 18px var(--titulo)', marginTop: 10 }}>{r.de} → {r.a}</p>
+      {r.punto && <p className="fila" style={{ gap: 6, fontSize: 13, marginTop: 4, color: '#B3AA9B' }}><Icon name="pin" size={14} color="#5FD3A6" weight="fill" /> Recoge en {r.punto} · {r.distancia}</p>}
       <div className="horario" style={{ marginTop: 8 }}>
-        <span><small>Sale</small>{r.sale}</span>
+        <span><small>Pasa a las</small>{r.sale}</span>
         <Icon name="arrow" size={14} color="#5A5348" />
         <span><small>Llega aprox.</small>{r.llega}</span>
       </div>
@@ -134,7 +135,7 @@ function VistaUsuario({ setT, setViajando }) {
   const { estado, dispatch } = useStore();
   const nav = useNavigate();
   const lugar = estado.lugar || { id: 'unah', nombre: 'UNAH' };
-  const [fase, setFase] = useState('buscar'); // buscar · otro · cuando · opciones · perfil · reserva · viajando · finalizado
+  const [fase, setFase] = useState('buscar'); // buscar · rutaDe · rutaA · rutas · otro · cuando · opciones · perfil · reserva · viajando · finalizado
   const [destino, setDestino] = useState(lugar.id);
   const [otroLugar, setOtroLugar] = useState(null);
   const [modo, setModo] = useState('llegar');
@@ -150,7 +151,8 @@ function VistaUsuario({ setT, setViajando }) {
   const [clave] = useState(() => String(Math.floor(1000 + Math.random() * 9000)));
   const [ingresada, setIngresada] = useState(0);
   const [reservaId, setReservaId] = useState(null);
-  const [editarHorario, setEditarHorario] = useState(false);
+  const [rutaDe, setRutaDe] = useState(LUGARES.find((l) => l.id === 'kennedy'));
+  const [rutaA, setRutaA] = useState(lugar);
   const viaje = useViaje(() => {
     setFase('finalizado'); setViajando(false); dispatch({ type: 'uso', svc: 'muevetegus' });
     const r = estado.reservasMT.find((x) => x.id === reservaId);
@@ -173,16 +175,19 @@ function VistaUsuario({ setT, setViajando }) {
   const nuevoCodigo = () => String(Math.floor(1000 + Math.random() * 9000));
   const casa = 'Col. Kennedy';
   const destinoCorto = lugar.corto || lugar.nombre;
-  const horario = estado.horario;
   const conductor = (id) => CONDUCTORES.find((x) => x.id === id);
-  // Rutas recomendadas según el horario de la persona (ida y regreso)
-  const recomendadas = [
-    { id: 'ida-carlos', de: casa, a: destinoCorto, dias: horario.dias, sale: hora12(horario.entrada, -38), llega: hora12(horario.entrada, -10), conductor: 'carlos', asientos: 2, aporte: 45 },
-    { id: 'vuelta-daniela', de: destinoCorto, a: casa, regreso: true, dias: horario.dias, sale: hora12(horario.salida, 10), llega: hora12(horario.salida, 38), conductor: 'daniela', asientos: 1, aporte: 40 },
-    { id: 'ida-jose', de: casa, a: destinoCorto, dias: horario.dias.slice(0, 3), sale: hora12(horario.entrada, -50), llega: hora12(horario.entrada, -22), conductor: 'jose', asientos: 0, aporte: 50 },
-  ].filter((r) => !estado.reservasMT.some((x) => x.id === r.id));
+  // Rutas publicadas por conductores que pasan cerca del origen y van al destino buscado
+  const clave2 = `${rutaDe?.id}-${rutaA?.id}`;
+  const rutasEncontradas = rutaDe && rutaA ? [
+    { id: `carlos-${clave2}`, conductor: 'carlos', dias: ['L', 'M', 'X', 'J', 'V'], sale: '6:22 a. m.', llega: '6:50 a. m.', asientos: 2, aporte: 45, punto: `${rutaDe.corto}, frente a la iglesia`, distancia: 'a 200 m de tu punto' },
+    { id: `daniela-${clave2}`, conductor: 'daniela', dias: ['L', 'M', 'X', 'J'], sale: '6:40 a. m.', llega: '7:10 a. m.', asientos: 1, aporte: 40, punto: `${rutaDe.corto}, parada de buses`, distancia: 'a 450 m de tu punto' },
+    { id: `mariela-${clave2}`, conductor: 'mariela', dias: ['M', 'J', 'S'], sale: '7:15 a. m.', llega: '7:45 a. m.', asientos: 3, aporte: 45, punto: `${rutaDe.corto}, gasolinera del bulevar`, distancia: 'a 600 m de tu punto' },
+    { id: `jose-${clave2}`, conductor: 'jose', dias: ['L', 'X', 'V'], sale: '6:05 a. m.', llega: '6:35 a. m.', asientos: 0, aporte: 50, punto: `${rutaDe.corto}, entrada principal`, distancia: 'a 300 m de tu punto' },
+  ].map((r) => ({ ...r, de: rutaDe.corto, a: rutaA.corto, destinoId: rutaA.id === lugar.id ? lugar.id : 'otro', otroLugar: rutaA.id === lugar.id ? null : rutaA }))
+    .filter((r) => !estado.reservasMT.some((x) => x.id === r.id)) : [];
   const suscribir = (r, dias) => {
     dispatch({ type: 'reservaMT', reserva: { ...r, dias: dias || r.dias, tipo: 'rutina', codigo: nuevoCodigo(), nueva: true } });
+    setFase('buscar');
   };
   const abrirReserva = (r) => {
     setReservaId(r.id); setElegido(r.conductor); setIngresada(0);
@@ -221,28 +226,26 @@ function VistaUsuario({ setT, setViajando }) {
         </>
       )}
 
-      <div className="fila" style={{ justifyContent: 'space-between', marginTop: 4 }}>
-        <p className="etiqueta">Rutas recomendadas</p>
-        <button type="button" className="enlace" onClick={() => setEditarHorario((v) => !v)}>{editarHorario ? 'Listo' : 'Tu horario'}</button>
-      </div>
-      {editarHorario ? (
-        <div className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 14 }}>
-          <div className="fila" style={{ gap: 6 }}>
-            {DIAS_SEM.map((d) => {
-              const on = horario.dias.includes(d);
-              return <button key={d} type="button" className={'dia' + (on ? ' on' : '')} aria-pressed={on} onClick={() => dispatch({ type: 'horario', horario: { dias: on ? horario.dias.filter((y) => y !== d) : DIAS_SEM.filter((y) => horario.dias.includes(y) || y === d) } })}>{d}</button>;
-            })}
-          </div>
-          <div className="fila" style={{ gap: 10 }}>
-            <div className="campo" style={{ flex: 1, minWidth: 0 }}><label htmlFor="ent">Entras a las</label><input id="ent" type="time" value={horario.entrada} onChange={(e) => dispatch({ type: 'horario', horario: { entrada: e.target.value || '07:00' } })} /></div>
-            <div className="campo" style={{ flex: 1, minWidth: 0 }}><label htmlFor="sal">Sales a las</label><input id="sal" type="time" value={horario.salida} onChange={(e) => dispatch({ type: 'horario', horario: { salida: e.target.value || '17:00' } })} /></div>
-          </div>
+      <div className="tarjeta-otro">
+        <div>
+          <p className="etiqueta" style={{ color: '#5FD3A6' }}>Suscríbete a una ruta</p>
+          <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>Para ir los mismos días con el mismo conductor. Pon dónde te pueden recoger y a dónde vas.</p>
         </div>
-      ) : (
-        <p className="muted" style={{ fontSize: 13, marginTop: -6 }}>Según tu horario, {diasTexto(horario.dias)} de {hora12(horario.entrada)} a {hora12(horario.salida)}.</p>
-      )}
-      {recomendadas.map((r) => <TarjetaRuta key={r.id} r={r} c={conductor(r.conductor)} onSuscribir={(dias) => suscribir(r, dias)} />)}
-      {!recomendadas.length && <p className="muted" style={{ fontSize: 14 }}>Ya tienes todas las rutas recomendadas.</p>}
+        <div className="ruta-card">
+          <button type="button" className="ruta-fila" onClick={() => setFase('rutaDe')}>
+            <span className="punto desde" />
+            <div style={{ flex: 1, minWidth: 0 }}><small>Te recogen en o cerca de</small><b style={{ display: 'block' }}>{rutaDe?.nombre || 'Elegir punto'}</b></div>
+            <span className="enlace" style={{ color: '#5FD3A6', fontSize: 13 }}>Cambiar</span>
+          </button>
+          <span className="ruta-linea" />
+          <button type="button" className="ruta-fila" onClick={() => setFase('rutaA')}>
+            <span className="punto hacia" />
+            <div style={{ flex: 1, minWidth: 0 }}><small>Destino</small><b style={{ display: 'block' }}>{rutaA?.nombre || 'Elegir destino'}</b></div>
+            <span className="enlace" style={{ color: '#5FD3A6', fontSize: 13 }}>Cambiar</span>
+          </button>
+        </div>
+        <button type="button" className="btn btn-verde" disabled={!rutaDe || !rutaA} onClick={() => setFase('rutas')}><Icon name="search" size={20} weight="bold" /> Buscar rutas</button>
+      </div>
 
       <div className="tarjeta-otro">
       <div>
@@ -271,6 +274,29 @@ function VistaUsuario({ setT, setViajando }) {
       </div>
       </div>
       <SugerenciaEnApp />
+    </div>
+  );
+
+  if (fase === 'rutaDe' || fase === 'rutaA') return (
+    <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <button type="button" className="fila" onClick={() => setFase('buscar')} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Atrás</button>
+      <h1 style={{ fontSize: 22 }}>{fase === 'rutaDe' ? '¿Dónde te pueden recoger?' : '¿A dónde vas?'}</h1>
+      {fase === 'rutaDe' && <p className="muted" style={{ fontSize: 14, marginTop: -4 }}>Tu casa o un punto cercano, como una parada o una gasolinera.</p>}
+      <BuscarLugar placeholder={fase === 'rutaDe' ? 'Colonia, parada o punto de encuentro' : 'Universidad, oficina o lugar'} color={VERDE} textoConfirmar={fase === 'rutaDe' ? 'Recógeme aquí' : 'Voy aquí'}
+        sugeridos={fase === 'rutaDe' ? ['kennedy', 'multiplaza', 'citymall', 'metropolis'] : ['unah', 'metropolis', 'unitec', 'atlantida']}
+        onElegir={(l) => { if (fase === 'rutaDe') setRutaDe(l); else setRutaA(l); setFase('buscar'); }} />
+    </div>
+  );
+
+  if (fase === 'rutas') return (
+    <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <button type="button" className="fila" onClick={() => setFase('buscar')} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Cambiar búsqueda</button>
+      <div>
+        <h1 style={{ fontSize: 22 }}>{rutaDe.corto} → {rutaA.corto}</h1>
+        <p className="muted" style={{ marginTop: 4 }}>{rutasEncontradas.length} {rutasEncontradas.length === 1 ? 'conductor tiene' : 'conductores tienen'} esta ruta</p>
+      </div>
+      {rutasEncontradas.map((r) => <TarjetaRuta key={r.id} r={r} c={conductor(r.conductor)} onSuscribir={(dias) => suscribir(r, dias)} />)}
+      {!rutasEncontradas.length && <p className="muted" style={{ fontSize: 14 }}>Ya estás suscrito a todas las rutas de este trayecto.</p>}
     </div>
   );
 
