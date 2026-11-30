@@ -300,3 +300,4 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .dia-hora small { font-size: 10px; font-weight: 700; color: var(--gris); white-space: nowrap; }
 .dia-hora.on { border-color: #159A6C; background: #0F3D2C; }
 .dia-hora:hover { box-shadow: 0 0 0 1.5px #F2C060, 0 0 14px rgba(242,192,96,.2); }
+.confirmado { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px; background: linear-gradient(150deg, #0F3D2C, #12251C 75%); border: 1.5px solid #159A6C; box-shadow: 0 0 26px rgba(95,211,166,.18); animation: aparecer .35s ease both; }

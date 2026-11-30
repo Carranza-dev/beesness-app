@@ -269,16 +269,22 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
   }, [fase, rutaDe?.id, rutaA?.id, rutasEncontradas.length, ridesIda.length, rutaVista]);
   useEffect(() => () => setCapa(null), []);
 
+  const [recien, setRecien] = useState(false); // acaba de reservar: muestra la confirmación
+  // Cada paso nuevo empieza desde arriba
+  useEffect(() => { document.querySelector('.app .pantalla')?.scrollTo({ top: 0, behavior: 'smooth' }); }, [fase]);
   const suscribir = (r, dias) => {
-    dispatch({ type: 'reservaMT', reserva: { ...r, dias: dias || r.dias, tipo: 'rutina', codigo: nuevoCodigo(), nueva: true } });
-    setFase('buscar');
+    const nueva = { ...r, dias: dias || r.dias, tipo: 'rutina', codigo: nuevoCodigo(), nueva: true };
+    dispatch({ type: 'reservaMT', reserva: nueva });
+    abrirReserva(nueva);
+    setRecien(true);
   };
   const abrirReserva = (r) => {
-    setReservaId(r.id); setElegido(r.conductor); setIngresada(0);
+    setReservaId(r.id); setElegido(r.conductor); setIngresada(0); setRecien(false);
     if (r.destinoId === 'otro') { setDestino('otro'); setOtroLugar(r.otroLugar); } else { setDestino(lugar.id); setOtroLugar(null); }
     setFase('reserva');
   };
   const reserva = estado.reservasMT.find((x) => x.id === reservaId);
+  const rcNombre = (r) => conductor(r.conductor)?.nombre.split(' ')[0] || 'Tu conductor';
   // Atrás dentro de MueveTegus: vuelve al paso anterior
   useAtras(() => {
     const previo = { rutaDe: 'buscar', rutaA: 'buscar', rutas: 'buscar', otro: 'buscar', cuando: 'buscar', opciones: 'cuando', perfil: 'opciones' }[fase];
@@ -566,7 +572,7 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
       <button type="button" className="btn btn-verde" onClick={() => {
         const r = { id: 'v' + Date.now(), tipo: cuando === 'rutina' ? 'rutina' : 'viaje', cuandoTexto: textoCuando, de: casa, a: nombreDestino, destinoId: destino, otroLugar, dias: cuando === 'rutina' ? diasRutina : null, sale: c.recoge, llega: c.hora, conductor: c.id, aporte: c.aporte, codigo: clave, bici: aUNAH && reservarBici ? edificio : null, nueva: true };
         dispatch({ type: 'reservaMT', reserva: r });
-        setReservaId(r.id); setIngresada(0); setFase('reserva');
+        setReservaId(r.id); setIngresada(0); setFase('reserva'); setRecien(true);
       }}>{cuando === 'rutina' ? 'Suscribirme a esta ruta' : 'Reservar asiento'}</button>
     </div>
   );
@@ -576,10 +582,20 @@ function VistaUsuario({ setT, setViajando, setCapa }) {
     return (
       <div className="aparecer" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <button type="button" className="fila" onClick={otraVez} style={{ background: 'none', border: 0, color: '#B3AA9B', padding: 0, gap: 6, fontWeight: 700 }}><Icon name="back" size={16} weight="bold" /> Tus viajes</button>
-        <div className="fila" style={{ gap: 10 }}>
-          <Icon name="check" size={26} color="#5FD3A6" weight="fill" />
-          <h1 style={{ fontSize: 22 }}>{reserva.tipo === 'rutina' ? 'Ruta reservada' : 'Asiento reservado'}</h1>
-        </div>
+        {recien ? (
+          <div className="confirmado">
+            <div className="hex pop" style={{ width: 54, height: 62, flex: 'none', background: '#159A6C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="checkSolo" size={28} color="#F5F1E8" weight="bold" /></div>
+            <div style={{ flex: 1 }}>
+              <b style={{ display: 'block', font: '800 19px var(--titulo)' }}>¡Listo! {reserva.tipo === 'rutina' ? 'Tu ruta quedó reservada' : 'Tu asiento quedó reservado'}</b>
+              <p style={{ fontSize: 13, marginTop: 3, color: '#D8D0C2', lineHeight: 1.4 }}>{rcNombre(reserva)} ya tiene tu lugar{reserva.tipo === 'rutina' ? ` los ${diasTexto(reserva.dias)}` : ''}. Te avisamos antes de cada viaje y lo encuentras siempre en Tus viajes.</p>
+            </div>
+          </div>
+        ) : (
+          <div className="fila" style={{ gap: 10 }}>
+            <Icon name="calendar" size={24} color="#5FD3A6" weight="bold" />
+            <h1 style={{ fontSize: 22 }}>{reserva.tipo === 'rutina' ? 'Tu ruta reservada' : 'Tu asiento reservado'}</h1>
+          </div>
+        )}
         <div className="ruta-card" style={{ gap: 0 }}>
           <div className="ruta-fila"><span className="punto desde" /><div style={{ flex: 1 }}><small>Sale {reserva.sale}</small><b>{reserva.de}</b></div></div>
           <span className="ruta-linea" />
