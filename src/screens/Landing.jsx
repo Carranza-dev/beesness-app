@@ -58,8 +58,8 @@ export default function Landing({ presentar = false }) {
 
         <div className="landing-bloque">
           <p className="landing-eyebrow"><span /> Movilidad compartida en Tegucigalpa</p>
-          <h1 className="landing-h1">Deja de pagar <em>por ir solo.</em></h1>
-          <p className="landing-sub">Todos los días salen carros con asientos vacíos, hay bicis esperando en el campus y gente que ya pasa por donde va tu paquete. Beesness lo conecta todo: compartes el camino y pagas solo tu parte.</p>
+          <h1 className="landing-h1"><span>Si la ciudad se mueve,</span> <em>que se mueva con vos.</em></h1>
+          <p className="landing-sub">Todos los días salen carros con asientos vacíos, hay bicis esperando en el campus y gente que ya pasa por donde va tu paquete. Beesness lo conecta todo: compartís el camino y pagás solo tu parte.</p>
         </div>
 
         <div className="landing-apps">
@@ -67,7 +67,7 @@ export default function Landing({ presentar = false }) {
             <div key={id} className="landing-app" style={{ '--c': SERVICIOS[id].color }}>
               <AppIcono id={id} tam={42} />
               <b>{SERVICIOS[id].nombre}</b>
-              <small>{{ muevetegus: 'Comparte el carro y divide el costo real', ubike: 'Del portón a tu edificio en 6 minutos', mandategus: 'Tu paquete viaja con alguien que ya iba' }[id]}</small>
+              <small>{{ muevetegus: 'Compartí el carro y dividí el costo real', ubike: 'Del portón a tu edificio en 6 minutos', mandategus: 'Tu paquete viaja con alguien que ya iba' }[id]}</small>
             </div>
           ))}
         </div>

@@ -347,7 +347,9 @@ a.item:focus-visible, button.item:focus-visible, .btn:focus-visible, .btn-icono:
 .landing-bloque { display: flex; flex-direction: column; gap: clamp(10px, 2vh, 18px); }
 .landing-eyebrow { display: flex; align-items: center; gap: 10px; font: 800 12px var(--texto); letter-spacing: .18em; text-transform: uppercase; color: #F2C060; }
 .landing-eyebrow span { width: 28px; height: 2px; background: #F2C060; }
-.landing-h1 { font: 800 clamp(38px, min(7.2vh, 5.2vw), 76px)/1.0 var(--titulo); letter-spacing: -.03em; }
+.landing-h1 { font: 800 clamp(32px, min(6.6vh, 3.9vw), 56px)/1.04 var(--titulo); letter-spacing: -.03em; }
+.landing-h1 span { display: block; }
+@media (min-width: 900px) { .landing-h1 span, .landing-h1 em { white-space: nowrap; } }
 .landing-h1 em { font-style: normal; color: #F2C060; display: block; }
 .landing-sub { font-size: clamp(15px, 2.1vh, 19px); line-height: 1.55; color: #B3AA9B; max-width: 520px; }
 .landing-apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
